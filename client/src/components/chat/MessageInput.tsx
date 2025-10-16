@@ -370,7 +370,7 @@ export default function MessageInput({ chatId, currentUser, onChatCreated, onStr
   const isSubmitting = createChatMutation.isPending || isLoading; // Use isLoading from the sendMessage function
 
   return (
-    <div className="bg-white border-t border-gray-200 p-4 sticky bottom-0 z-10 shadow-lg">
+    <div className="bg-white border-t border-gray-200 px-3 py-3 sm:p-4 flex-shrink-0">
       <div className="max-w-4xl mx-auto">
         {/* Typing Indicator */}
         {isTyping && ( // This isTyping might need to be managed based on the sendMessage's isLoading state
@@ -402,41 +402,41 @@ export default function MessageInput({ chatId, currentUser, onChatCreated, onStr
           </div>
         )}
 
-        <div className="flex items-end space-x-4">
-          <div className="flex-1">
+        <div className="flex items-end gap-2 sm:gap-3">
+          <div className="flex-1 min-w-0">
             <Textarea
               ref={textareaRef}
               value={message}
               onChange={handleMessageChange}
               onKeyPress={handleKeyPress}
               placeholder={uploadedImageUrl ? "Ask me to check your work..." : isListening ? "Listening... Speak your question" : "Ask me anything about your homework..."}
-              className="resize-none border border-gray-300 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-study-blue focus:border-transparent placeholder-gray-500 min-h-[52px] max-h-[120px] overflow-y-auto transition-all duration-200"
+              className="resize-none border border-gray-300 rounded-xl px-3 py-2 sm:px-4 sm:py-3 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-study-blue focus:border-transparent placeholder-gray-500 min-h-[44px] sm:min-h-[52px] max-h-[120px] overflow-y-auto transition-all duration-200"
               rows={1}
               disabled={isSubmitting}
-              style={{ height: '52px' }}
+              style={{ height: '44px' }}
               onInput={autoResizeTextarea}
             />
           </div>
 
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             {/* Voice Input Button */}
             {speechSupported && (
               <Button
                 onClick={toggleSpeechRecognition}
                 disabled={isSubmitting}
-                className={`p-3 rounded-xl transition-colors duration-200 flex items-center justify-center min-w-[52px] h-[52px] ${
-                  isListening 
-                    ? 'bg-red-500 hover:bg-red-600 text-white' 
+                className={`p-2 sm:p-3 rounded-xl transition-colors duration-200 flex items-center justify-center min-w-[44px] sm:min-w-[52px] h-[44px] sm:h-[52px] ${
+                  isListening
+                    ? 'bg-red-500 hover:bg-red-600 text-white'
                     : 'bg-gray-100 hover:bg-gray-200 text-gray-600'
                 }`}
                 title={isListening ? "Stop listening" : "Start voice input"}
               >
-                {isListening ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
+                {isListening ? <MicOff className="w-4 h-4 sm:w-5 sm:h-5" /> : <Mic className="w-4 h-4 sm:w-5 sm:h-5" />}
               </Button>
             )}
 
-            <QuizSelector 
-              currentUser={currentUser} 
+            <QuizSelector
+              currentUser={currentUser}
               onQuizSelect={handleQuizSelect}
             />
 
@@ -445,44 +445,47 @@ export default function MessageInput({ chatId, currentUser, onChatCreated, onStr
               maxFileSize={10485760}
               onGetUploadParameters={handleImageUpload}
               onComplete={handleUploadComplete}
-              buttonClassName="bg-gray-100 hover:bg-gray-200 text-gray-600 p-3 rounded-xl transition-colors duration-200 flex items-center justify-center min-w-[52px] h-[52px]"
+              buttonClassName="bg-gray-100 hover:bg-gray-200 text-gray-600 p-2 sm:p-3 rounded-xl transition-colors duration-200 flex items-center justify-center min-w-[44px] sm:min-w-[52px] h-[44px] sm:h-[52px]"
             >
-              <i className="fas fa-camera text-lg"></i>
+              <i className="fas fa-camera text-base sm:text-lg"></i>
             </ObjectUploader>
 
             <Button
               onClick={handleSubmit}
               disabled={!message.trim() && !uploadedImageUrl || isSubmitting}
-              className="bg-study-blue hover:bg-blue-600 disabled:bg-gray-300 disabled:cursor-not-allowed text-white p-3 rounded-xl transition-colors duration-200 flex items-center justify-center min-w-[52px] h-[52px]"
+              className="bg-study-blue hover:bg-blue-600 disabled:bg-gray-300 disabled:cursor-not-allowed text-white p-2 sm:p-3 rounded-xl transition-colors duration-200 flex items-center justify-center min-w-[44px] sm:min-w-[52px] h-[44px] sm:h-[52px]"
             >
               {isSubmitting ? (
                 <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
               ) : (
-                <Send className="w-5 h-5" />
+                <Send className="w-4 h-4 sm:w-5 sm:h-5" />
               )}
             </Button>
           </div>
         </div>
 
         {/* Input Footer */}
-        <div className="flex items-center justify-between mt-3 text-xs text-gray-500">
-          <div className="flex items-center space-x-4">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mt-2 sm:mt-3 text-xs text-gray-500">
+          <div className="flex items-center flex-wrap gap-x-3 gap-y-1">
             <div className="flex items-center space-x-1">
               <i className="fas fa-shield-alt text-green-600"></i>
-              <span>Safe & Monitored</span>
+              <span className="hidden sm:inline">Safe & Monitored</span>
+              <span className="sm:hidden">Safe</span>
             </div>
             <div className="flex items-center space-x-1">
               <i className="fas fa-graduation-cap text-study-blue"></i>
-              <span>Educational Use Only</span>
+              <span className="hidden sm:inline">Educational Use Only</span>
+              <span className="sm:hidden">Educational</span>
             </div>
             {speechSupported && (
               <div className="flex items-center space-x-1">
                 <Mic className="w-3 h-3 text-study-blue" />
-                <span>Voice Input Available</span>
+                <span className="hidden sm:inline">Voice Input Available</span>
+                <span className="sm:hidden">Voice</span>
               </div>
             )}
           </div>
-          <span>Press Enter to send, Shift+Enter for new line</span>
+          <span className="hidden sm:block text-right">Press Enter to send, Shift+Enter for new line</span>
         </div>
       </div>
     </div>

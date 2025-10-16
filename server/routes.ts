@@ -189,6 +189,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: filterResult.reason });
       }
 
+      // Verify chat exists BEFORE setting up SSE headers
+      const chat = await storage.getChat(chatId);
+      if (!chat) {
+        return res.status(404).json({ message: "Chat not found" });
+      }
+
       // Set up Server-Sent Events
       res.writeHead(200, {
         'Content-Type': 'text/event-stream',
@@ -197,12 +203,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         'Access-Control-Allow-Origin': '*',
         'Access-Control-Allow-Headers': 'Cache-Control'
       });
-
-      // Verify chat exists
-      const chat = await storage.getChat(chatId);
-      if (!chat) {
-        return res.status(404).json({ message: "Chat not found" });
-      }
 
       // Process image URL if provided
       let processedImageUrl = null;
