@@ -1,0 +1,1521 @@
+[
+  {
+    "id": "3.NS.1",
+    "subject": "mathematics",
+    "grade": "3",
+    "strand": "Number and Number Sense",
+    "description": "The student will use place value understanding to read, write, and determine the place and value of each digit in a whole number, up to six digits, with and without models."
+  },
+  {
+    "id": "3.NS.2",
+    "subject": "mathematics",
+    "grade": "3",
+    "strand": "Number and Number Sense",
+    "description": "The student will demonstrate an understanding of the base 10 system to compare and order whole numbers up to 9,999."
+  },
+  {
+    "id": "3.NS.3",
+    "subject": "mathematics",
+    "grade": "3",
+    "strand": "Number and Number Sense",
+    "description": "The student will use mathematical reasoning and justification to represent and compare fractions (proper and improper) and mixed numbers with denominators of 2, 3, 4, 5, 6, 8, and 10), including those in context."
+  },
+  {
+    "id": "3.NS.4",
+    "subject": "mathematics",
+    "grade": "3",
+    "strand": "Number and Number Sense",
+    "description": "The student will solve problems, including those in context, that involve counting, comparing, representing, and making change for money amounts up to $5.00."
+  },
+  {
+    "id": "3.CE.1",
+    "subject": "mathematics",
+    "grade": "3",
+    "strand": "Computation and Estimation",
+    "description": "The student will estimate, represent, solve, and justify solutions to single-step and multistep problems, including those in context, using addition and subtraction with whole numbers where addends and minuends do not exceed 1,000."
+  },
+  {
+    "id": "3.CE.2",
+    "subject": "mathematics",
+    "grade": "3",
+    "strand": "Computation and Estimation",
+    "description": "The student will recall with automaticity multiplication and division facts through 10 \u00d7 10; and represent, solve, and justify solutions to single-step contextual problems using multiplication and division with whole numbers."
+  },
+  {
+    "id": "3.MG.1",
+    "subject": "mathematics",
+    "grade": "3",
+    "strand": "Measurement and Geometry",
+    "description": "The student will reason mathematically using standard units (U.S. Customary and metric) with appropriate tools to estimate and measure objects by length, weight/mass, and liquid volume to the nearest half or whole unit."
+  },
+  {
+    "id": "3.MG.2",
+    "subject": "mathematics",
+    "grade": "3",
+    "strand": "Measurement and Geometry",
+    "description": "The student will use multiple representations to estimate and solve problems, including those in context, involving area and perimeter (in both U.S. Customary and metric units)."
+  },
+  {
+    "id": "3.MG.3",
+    "subject": "mathematics",
+    "grade": "3",
+    "strand": "Measurement and Geometry",
+    "description": "The student will demonstrate an understanding of the concept of time to the nearest minute and solve single-step contextual problems involving elapsed time in one-hour increments within a 12-hour period."
+  },
+  {
+    "id": "3.MG.4",
+    "subject": "mathematics",
+    "grade": "3",
+    "strand": "Measurement and Geometry",
+    "description": "The student will identify, describe, classify, compare, combine, and subdivide polygons."
+  },
+  {
+    "id": "3.PS.1",
+    "subject": "mathematics",
+    "grade": "3",
+    "strand": "Probability and Statistics",
+    "description": "The student will apply the data cycle (formulate questions; collect or acquire data; organize and represent data; and analyze data and communicate results) with a focus on pictographs and bar graphs."
+  },
+  {
+    "id": "3.PFA.1",
+    "subject": "mathematics",
+    "grade": "3",
+    "strand": "Patterns, Functions, and Algebra",
+    "description": "The student will identify, describe, extend, and create increasing and decreasing patterns (limited to addition and subtraction of whole numbers), including those in context, using various representations."
+  },
+  {
+    "id": "4.NS.1",
+    "subject": "mathematics",
+    "grade": "4",
+    "strand": "Number and Number Sense",
+    "description": "The student will use place value understanding to read, write, and identify the place and value of each digit in a nine-digit whole number."
+  },
+  {
+    "id": "4.NS.2",
+    "subject": "mathematics",
+    "grade": "4",
+    "strand": "Number and Number Sense",
+    "description": "The student will demonstrate an understanding of the base 10 system to compare and order whole numbers up to seven digits."
+  },
+  {
+    "id": "4.NS.3",
+    "subject": "mathematics",
+    "grade": "4",
+    "strand": "Number and Number Sense",
+    "description": "The student will use mathematical reasoning and justification to represent, compare, and order fractions (proper, improper, and mixed numbers with denominators 12 or less), with and without models."
+  },
+  {
+    "id": "4.NS.4",
+    "subject": "mathematics",
+    "grade": "4",
+    "strand": "Number and Number Sense",
+    "description": "The student will use mathematical reasoning and justification to represent, compare, and order decimals through thousandths, with and without models."
+  },
+  {
+    "id": "4.NS.5",
+    "subject": "mathematics",
+    "grade": "4",
+    "strand": "Number and Number Sense",
+    "description": "The student will reason about the relationship between fractions and decimals (limited to halves, fourths, fifths, tenths, and hundredths) to identify and represent equivalencies."
+  },
+  {
+    "id": "4.CE.1",
+    "subject": "mathematics",
+    "grade": "4",
+    "strand": "Computation and Estimation",
+    "description": "The student will estimate, represent, solve, and justify solutions to single-step and multistep problems, including those in context, using addition and subtraction with whole numbers."
+  },
+  {
+    "id": "4.CE.2",
+    "subject": "mathematics",
+    "grade": "4",
+    "strand": "Computation and Estimation",
+    "description": "The student will estimate, represent, solve, and justify solutions to single-step and multistep problems, including those in context, using multiplication with whole numbers, and single-step problems, including those in context, using division with whole numbers; and recall with automaticity the multiplication facts through 12 \u00d7 12 and the corresponding division facts."
+  },
+  {
+    "id": "4.CE.3",
+    "subject": "mathematics",
+    "grade": "4",
+    "strand": "Computation and Estimation",
+    "description": "The student will estimate, represent, solve, and justify solutions to single-step problems, including those in context, using addition and subtraction of fractions (proper, improper, and mixed numbers with like denominators of 2, 3, 4, 5, 6, 8, 10, and 12), with and without models; and solve single-step contextual problems involving multiplication of a whole number (12 or less) and a unit fraction, with models."
+  },
+  {
+    "id": "4.CE.4",
+    "subject": "mathematics",
+    "grade": "4",
+    "strand": "Computation and Estimation",
+    "description": "The student will estimate, represent, solve, and justify solutions to single-step and multistep problems, including those in context, using addition and subtraction of decimals through the thousandths, with and without models."
+  },
+  {
+    "id": "4.MG.1",
+    "subject": "mathematics",
+    "grade": "4",
+    "strand": "Measurement and Geometry",
+    "description": "The student will reason mathematically to solve problems, including those in context, that involve length, weight/mass, and liquid volume using U.S. Customary and metric units."
+  },
+  {
+    "id": "4.MG.2",
+    "subject": "mathematics",
+    "grade": "4",
+    "strand": "Measurement and Geometry",
+    "description": "The student will solve single-step and multistep contextual problems involving elapsed time (limited to hours and minutes within a 12-hour period)."
+  },
+  {
+    "id": "4.MG.3",
+    "subject": "mathematics",
+    "grade": "4",
+    "strand": "Measurement and Geometry",
+    "description": "The student will use multiple representations to develop and use formulas to solve problems, including those in context, involving area and perimeter limited to rectangles and squares (in both U.S. Customary and metric units)."
+  },
+  {
+    "id": "4.MG.4",
+    "subject": "mathematics",
+    "grade": "4",
+    "strand": "Measurement and Geometry",
+    "description": "The student will identify, describe, and draw points, rays, line segments, angles, and lines, including intersecting, parallel, and perpendicular lines."
+  },
+  {
+    "id": "4.MG.5",
+    "subject": "mathematics",
+    "grade": "4",
+    "strand": "Measurement and Geometry",
+    "description": "The student will classify and describe quadrilaterals (parallelograms, rectangles, squares, rhombi, and/or trapezoids) using specific properties and attributes."
+  },
+  {
+    "id": "4.MG.6",
+    "subject": "mathematics",
+    "grade": "4",
+    "strand": "Measurement and Geometry",
+    "description": "The student will identify, describe, compare, and contrast plane and solid figures according to their characteristics (number of angles, vertices, edges, and the number and shape of faces), with and without models."
+  },
+  {
+    "id": "4.PS.1",
+    "subject": "mathematics",
+    "grade": "4",
+    "strand": "Probability and Statistics",
+    "description": "The student will apply the data cycle (formulate questions; collect or acquire data; organize and represent data; and analyze data and communicate results) with a focus on line graphs."
+  },
+  {
+    "id": "4.PS.2",
+    "subject": "mathematics",
+    "grade": "4",
+    "strand": "Probability and Statistics",
+    "description": "The student will model and determine the probability of an outcome of a simple event."
+  },
+  {
+    "id": "4.PFA.1",
+    "subject": "mathematics",
+    "grade": "4",
+    "strand": "Patterns, Functions, and Algebra",
+    "description": "The student will identify, describe, extend, and create increasing and decreasing patterns (limited to addition, subtraction, and multiplication of whole numbers), including those in context, using various representations."
+  },
+  {
+    "id": "5.NS.1",
+    "subject": "mathematics",
+    "grade": "5",
+    "strand": "Number and Number Sense",
+    "description": "The student will use reasoning and justification to identify and represent equivalency between fractions (with denominators that are thirds, eighths, and factors of 100) and decimals; and compare and order sets of fractions (proper, improper, and/or mixed numbers having denominators of 12 or less) and decimals (through thousandths)."
+  },
+  {
+    "id": "5.NS.2",
+    "subject": "mathematics",
+    "grade": "5",
+    "strand": "Number and Number Sense",
+    "description": "The student will demonstrate an understanding of prime and composite numbers, and determine the prime factorization of a whole number up to 100."
+  },
+  {
+    "id": "5.CE.1",
+    "subject": "mathematics",
+    "grade": "5",
+    "strand": "Computation and Estimation",
+    "description": "The student will estimate, represent, solve, and justify solutions to single-step and multistep contextual problems using addition, subtraction, multiplication, and division with whole numbers."
+  },
+  {
+    "id": "5.CE.2",
+    "subject": "mathematics",
+    "grade": "5",
+    "strand": "Computation and Estimation",
+    "description": "The student will estimate, represent, solve, and justify solutions to single-step and multistep problems, including those in context, using addition and subtraction of fractions with like and unlike denominators (with and without models), and solve single-step contextual problems involving multiplication of a whole number and a proper fraction, with models."
+  },
+  {
+    "id": "5.CE.3",
+    "subject": "mathematics",
+    "grade": "5",
+    "strand": "Computation and Estimation",
+    "description": "The student will estimate, represent, solve, and justify solutions to single-step and multistep problems, including those in context, using addition, subtraction, multiplication, and division with decimal numbers."
+  },
+  {
+    "id": "5.CE.4",
+    "subject": "mathematics",
+    "grade": "5",
+    "strand": "Computation and Estimation",
+    "description": "The student will simplify numerical expressions with whole numbers using the order of operations."
+  },
+  {
+    "id": "5.MG.1",
+    "subject": "mathematics",
+    "grade": "5",
+    "strand": "Measurement and Geometry",
+    "description": "The student will reason mathematically to solve problems, including those in context, that involve length, mass, and liquid volume using metric units."
+  },
+  {
+    "id": "5.MG.2",
+    "subject": "mathematics",
+    "grade": "5",
+    "strand": "Measurement and Geometry",
+    "description": "The student will use multiple representations to solve problems, including those in context, involving perimeter, area, and volume."
+  },
+  {
+    "id": "5.MG.3",
+    "subject": "mathematics",
+    "grade": "5",
+    "strand": "Measurement and Geometry",
+    "description": "The student will classify and measure angles and triangles, and solve problems, including those in context."
+  },
+  {
+    "id": "5.PS.1",
+    "subject": "mathematics",
+    "grade": "5",
+    "strand": "Probability and Statistics",
+    "description": "The student will apply the data cycle (formulate questions; collect or acquire data; organize and represent data; and analyze data and communicate results) with a focus on line plots (dot plots) and stem-and-leaf plots."
+  },
+  {
+    "id": "5.PS.2",
+    "subject": "mathematics",
+    "grade": "5",
+    "strand": "Probability and Statistics",
+    "description": "The student will solve contextual problems using measures of center and the range."
+  },
+  {
+    "id": "5.PS.3",
+    "subject": "mathematics",
+    "grade": "5",
+    "strand": "Probability and Statistics",
+    "description": "The student will determine the probability of an outcome by constructing a model of a sample space and using the Fundamental (Basic) Counting Principle."
+  },
+  {
+    "id": "5.PFA.1",
+    "subject": "mathematics",
+    "grade": "5",
+    "strand": "Patterns, Functions, and Algebra",
+    "description": "The student will identify, describe, extend, and create increasing and decreasing patterns with whole numbers, fractions, and decimals, including those in context, using various representations."
+  },
+  {
+    "id": "5.PFA.2",
+    "subject": "mathematics",
+    "grade": "5",
+    "strand": "Patterns, Functions, and Algebra",
+    "description": "The student will investigate and use variables in contextual problems."
+  },
+  {
+    "id": "6.NS.1",
+    "subject": "mathematics",
+    "grade": "6",
+    "strand": "Number and Number Sense",
+    "description": "The student will reason and use multiple strategies to express equivalency, compare, and order numbers written as fractions, mixed numbers, decimals, and percents."
+  },
+  {
+    "id": "6.NS.2",
+    "subject": "mathematics",
+    "grade": "6",
+    "strand": "Number and Number Sense",
+    "description": "The student will reason and use multiple strategies to represent, compare, and order integers."
+  },
+  {
+    "id": "6.NS.3",
+    "subject": "mathematics",
+    "grade": "6",
+    "strand": "Number and Number Sense",
+    "description": "The student will recognize and represent patterns with whole number exponents and perfect squares."
+  },
+  {
+    "id": "6.CE.1",
+    "subject": "mathematics",
+    "grade": "6",
+    "strand": "Computation and Estimation",
+    "description": "The student will estimate, demonstrate, solve, and justify solutions to problems using operations with fractions and mixed numbers, including those in context."
+  },
+  {
+    "id": "6.CE.2",
+    "subject": "mathematics",
+    "grade": "6",
+    "strand": "Computation and Estimation",
+    "description": "The student will estimate, demonstrate, solve, and justify solutions to problems using operations with integers, including those in context."
+  },
+  {
+    "id": "6.MG.1",
+    "subject": "mathematics",
+    "grade": "6",
+    "strand": "Measurement and Geometry",
+    "description": "The student will identify the characteristics of circles and solve problems, including those in context, involving circumference and area."
+  },
+  {
+    "id": "6.MG.2",
+    "subject": "mathematics",
+    "grade": "6",
+    "strand": "Measurement and Geometry",
+    "description": "The student will reason mathematically to solve problems, including those in context, that involve the area and perimeter of triangles and parallelograms."
+  },
+  {
+    "id": "6.MG.3",
+    "subject": "mathematics",
+    "grade": "6",
+    "strand": "Measurement and Geometry",
+    "description": "The student will describe the characteristics of the coordinate plane and graph ordered pairs."
+  },
+  {
+    "id": "6.MG.4",
+    "subject": "mathematics",
+    "grade": "6",
+    "strand": "Measurement and Geometry",
+    "description": "The student will determine congruence of segments, angles, and polygons."
+  },
+  {
+    "id": "6.PS.1",
+    "subject": "mathematics",
+    "grade": "6",
+    "strand": "Probability and Statistics",
+    "description": "The student will apply the data cycle (formulate questions; collect or acquire data; organize and represent data; and analyze data and communicate results) with a focus on circle graphs."
+  },
+  {
+    "id": "6.PS.2",
+    "subject": "mathematics",
+    "grade": "6",
+    "strand": "Probability and Statistics",
+    "description": "The student will represent the mean as a balance point and determine the effect on statistical measures when a data point is added, removed, or changed."
+  },
+  {
+    "id": "6.PFA.1",
+    "subject": "mathematics",
+    "grade": "6",
+    "strand": "Patterns, Functions, and Algebra",
+    "description": "The student will use ratios to represent relationships between quantities, including those in context."
+  },
+  {
+    "id": "6.PFA.2",
+    "subject": "mathematics",
+    "grade": "6",
+    "strand": "Patterns, Functions, and Algebra",
+    "description": "The student will identify and represent proportional relationships between two quantities, including those in context (unit rates are limited to positive values)."
+  },
+  {
+    "id": "6.PFA.3",
+    "subject": "mathematics",
+    "grade": "6",
+    "strand": "Patterns, Functions, and Algebra",
+    "description": "The student will write and solve one-step linear equations in one variable, including contextual problems that require the solution of a one-step linear equation in one variable."
+  },
+  {
+    "id": "6.PFA.4",
+    "subject": "mathematics",
+    "grade": "6",
+    "strand": "Patterns, Functions, and Algebra",
+    "description": "The student will represent a contextual situation using a linear inequality in one variable with symbols and graphs on a number line."
+  },
+  {
+    "id": "7.NS.1",
+    "subject": "mathematics",
+    "grade": "7",
+    "strand": "Number and Number Sense",
+    "description": "The student will investigate and describe the concept of exponents for powers of ten and compare and order numbers greater than zero written in scientific notation."
+  },
+  {
+    "id": "7.NS.2",
+    "subject": "mathematics",
+    "grade": "7",
+    "strand": "Number and Number Sense",
+    "description": "The student will reason and use multiple strategies to compare and order rational numbers."
+  },
+  {
+    "id": "7.NS.3",
+    "subject": "mathematics",
+    "grade": "7",
+    "strand": "Number and Number Sense",
+    "description": "The student will recognize and describe the relationship between square roots and perfect squares."
+  },
+  {
+    "id": "7.CE.1",
+    "subject": "mathematics",
+    "grade": "7",
+    "strand": "Computation and Estimation",
+    "description": "The student will estimate, solve, and justify solutions to multistep contextual problems involving operations with rational numbers."
+  },
+  {
+    "id": "7.CE.2",
+    "subject": "mathematics",
+    "grade": "7",
+    "strand": "Computation and Estimation",
+    "description": "The student will solve problems, including those in context, involving proportional relationships."
+  },
+  {
+    "id": "7.MG.1",
+    "subject": "mathematics",
+    "grade": "7",
+    "strand": "Measurement and Geometry",
+    "description": "The student will investigate and determine the volume formula for right cylinders and the surface area formulas for rectangular prisms and right cylinders and apply the formulas in context."
+  },
+  {
+    "id": "7.MG.2",
+    "subject": "mathematics",
+    "grade": "7",
+    "strand": "Measurement and Geometry",
+    "description": "The student will solve problems and justify relationships of similarity using proportional reasoning."
+  },
+  {
+    "id": "7.MG.3",
+    "subject": "mathematics",
+    "grade": "7",
+    "strand": "Measurement and Geometry",
+    "description": "The student will compare and contrast quadrilaterals based on their properties and determine unknown side lengths and angle measures of quadrilaterals."
+  },
+  {
+    "id": "7.MG.4",
+    "subject": "mathematics",
+    "grade": "7",
+    "strand": "Measurement and Geometry",
+    "description": "The student will apply dilations of polygons in the coordinate plane."
+  },
+  {
+    "id": "7.PS.1",
+    "subject": "mathematics",
+    "grade": "7",
+    "strand": "Probability and Statistics",
+    "description": "The student will use statistical investigation to determine the probability of an event and investigate and describe the difference between the experimental and theoretical probability."
+  },
+  {
+    "id": "7.PS.2",
+    "subject": "mathematics",
+    "grade": "7",
+    "strand": "Probability and Statistics",
+    "description": "The student will apply the data cycle (formulate questions; collect or acquire data; organize and represent data; and analyze data and communicate results) with a focus on histograms."
+  },
+  {
+    "id": "7.PFA.1",
+    "subject": "mathematics",
+    "grade": "7",
+    "strand": "Patterns, Functions, and Algebra",
+    "description": "The student will investigate and analyze proportional relationships between two quantities using verbal descriptions, tables, equations in y = mx form, and graphs, including problems in context."
+  },
+  {
+    "id": "7.PFA.2",
+    "subject": "mathematics",
+    "grade": "7",
+    "strand": "Patterns, Functions, and Algebra",
+    "description": "The student will simplify numerical expressions, simplify and generate equivalent algebraic expressions in one variable, and evaluate algebraic expressions for given replacement values of the variables."
+  },
+  {
+    "id": "7.PFA.3",
+    "subject": "mathematics",
+    "grade": "7",
+    "strand": "Patterns, Functions, and Algebra",
+    "description": "The student will write and solve two-step linear equations in one variable, including problems in context, that require the solution of a two-step linear equation in one variable."
+  },
+  {
+    "id": "7.PFA.4",
+    "subject": "mathematics",
+    "grade": "7",
+    "strand": "Patterns, Functions, and Algebra",
+    "description": "The student will write and solve one- and two-step linear inequalities in one variable, including problems in context, that require the solution of a one- and two-step linear inequality in one variable."
+  },
+  {
+    "id": "3.FFR.3",
+    "subject": "english",
+    "grade": "3",
+    "strand": "Foundations for Reading",
+    "description": "Phonics and Word Recognition: The student will apply grade level phonics and word analysis skills to decode (read) unfamiliar words in grade level text, including decoding and encoding words with vowel teams and r-controlled vowels, using syllabication and syllable types, using affixes, and reading grade-level high-frequency words with automaticity and accuracy."
+  },
+  {
+    "id": "3.DSR",
+    "subject": "english",
+    "grade": "3",
+    "strand": "Developing Skilled Readers and Building Reading Stamina",
+    "description": "The student will build knowledge and comprehension skills from reading and listening to a range of challenging, content-rich texts. This includes fluently reading and gathering evidence from grade-level complex texts and reading widely on topics to gain purposeful knowledge and vocabulary, and using reading strategies when comprehension breaks down."
+  },
+  {
+    "id": "3.RV.1",
+    "subject": "english",
+    "grade": "3",
+    "strand": "Reading and Vocabulary",
+    "description": "Vocabulary Development and Word Analysis: Develop general academic and content-specific vocabulary by listening to, reading, and discussing a variety of texts; determine the meaning of complex words using root words, inflectional affixes, morphology, synonyms, and antonyms; use sentence context to apply knowledge of homophones; distinguish shades of meaning among verbs and adjectives; and use glossaries, beginning dictionaries, and thesauruses to determine or clarify word meanings."
+  },
+  {
+    "id": "3.RL.1",
+    "subject": "english",
+    "grade": "3",
+    "strand": "Reading Literary Text",
+    "description": "Key Ideas and Plot Details: Identify thematic topics of stories (e.g., friendship, survival, determination) and the lesson learned; identify the central conflict and resolution using events from the plot to summarize the text; and describe a character's attributes, including traits, motivations, or feelings, and how they develop throughout the text."
+  },
+  {
+    "id": "3.RL.2",
+    "subject": "english",
+    "grade": "3",
+    "strand": "Reading Literary Text",
+    "description": "Craft and Style: Discuss how an author uses characters and settings to advance the plot; identify and explain how an author uses sensory language (sights, sounds, smells, tastes) to impact a reader's understanding of characters, settings, and plot events; identify the narrator of a story and the speaker of a poem; and identify the characteristics of different genres."
+  },
+  {
+    "id": "3.RL.3",
+    "subject": "english",
+    "grade": "3",
+    "strand": "Reading Literary Text",
+    "description": "Integration of Concepts: Set a purpose for reading by looking at illustrations and activating prior and background knowledge; compare and contrast details in paired literary and informational texts, including their treatment of similar themes, topics, and patterns of events; and compare and contrast the themes, settings, and plots of stories written by the same author about the same or similar characters."
+  },
+  {
+    "id": "3.RI.1",
+    "subject": "english",
+    "grade": "3",
+    "strand": "Reading Informational Text",
+    "description": "Key Ideas and Confirming Details: Determine the main idea of multi-paragraph texts and specific paragraphs within them; summarize texts using language pertaining to time, sequence, and cause and effect, referring to historical events, scientific ideas, or steps in technical procedures; and identify and explain how an author uses reasons and evidence to support specific points."
+  },
+  {
+    "id": "3.RI.2",
+    "subject": "english",
+    "grade": "3",
+    "strand": "Reading Informational Text",
+    "description": "Craft and Style: Describe major structural differences between the organizational patterns of informational texts (e.g., cause/effect, comparison/contrast, problem/solution, description, sequence, chronological order) and how they support a reader's understanding; use text features and search tools (e.g., sidebars, hyperlinks) to locate and gain information efficiently; and identify the author's purpose for writing."
+  },
+  {
+    "id": "3.RI.3",
+    "subject": "english",
+    "grade": "3",
+    "strand": "Reading Informational Text",
+    "description": "Integration of Concepts: Use prior and background knowledge as context for new learning; compare and contrast the most important points and key details presented in two texts on the same topic; describe the connections between a series of historical events, scientific ideas, or steps in technical procedures; and demonstrate comprehension by writing about what is read using the text for support."
+  },
+  {
+    "id": "3.FFW.1",
+    "subject": "english",
+    "grade": "3",
+    "strand": "Foundations for Writing",
+    "description": "Handwriting: Maintain legible printing; write capital and lowercase letters of the alphabet using correct letter formation in cursive; sign his/her first and last name; and form cursive letters with flow from one letter to the next within names and words."
+  },
+  {
+    "id": "3.FFW.2",
+    "subject": "english",
+    "grade": "3",
+    "strand": "Foundations for Writing",
+    "description": "Spelling: Use phoneme-grapheme correspondence to encode (spell) multisyllabic words; use common affixes to spell words; and spell grade-level high-frequency words with automaticity and accuracy."
+  },
+  {
+    "id": "3.W.1",
+    "subject": "english",
+    "grade": "3",
+    "strand": "Writing",
+    "description": "Modes and Purposes for Writing: Recognize that narrative, expository, and opinion writing have distinctive patterns of organization; write personal or fictional narratives with event sequences that unfold naturally; write informative/explanatory texts that develop a topic with facts and details; write opinion pieces supporting a point of view with facts and reasons; and write in response to texts read or heard using supporting details from the text."
+  },
+  {
+    "id": "3.W.2",
+    "subject": "english",
+    "grade": "3",
+    "strand": "Writing",
+    "description": "Organization and Composition: Engage in writing as a process to compose a well-developed paragraph, including a clear topic sentence focusing on a main idea; ideas developed, selected, and organized for topic, audience, purpose, and genre; elaboration with supporting details; transition words to vary sentence structure; and a concluding statement."
+  },
+  {
+    "id": "3.W.3",
+    "subject": "english",
+    "grade": "3",
+    "strand": "Writing",
+    "description": "Usage and Mechanics: With guidance and support from peers and adults, develop and strengthen writing by revising for quality of ideas, organization, sentence fluency, and word choice, and edit writing for format and conventions such as capitalization, usage, punctuation, and spelling."
+  },
+  {
+    "id": "3.LU.1",
+    "subject": "english",
+    "grade": "3",
+    "strand": "Language Usage",
+    "description": "Grammar: Produce, expand, and rearrange simple and compound sentences; distinguish between complete and incomplete sentences; form and use comparative and superlative adjectives and regular and irregular verbs; use subject-verb agreement in simple sentences; and eliminate double negatives when speaking and writing."
+  },
+  {
+    "id": "3.LU.2",
+    "subject": "english",
+    "grade": "3",
+    "strand": "Language Usage",
+    "description": "Mechanics: Use commas in series, dates, addresses, and in greetings and closings of letters; use apostrophes to form contractions and frequently occurring possessives; capitalize holidays, names, and places; use learned spelling patterns when writing words; and consult reference materials, including beginning dictionaries, to check and correct spelling."
+  },
+  {
+    "id": "3.C.1",
+    "subject": "english",
+    "grade": "3",
+    "strand": "Communication and Multimodal Literacies",
+    "description": "Communication, Listening, and Collaboration: Participate in a range of collaborative discussions (one-on-one, in groups, and teacher-led) on grade three topics and texts, listening actively and speaking using agreed-upon discussion rules, respectfully building on others' ideas while expressing their own clearly, asking and responding to questions that acquire or confirm information and link comments to others' remarks, and actively engaging throughout the collaboration."
+  },
+  {
+    "id": "3.C.2",
+    "subject": "english",
+    "grade": "3",
+    "strand": "Communication and Multimodal Literacies",
+    "description": "Speaking and Presentation of Ideas: Report orally on a topic or text, tell a story, or recount an experience in an organized manner, using descriptive details and appropriate facts to support themes or central ideas, speaking audibly with appropriate pacing, prosody, and voice level, and using language (formal or informal) and style appropriate to audience, topic, and purpose."
+  },
+  {
+    "id": "3.C.3",
+    "subject": "english",
+    "grade": "3",
+    "strand": "Communication and Multimodal Literacies",
+    "description": "Integrating Multimodal Literacies: Create a simple presentation using multimodal tools that enhance the topic and/or presentation."
+  },
+  {
+    "id": "3.R.1",
+    "subject": "english",
+    "grade": "3",
+    "strand": "Research",
+    "description": "Evaluation and Synthesis of Information: Identify a topic and generate questions that explore it; locate information in reference texts, electronic resources, provided sources, or through interviews and take brief notes; organize evidence into relevant categories, recognizing that some sources may be more reliable than others; organize and share information orally, in writing, or through visual display; and avoid plagiarism by giving credit to sources."
+  },
+  {
+    "id": "4.FFR.3",
+    "subject": "english",
+    "grade": "4",
+    "strand": "Foundations for Reading",
+    "description": "Phonics and Word Analysis: The student will apply grade level phonics and word analysis skills to decode (read) unfamiliar words in grade level text, using knowledge of syllabication and syllable types, using knowledge of morphology (suffixes, prefixes, roots/bases), and reading grade-level high-frequency words with automaticity and accuracy."
+  },
+  {
+    "id": "4.DSR",
+    "subject": "english",
+    "grade": "4",
+    "strand": "Developing Skilled Readers and Building Reading Stamina",
+    "description": "The student will build knowledge and comprehension skills from reading a range of challenging, content-rich texts. This includes fluently reading and gathering evidence from grade-level complex texts, reading widely on topics to gain purposeful knowledge and vocabulary, and using reading strategies when comprehension breaks down."
+  },
+  {
+    "id": "4.RV.1",
+    "subject": "english",
+    "grade": "4",
+    "strand": "Reading and Vocabulary",
+    "description": "Vocabulary Development and Word Analysis: Develop general academic and content-specific vocabulary by listening to, reading, and discussing a variety of texts; determine the meaning of complex words using root words, inflectional affixes, morphology, synonyms, and antonyms; use sentence context to apply knowledge of homophones; distinguish shades of meaning among verbs and adjectives; and use glossaries, dictionaries, and thesauruses to determine or clarify the meaning of words and phrases."
+  },
+  {
+    "id": "4.RL.1",
+    "subject": "english",
+    "grade": "4",
+    "strand": "Reading Literary Text",
+    "description": "Key Ideas and Plot Details: Summarize the theme of stories, dramas, or poetry, including thematic topics (e.g., courage, loyalty, family) and how characters respond to challenges; describe the central conflict and explain the resolution using text structure and plot events as evidence; and analyze characters in depth, drawing on specific details from the text including their words, actions, or thoughts."
+  },
+  {
+    "id": "4.RL.2",
+    "subject": "english",
+    "grade": "4",
+    "strand": "Reading Literary Text",
+    "description": "Craft and Style: Determine how an author uses language (dialogue, sensory language, and dialect), characters, and settings to advance the plot; identify the characteristics and structural elements of different literary genres (e.g., drama, poems, stories); identify the narrator of a story and the speaker of a poem; and differentiate between first- and third-person point of view."
+  },
+  {
+    "id": "4.RL.3",
+    "subject": "english",
+    "grade": "4",
+    "strand": "Reading Literary Text",
+    "description": "Integration of Concepts: Set a purpose for reading by activating prior and background knowledge; compare and contrast details in paired literary and informational texts, including their treatment of similar themes, topics, and patterns of events; and explain the overall structure of stories, poems, and plays and how each successive part builds on earlier sections."
+  },
+  {
+    "id": "4.RI.1",
+    "subject": "english",
+    "grade": "4",
+    "strand": "Reading Informational Text",
+    "description": "Key Ideas and Confirming Details: Summarize the main idea of multi-paragraph texts and specific paragraphs within them, explaining how key details support the main idea; summarize events, procedures, ideas, or concepts in historical, scientific, or technical texts, including what happened and why; and distinguish between fact and opinion, explaining how an author uses reasons and evidence to support opinions."
+  },
+  {
+    "id": "4.RI.2",
+    "subject": "english",
+    "grade": "4",
+    "strand": "Reading Informational Text",
+    "description": "Craft and Style: Explain how authors select an organizational pattern (e.g., cause/effect, comparison/contrast, problem/solution) using transitional words and phrases to support their purpose and the reader's understanding; apply knowledge of text features and search tools in multiple print and digital sources to locate and categorize information efficiently; and explain the author's purpose based on the connections between particular sentences and paragraphs."
+  },
+  {
+    "id": "4.RI.3",
+    "subject": "english",
+    "grade": "4",
+    "strand": "Reading Informational Text",
+    "description": "Integration of Concepts: Use prior and background knowledge as context for new learning; compare and contrast multiple accounts of the same event or topic, describing the differences in focus and information provided; and describe the relationship between a series of historical events, scientific concepts, or steps in technical procedures using words pertaining to comparison, sequence, or cause and effect."
+  },
+  {
+    "id": "4.FFW.1",
+    "subject": "english",
+    "grade": "4",
+    "strand": "Foundations for Writing",
+    "description": "Handwriting: Maintain legible printing, maintain legible cursive, and sign his/her first and last name."
+  },
+  {
+    "id": "4.FFW.2",
+    "subject": "english",
+    "grade": "4",
+    "strand": "Foundations for Writing",
+    "description": "Spelling: Use combined knowledge of all letter-sound correspondences, syllabication patterns, and morphology (e.g., roots and affixes) to spell accurately, and use phoneme-grapheme correspondences to decode and encode grade-level high-frequency words with automaticity and accuracy."
+  },
+  {
+    "id": "4.W.1",
+    "subject": "english",
+    "grade": "4",
+    "strand": "Writing",
+    "description": "Modes and Purposes for Writing: Recognize that narrative, expository, and opinion writing have distinctive patterns of organization; write personal or fictional narratives logically organized around a central problem or conflict; write expository texts that develop a focus with facts, details, and other information using linking words; write persuasive pieces expressing a clear opinion supported by facts, details, and reasons; and write in response to texts read (summaries, reflections, descriptions) with details, examples, and other evidence from the text."
+  },
+  {
+    "id": "4.W.2",
+    "subject": "english",
+    "grade": "4",
+    "strand": "Writing",
+    "description": "Organization and Composition: Engage in writing as a process to compose well-developed paragraphs, including an introduction with a clear topic sentence connected to the central idea; ideas developed and organized for topic, purpose, and genre using precise language, topic-specific words, descriptive details, and sensory language; transition words and prepositional phrases to vary and link sentences; and a concluding statement or section."
+  },
+  {
+    "id": "4.W.3",
+    "subject": "english",
+    "grade": "4",
+    "strand": "Writing",
+    "description": "Usage and Mechanics: With guidance and support from peers and adults, develop and strengthen writing by revising for quality of ideas, organization, sentence fluency, and word choice, and self- and peer-edit writing for capitalization, spelling, punctuation, sentence structure, paragraphing, and Standard English."
+  },
+  {
+    "id": "4.LU.1",
+    "subject": "english",
+    "grade": "4",
+    "strand": "Language Usage",
+    "description": "Grammar: Produce, expand, and rearrange simple and compound sentences, including prepositional phrases; use coordinating and subordinating conjunctions to join words and phrases; use adjectives to compare and describe with specificity; use modal words (e.g., can, may, must) to convey conditions; and use standard subject-verb and noun-pronoun agreement when speaking and writing."
+  },
+  {
+    "id": "4.LU.2",
+    "subject": "english",
+    "grade": "4",
+    "strand": "Language Usage",
+    "description": "Mechanics: Use commas in series, dates, addresses, and letters; use commas and quotation marks to indicate dialogue; use apostrophes to form contractions and show possession; use conventional spelling for high-frequency and studied words; and consult reference materials to check and correct spelling."
+  },
+  {
+    "id": "4.C.1",
+    "subject": "english",
+    "grade": "4",
+    "strand": "Communication and Multimodal Literacies",
+    "description": "Communication, Listening, and Collaboration: Participate in a range of sustained collaborative discussions with diverse partners on grade four topics and texts, listening actively and speaking using agreed-upon discussion rules, respectfully building on others' ideas and clearly expressing their own, asking and answering questions to clarify concepts and confirm understanding, using evidence, examples, or details to support opinions and conclusions, and actively engaging throughout the collaboration."
+  },
+  {
+    "id": "4.C.2",
+    "subject": "english",
+    "grade": "4",
+    "strand": "Communication and Multimodal Literacies",
+    "description": "Speaking and Presentation of Ideas: Report orally on a topic or text, tell a story, or recount an experience in an organized manner, using descriptive details and appropriate facts to support themes or central ideas, speaking audibly with appropriate pacing, prosody, and voice level, using language and style appropriate to audience, topic, or purpose, and encouraging audience participation through planned interactions."
+  },
+  {
+    "id": "4.C.3",
+    "subject": "english",
+    "grade": "4",
+    "strand": "Communication and Multimodal Literacies",
+    "description": "Integrating Multimodal Literacies: Select, organize, and create engaging presentations that include multimedia components and visual displays, strategically using two or more interdependent modes of communication to convey the intended message and enhance the development of main ideas or themes."
+  },
+  {
+    "id": "4.C.4",
+    "subject": "english",
+    "grade": "4",
+    "strand": "Communication and Multimodal Literacies",
+    "description": "Examining Media Messages: Differentiate between auditory, visual, and written media messages (e.g., videos, podcasts, print advertisements) and their purposes (to explain, to inform, to persuade), and compare and contrast how ideas and topics are depicted (e.g., animation, famous images and words, music and sound, photo-editing) in a variety of media and formats."
+  },
+  {
+    "id": "4.R.1",
+    "subject": "english",
+    "grade": "4",
+    "strand": "Research",
+    "description": "Evaluation and Synthesis of Information: Construct and formulate questions about a topic; identify search terms and gather relevant information from various print and digital sources; organize and synthesize information, determining its relevance and reliability; develop notes with important concepts, summaries, and identification of sources; organize and share information orally, in writing, or through visual display; and avoid plagiarism by providing citations whenever using another person's media, facts, ideas, graphics, music, or direct quotations."
+  },
+  {
+    "id": "5.FFR.3",
+    "subject": "english",
+    "grade": "5",
+    "strand": "Foundations for Reading",
+    "description": "Phonics and Word Analysis: The student will apply grade level phonics and word analysis skills to decode (read) unfamiliar words in grade level text, using knowledge of syllabication and syllable types, using knowledge of morphology (suffixes, prefixes, roots/bases), and reading grade-level high-frequency words with automaticity and accuracy."
+  },
+  {
+    "id": "5.DSR",
+    "subject": "english",
+    "grade": "5",
+    "strand": "Developing Skilled Readers and Building Reading Stamina",
+    "description": "The student will build knowledge and comprehension skills from reading and listening to a range of challenging, content-rich texts. This includes fluently reading and gathering evidence from grade-level complex texts and reading widely on topics to gain purposeful knowledge and vocabulary, and using reading strategies when comprehension breaks down."
+  },
+  {
+    "id": "5.RV.1",
+    "subject": "english",
+    "grade": "5",
+    "strand": "Reading and Vocabulary",
+    "description": "Vocabulary Development and Word Analysis: Develop general academic and content-specific vocabulary from grade-five texts and topics; determine the meaning of complex words using root words and inflectional affixes; apply knowledge of homophones, synonyms, and antonyms; analyze morphological relationships between words, including how Greek and Latin affixes and roots impact meaning; distinguish shades of meaning among verbs and adjectives; and use glossaries, dictionaries, and thesauruses to determine or clarify word meanings."
+  },
+  {
+    "id": "5.RL.1",
+    "subject": "english",
+    "grade": "5",
+    "strand": "Reading Literary Text",
+    "description": "Key Ideas and Plot Details: Summarize the story or play, including the overarching theme and lessons learned, explaining how they are developed through specific details; describe plots as a sequence of events that develops the central conflict and resolution, including initiating events, climax, and resolution; and explain how plot events cause characters to change or evolve and how character and setting development impacts the plot."
+  },
+  {
+    "id": "5.RL.2",
+    "subject": "english",
+    "grade": "5",
+    "strand": "Reading Literary Text",
+    "description": "Craft and Style: Describe how an author develops a character through what characters say, think, and do and how other characters respond; analyze the author's use of language (e.g., synonyms, figurative language, sensory words, dialogue, dialect) and its impact on understanding characters, settings, and plot events; and analyze how the characteristics of a poem and the author's use of sound patterns (e.g., rhyme, rhythm, alliteration, consonance) impact meaning."
+  },
+  {
+    "id": "5.RL.3",
+    "subject": "english",
+    "grade": "5",
+    "strand": "Reading Literary Text",
+    "description": "Integration of Concepts: Set a purpose for reading by activating prior and background knowledge; compare and contrast the points of view from which different stories are narrated, including first- and third-person narratives; and compare and contrast details in paired literary and informational texts, including their treatment of similar themes, topics, and patterns of events."
+  },
+  {
+    "id": "5.RI.1",
+    "subject": "english",
+    "grade": "5",
+    "strand": "Reading Informational Text",
+    "description": "Key Ideas and Confirming Details: Summarize the main idea of texts and specific paragraphs within them, including how they are developed through details; summarize events, procedures, ideas, or concepts in historical, scientific, or technical texts, including what happened, how, and why; and describe how an author uses reasons, evidence, and opinions to support points, identifying and accurately quoting which reasons and evidence support which points."
+  },
+  {
+    "id": "5.RI.2",
+    "subject": "english",
+    "grade": "5",
+    "strand": "Reading Informational Text",
+    "description": "Craft and Style: Describe the overall organizational patterns of texts (e.g., cause/effect, comparison/contrast, problem/solution, description, sequence, chronological) and how each successive part builds on earlier sections using transitional words and phrases; examine text features and search tools in multiple print and digital sources to evaluate and gain meaning from information; and determine the author's purpose and describe how the author's perspective (beliefs, assumptions, biases) influences the meaning of the text."
+  },
+  {
+    "id": "5.RI.3",
+    "subject": "english",
+    "grade": "5",
+    "strand": "Reading Informational Text",
+    "description": "Integration of Concepts: Use prior and background knowledge as context for new learning; analyze multiple accounts of the same event or topic, noting important similarities and differences in point of view; and explain the relationships or interactions between two or more individuals, events, procedures, ideas, or concepts in historical, scientific, or technical texts based on specific information in the text."
+  },
+  {
+    "id": "5.FFW.1",
+    "subject": "english",
+    "grade": "5",
+    "strand": "Foundations for Writing",
+    "description": "Handwriting: Maintain legible printing, maintain legible cursive, and sign first and last name."
+  },
+  {
+    "id": "5.FFW.2",
+    "subject": "english",
+    "grade": "5",
+    "strand": "Foundations for Writing",
+    "description": "Spelling: Use combined knowledge of all letter-sound correspondences, syllabication patterns, and morphology (e.g., roots and affixes) to spell accurately, and use phoneme-grapheme correspondences to decode and encode grade-level high-frequency words with automaticity and accuracy."
+  },
+  {
+    "id": "5.W.1",
+    "subject": "english",
+    "grade": "5",
+    "strand": "Writing",
+    "description": "Modes and Purposes for Writing: Write personal or fictional narratives in prose or poetic form organized around a central problem, conflict, or experience, using descriptions or dialogue; write expository texts that develop a focus with relevant facts, concrete details, or examples from multiple sources grouped logically; write persuasive pieces on topics or texts, including media messages, supporting a clear perspective with adequate facts and reasons; and write in response to texts read, demonstrating thinking with logically grouped details, examples, and evidence."
+  },
+  {
+    "id": "5.W.2",
+    "subject": "english",
+    "grade": "5",
+    "strand": "Writing",
+    "description": "Organization and Composition: Engage in writing as a process to compose well-developed paragraphs, including a clear topic sentence with logically organized ideas and factual evidence; precise, descriptive, and tone-specific language that enhances the central idea, tone, and voice; transition words and prepositional phrases for sentence variety and linking sentences and paragraphs; and a concluding statement or section."
+  },
+  {
+    "id": "5.W.3",
+    "subject": "english",
+    "grade": "5",
+    "strand": "Writing",
+    "description": "Usage and Mechanics: With guidance and support from peers and adults, develop and strengthen writing by revising for quality of ideas, organization, sentence fluency, and precise word choice, and self- and peer-edit for capitalization, spelling, punctuation, sentence structure, paragraphing, and Standard English."
+  },
+  {
+    "id": "5.LU.1",
+    "subject": "english",
+    "grade": "5",
+    "strand": "Language Usage",
+    "description": "Grammar: Expand, combine, and reduce sentences for meaning, reader/listener interest, and style; use adverbs to express time, frequency, degree, and level of certainty; use interjections, prepositional phrases, and coordinating and subordinating conjunctions; recognize and correct inappropriate shifts in verb tense and number; and use standard subject-verb agreement when speaking and writing."
+  },
+  {
+    "id": "5.LU.2",
+    "subject": "english",
+    "grade": "5",
+    "strand": "Language Usage",
+    "description": "Mechanics: Use commas correctly in compound sentences; use colons to separate hours and minutes and to introduce a list; use a hyphen to divide words at the end of a line; use spelling patterns and generalizations (e.g., word families, syllable patterns, ending rules); and consult reference materials to check and correct spelling."
+  },
+  {
+    "id": "5.C.1",
+    "subject": "english",
+    "grade": "5",
+    "strand": "Communication and Multimodal Literacies",
+    "description": "Communication, Listening, and Collaboration: Prepare for and participate in a range of sustained collaborative discussions with diverse partners on grade five topics and texts, listening actively, using agreed-upon discussion rules, respectfully demonstrating agreement or disagreement, asking and answering relevant questions, and summarizing main ideas with evidence, examples, and details; and share responsibility for the learning based on assigned roles and/or task expectations."
+  },
+  {
+    "id": "5.C.2",
+    "subject": "english",
+    "grade": "5",
+    "strand": "Communication and Multimodal Literacies",
+    "description": "Speaking and Presentation of Ideas: Report orally on a topic or text or present an opinion in an organized manner, using content-specific vocabulary, appropriate facts, and relevant descriptive details; demonstrating appropriate speaking techniques, facial expressions, and gestures; demonstrating awareness of and sensitivity to appropriate word use; and encouraging audience participation through planned interactions."
+  },
+  {
+    "id": "5.C.3",
+    "subject": "english",
+    "grade": "5",
+    "strand": "Communication and Multimodal Literacies",
+    "description": "Integrating Multimodal Literacies: Select, organize, and create engaging presentations that include multimedia components and visual displays, strategically using two or more interdependent modes of communication to convey the intended message and enhance the development of main ideas or themes."
+  },
+  {
+    "id": "5.C.4",
+    "subject": "english",
+    "grade": "5",
+    "strand": "Communication and Multimodal Literacies",
+    "description": "Examining Media Messages: Deconstruct various types of media to identify the characteristics and determine the effectiveness of the intended messages; identify the purpose, intended audience, and credibility of information being presented; and compare and contrast techniques used in a variety of media messages (e.g., animation, famous images and words, music and sound, photo-editing)."
+  },
+  {
+    "id": "5.R.1",
+    "subject": "english",
+    "grade": "5",
+    "strand": "Research",
+    "description": "Evaluation and Synthesis of Information: Formulate questions that narrow the topic and revise them as needed; identify search terms and gather relevant information from print and digital sources; organize and synthesize information, evaluating its relevance, reliability, and credibility; develop notes with important concepts, summaries, and identification of sources; organize and share information orally, in writing, or through visual display; and avoid plagiarism by providing citations."
+  },
+  {
+    "id": "6.DSR",
+    "subject": "english",
+    "grade": "6",
+    "strand": "Developing Skilled Readers and Building Reading Stamina",
+    "description": "The student will build knowledge and comprehension skills from reading a range of challenging, content-rich texts. This includes fluently reading and gathering evidence from grade-level complex texts, reading widely on topics to gain purposeful knowledge and vocabulary, and using reading strategies when comprehension breaks down."
+  },
+  {
+    "id": "6.RV.1",
+    "subject": "english",
+    "grade": "6",
+    "strand": "Reading and Vocabulary",
+    "description": "Vocabulary Development and Word Analysis: Develop and accurately use general academic and content-specific vocabulary; use context and sentence structure to determine multiple meanings and clarify unfamiliar words; apply knowledge of Greek and Latin roots and affixes to predict word meanings; use relationships between words, including synonyms and antonyms; explain the construction and meaning of figurative language (simile, hyperbole, metaphor, personification); and use word-reference materials to identify word origins, derivations, and pronunciation."
+  },
+  {
+    "id": "6.RL.1",
+    "subject": "english",
+    "grade": "6",
+    "strand": "Reading Literary Text",
+    "description": "Key Ideas and Plot Details: Summarize texts, determining the central theme of stories, plays, or poems and how it is conveyed through specific details; describe plot development by examining the exposition, initiating event, central conflict, rising action, climax, falling action, and resolution; differentiate between internal and external conflicts and explain how they impact character development and plot; and explain how static and dynamic characters and the roles of protagonist and antagonist impact plot events."
+  },
+  {
+    "id": "6.RL.2",
+    "subject": "english",
+    "grade": "6",
+    "strand": "Reading Literary Text",
+    "description": "Craft and Style: Describe the poetic elements in prose and poetry (e.g., rhyme, rhythm, repetition, alliteration, onomatopoeia) and their intended impact on the reader; explain elements of the author's style (e.g., imagery, figurative language, word choice) as purposeful choices to develop tone; and explain how an author develops the point of view of the narrator or speaker (first-person, third-person limited, third-person omniscient) and how it influences how events are described."
+  },
+  {
+    "id": "6.RL.3",
+    "subject": "english",
+    "grade": "6",
+    "strand": "Reading Literary Text",
+    "description": "Integration of Concepts: Describe how the interactions between individuals, settings, events, and ideas within a text influence one another, and compare and contrast details in two or more paired literary fiction and nonfiction texts on the same topic or with similar themes, including how chapters, scenes, or stanzas work together to provide the overall structure of each text."
+  },
+  {
+    "id": "6.RI.1",
+    "subject": "english",
+    "grade": "6",
+    "strand": "Reading Informational Text",
+    "description": "Key Ideas and Confirming Details: Summarize texts, including their main ideas and how they are developed with specific details; describe how a key individual, event, or idea is introduced, illustrated, and elaborated in historical, scientific, or technical texts; and trace the argument and specific claims in texts, distinguishing claims supported by evidence and reasons from claims that are not."
+  },
+  {
+    "id": "6.RI.2",
+    "subject": "english",
+    "grade": "6",
+    "strand": "Reading Informational Text",
+    "description": "Craft and Style: Determine the purpose of text features (e.g., boldface and italic type, color, underlining, graphics and photographs, headings and subheadings); explain how an author's word choice, organizational pattern, and language structure convey the author's purpose; and explain how an author establishes and conveys a perspective or purpose in an informational text."
+  },
+  {
+    "id": "6.RI.3",
+    "subject": "english",
+    "grade": "6",
+    "strand": "Reading Informational Text",
+    "description": "Integration of Concepts: Describe ideas within and between selections, including how specific sentences, paragraphs, or sections contribute to the development of ideas, and compare and contrast one author's presentation of ideas or events with another's, identifying where the texts agree or disagree."
+  },
+  {
+    "id": "6.W.1",
+    "subject": "english",
+    "grade": "6",
+    "strand": "Writing",
+    "description": "Modes and Purposes for Writing: Write narratives to entertain, share a personal experience, or alter an existing story using narrative techniques to develop characters, events, and experiences; write expository texts using structures such as description, comparison, or cause-effect to create cohesion; write persuasively about topics or texts, including media messages, supporting well-defined claims with clear reasons and logically grouped evidence; and write reflectively in response to texts read."
+  },
+  {
+    "id": "6.W.2",
+    "subject": "english",
+    "grade": "6",
+    "strand": "Writing",
+    "description": "Organization and Composition: Generate and organize ideas using the writing process (planning, drafting, revising, editing) to develop multi-paragraph texts, including composing a clear thesis statement; establishing a central idea with evidence and organized structure; elaborating with relevant facts, definitions, details, quotations, and examples; using transitions to show relationships between ideas; selecting vocabulary to enhance central idea, tone, and voice; creating sentence variety; and providing a concluding statement or section."
+  },
+  {
+    "id": "6.W.3",
+    "subject": "english",
+    "grade": "6",
+    "strand": "Writing",
+    "description": "Usage and Mechanics: Revise writing for clarity of content, word choice, sentence variety, and transitions among paragraphs, and self- and peer-edit for capitalization, spelling, punctuation, sentence structure, paragraphing, and Standard English."
+  },
+  {
+    "id": "6.LU.1",
+    "subject": "english",
+    "grade": "6",
+    "strand": "Language Usage",
+    "description": "Grammar: Construct simple, compound, and complex sentences to communicate ideas clearly and add variety; use pronoun-antecedent agreement, including indefinite and reflexive pronouns; use adverbs precisely to modify verbs, adjectives, and other adverbs; use phrases and clauses within sentences with appropriate subject-verb agreement; and form and use often-confused verbs (e.g., lie/lay, sit/set, rise/raise) correctly."
+  },
+  {
+    "id": "6.LU.2",
+    "subject": "english",
+    "grade": "6",
+    "strand": "Language Usage",
+    "description": "Mechanics: Construct complete sentences with appropriate punctuation, avoiding comma splices and run-ons; use and punctuate dialogue and direct quotations appropriately; recognize and consistently spell frequently used words accurately; and consult reference materials to check and correct spelling."
+  },
+  {
+    "id": "6.C.1",
+    "subject": "english",
+    "grade": "6",
+    "strand": "Communication and Multimodal Literacies",
+    "description": "Communication, Listening, and Collaboration: Facilitate and contribute to a range of sustained collaborative discussions with diverse partners on grade six topics and texts, listening actively through verbal and nonverbal communication, building on and valuing others' ideas, asking relevant questions to clarify others' perspectives, communicating agreement or tactful disagreement, paraphrasing and summarizing key ideas with ample evidence, and evaluating the effectiveness of participant interactions and one's own contributions."
+  },
+  {
+    "id": "6.C.2",
+    "subject": "english",
+    "grade": "6",
+    "strand": "Communication and Multimodal Literacies",
+    "description": "Speaking and Presentation of Ideas: Report orally on a topic or present an opinion, clearly communicating information in an organized manner with evidence supporting the main idea, using language and style appropriate to audience, topic, and purpose, using verbal skills (volume, tone, enunciation) and nonverbal skills (posture, gestures, eye movement) to enhance the message, encouraging audience participation, and referencing source material as appropriate."
+  },
+  {
+    "id": "6.C.3",
+    "subject": "english",
+    "grade": "6",
+    "strand": "Communication and Multimodal Literacies",
+    "description": "Integrating Multimodal Literacies: Use media and visual literacy skills to select, organize, and create multimodal content that articulates the purpose of the presentation, using two or more communication modes to make meaning, and craft and publish audience-specific media messages that present claims and findings in a logical sequence."
+  },
+  {
+    "id": "6.C.4",
+    "subject": "english",
+    "grade": "6",
+    "strand": "Communication and Multimodal Literacies",
+    "description": "Examining Media Messages: Interpret information presented in diverse media formats and explain how it contributes to the topic; explain how media messages are intentionally constructed to impact a specific audience; and explain the characteristics and analyze the effectiveness of a variety of media messages by considering their results and impact on the intended audience."
+  },
+  {
+    "id": "6.R.1",
+    "subject": "english",
+    "grade": "6",
+    "strand": "Research",
+    "description": "Evaluation and Synthesis of Information: Formulate appropriately narrow research questions and refocus inquiry when appropriate; collect information from multiple sources using effective search terms; organize and synthesize information from primary, secondary, digital, and print sources, evaluating the relevance, usefulness, validity, and credibility of each; develop notes that quote, summarize, and paraphrase findings while avoiding plagiarism; share findings in formal and informal formats; give credit using standard citations; and demonstrate ethical and responsible use of all sources, including the Internet and Artificial Intelligence (AI)."
+  },
+  {
+    "id": "7.DSR",
+    "subject": "english",
+    "grade": "7",
+    "strand": "Developing Skilled Readers and Building Reading Stamina",
+    "description": "The student will build knowledge and comprehension skills from reading a range of challenging, content-rich texts. This includes fluently reading and gathering evidence from grade-level complex texts, reading widely on topics to gain purposeful knowledge and vocabulary, and using reading strategies when comprehension breaks down."
+  },
+  {
+    "id": "7.RV.1",
+    "subject": "english",
+    "grade": "7",
+    "strand": "Reading and Vocabulary",
+    "description": "Vocabulary Development and Word Analysis: Develop and accurately use general academic and content-specific vocabulary; use context to determine the meaning of words and phrases; apply knowledge of Greek and Latin roots and affixes to predict meanings of unfamiliar words; use relationships between words, including synonyms, antonyms, and analogies; analyze the construction and meaning of figurative language; distinguish nuances in connotations of words with similar denotations; and use word-reference materials to identify origins, pronunciations, precise meanings, and parts of speech."
+  },
+  {
+    "id": "7.RL.1",
+    "subject": "english",
+    "grade": "7",
+    "strand": "Reading Literary Text",
+    "description": "Key Ideas and Plot Details: Describe stated or implied themes of texts and analyze their development using specific details; analyze how the central conflict and key elements (exposition, initiating event, rising action, climax, falling action, and resolution) impact plot development; and explain how static and dynamic characters and the roles of protagonist and antagonist influence plot events."
+  },
+  {
+    "id": "7.RL.2",
+    "subject": "english",
+    "grade": "7",
+    "strand": "Reading Literary Text",
+    "description": "Craft and Style: Analyze how elements of authors' styles (e.g., word choice, dialogue, form, voice, rhyme, rhythm, sound devices, figurative language, imagery) contribute to meaning and develop tone in various forms of prose and poetry, and explain how an author develops the points of view of different characters and how they affect the reader's interpretation of a text."
+  },
+  {
+    "id": "7.RL.3",
+    "subject": "english",
+    "grade": "7",
+    "strand": "Reading Literary Text",
+    "description": "Integration of Concepts: Explain how particular elements of stories or dramas interact, including how settings shape and influence characters and plot, and compare and contrast texts in different forms or genres (e.g., stories and poems; historical novels and fantasy stories) in terms of their approaches to similar themes and topics."
+  },
+  {
+    "id": "7.RI.1",
+    "subject": "english",
+    "grade": "7",
+    "strand": "Reading Informational Text",
+    "description": "Key Ideas and Confirming Details: Create a main idea statement and provide an accurate summary of how key events or ideas develop through the text; analyze how the author unfolds a perspective or series of ideas or events, including the order in which points are made and how they are introduced and developed; and trace the argument and specific claims in texts, assessing whether the evidence presented is relevant and whether irrelevant evidence was introduced."
+  },
+  {
+    "id": "7.RI.2",
+    "subject": "english",
+    "grade": "7",
+    "strand": "Reading Informational Text",
+    "description": "Craft and Style: Analyze how an author uses text features (e.g., boldface and italics, color, underlining, sidebars, graphics, headings, footnotes, annotations) to enhance and support the reader's comprehension; analyze how word choice, organizational pattern, and language structure impact the author's purpose; and analyze how the author's purpose reflects their perspective (beliefs, assumptions, biases) and influences the meaning of the text."
+  },
+  {
+    "id": "7.RI.3",
+    "subject": "english",
+    "grade": "7",
+    "strand": "Reading Informational Text",
+    "description": "Integration of Concepts: Analyze ideas within and between selections, including how specific sentences, paragraphs, or sections contribute to the development and meaning of ideas, and compare and contrast how two or more authors writing about the same topic shape their presentations or viewpoints by emphasizing different facts, opinions, and reasoning."
+  },
+  {
+    "id": "7.W.1",
+    "subject": "english",
+    "grade": "7",
+    "strand": "Writing",
+    "description": "Modes and Purposes for Writing: Write narratives developing real or imagined experiences using precise words, phrases, and transitions to develop characters and convey sequence; write expository texts that develop a focus with relevant facts, definitions, and details from multiple credible sources, using structures such as description, classification, comparison, problem-solution, or cause-effect; write persuasively supporting a well-defined point of view with appropriate claims, relevant evidence, and clear reasoning; and write reflectively in response to reading."
+  },
+  {
+    "id": "7.W.2",
+    "subject": "english",
+    "grade": "7",
+    "strand": "Writing",
+    "description": "Organization and Composition: Generate and organize ideas using the writing process (planning, drafting, revising, editing) to develop multi-paragraph texts, including composing a thesis statement that states a position or purpose; establishing an aligned central idea with organized structure; defending conclusions with precise, relevant evidence; using transitions within and between paragraphs; developing voice and tone with vivid and precise vocabulary; creating sentence variety; and providing a concluding statement or section."
+  },
+  {
+    "id": "7.W.3",
+    "subject": "english",
+    "grade": "7",
+    "strand": "Writing",
+    "description": "Usage and Mechanics: Revise writing for clarity of content, word choice, sentence variety, and transitions among paragraphs, and self- and peer-edit for capitalization, spelling, punctuation, sentence structure, paragraphing, and Standard English."
+  },
+  {
+    "id": "7.LU.1",
+    "subject": "english",
+    "grade": "7",
+    "strand": "Language Usage",
+    "description": "Grammar: Construct simple, compound, complex, and compound-complex sentences to communicate ideas clearly and add variety; recognize and use pronoun-antecedent agreement, including indefinite, reflexive, and relative pronouns; use specific adjectives and adverbs to enhance speech and writing; arrange phrases and clauses within sentences with appropriate subject-verb agreement; and maintain consistent verb tense across paragraphs."
+  },
+  {
+    "id": "7.LU.2",
+    "subject": "english",
+    "grade": "7",
+    "strand": "Language Usage",
+    "description": "Mechanics: Construct complete sentences with appropriate punctuation, avoiding comma splices and run-ons; use and punctuate dialogue and direct quotations appropriately; recognize and consistently spell frequently used words accurately; and consult reference materials to check and correct spelling."
+  },
+  {
+    "id": "7.C.1",
+    "subject": "english",
+    "grade": "7",
+    "strand": "Communication and Multimodal Literacies",
+    "description": "Communication, Listening, and Collaboration: Facilitate and contribute to a range of sustained collaborative discussions with diverse partners on grade seven topics and texts, listening actively through verbal and nonverbal communication, building on others' ideas and sharing responsibility for the collaborative work, asking and responding to probing questions with appropriate feedback, communicating agreement or tactful disagreement, paraphrasing, summarizing, and writing reflectively about ideas discussed, and evaluating the effectiveness of interactions and one's own contributions."
+  },
+  {
+    "id": "7.C.2",
+    "subject": "english",
+    "grade": "7",
+    "strand": "Communication and Multimodal Literacies",
+    "description": "Speaking and Presentation of Ideas: Report orally on a topic or text or present an opinion, clearly communicating information in an organized and succinct manner with pertinent descriptions, facts, details, and examples, adjusting verbal and nonverbal communication for audience, topic, and purpose, responding to audience questions with relevant evidence, and referencing source material; and memorize and recite a poem demonstrating inflection and meaningful expression appropriate to the tone and voice of the selection."
+  },
+  {
+    "id": "7.C.3",
+    "subject": "english",
+    "grade": "7",
+    "strand": "Communication and Multimodal Literacies",
+    "description": "Integrating Multimodal Literacies: Use media and visual literacy skills to select, organize, and create multimodal content that articulates and enhances the purpose of the presentation using two or more communication modes to make meaning, and craft and publish audience-specific media messages that present claims and findings with relevant evidence in a logical sequence."
+  },
+  {
+    "id": "7.C.4",
+    "subject": "english",
+    "grade": "7",
+    "strand": "Communication and Multimodal Literacies",
+    "description": "Examining Media Messages: Explain persuasive/informative techniques used in media to sway the audience (e.g., innuendo, card stacking, bandwagon, appeal to emotions); analyze media messages for facts, opinions, persuasive messages, word choice, and viewpoint; and compare and contrast the effectiveness of techniques in auditory, visual, and written media messages on the intended audience."
+  },
+  {
+    "id": "7.R.1",
+    "subject": "english",
+    "grade": "7",
+    "strand": "Research",
+    "description": "Evaluation and Synthesis of Information: Formulate questions about a research topic, broadening or narrowing the inquiry as necessary; collect, organize, and synthesize information from multiple sources using various notetaking formats; evaluate the relevance, validity, and credibility of each source (primary, secondary, digital, and print); quote, summarize, and paraphrase findings while avoiding plagiarism; share findings in formal and informal oral or written formats; give credit using standard citations; and demonstrate ethical and responsible use of all sources, including the Internet and Artificial Intelligence (AI)."
+  },
+  {
+    "id": "3.1",
+    "subject": "science",
+    "grade": "3",
+    "strand": "Scientific and Engineering Practices",
+    "description": "The student will demonstrate an understanding of scientific and engineering practices by asking questions and defining problems; planning and carrying out investigations; interpreting, analyzing, and evaluating data; constructing and critiquing conclusions and explanations; developing and using models; and obtaining, evaluating, and communicating information."
+  },
+  {
+    "id": "3.2",
+    "subject": "science",
+    "grade": "3",
+    "strand": "Force, Motion, and Energy",
+    "description": "The student will investigate and understand that the direction and size of force affects the motion of an object, including how multiple forces and net force determine how an object moves and how simple and compound machines increase or change the direction of a force."
+  },
+  {
+    "id": "3.3",
+    "subject": "science",
+    "grade": "3",
+    "strand": "Matter",
+    "description": "The student will investigate and understand how materials interact with water, including that solids and liquids mix with water in different ways and that many solids dissolve more easily in hot water than in cold water."
+  },
+  {
+    "id": "3.4",
+    "subject": "science",
+    "grade": "3",
+    "strand": "Living Systems and Processes",
+    "description": "The student will investigate and understand that adaptations allow organisms to satisfy life needs and respond to the environment, including that populations may adapt over time, adaptations may be behavioral or physical, and fossils provide evidence about organisms that lived long ago and their environments."
+  },
+  {
+    "id": "3.5",
+    "subject": "science",
+    "grade": "3",
+    "strand": "Living Systems and Processes",
+    "description": "The student will investigate and understand that aquatic and terrestrial ecosystems support a diversity of organisms, including that ecosystems are made of living and nonliving components and that relationships exist among organisms in an ecosystem."
+  },
+  {
+    "id": "3.6",
+    "subject": "science",
+    "grade": "3",
+    "strand": "Earth and Space Systems",
+    "description": "The student will investigate and understand that soil is important in ecosystems, including that soil, with its different components, is important to organisms and provides support and nutrients necessary for plant growth."
+  },
+  {
+    "id": "3.7",
+    "subject": "science",
+    "grade": "3",
+    "strand": "Earth and Space Systems",
+    "description": "The student will investigate and understand that there is a water cycle and water is important to life on Earth, including that there are many reservoirs of water on Earth, energy from the sun drives the water cycle, and the water cycle involves specific processes."
+  },
+  {
+    "id": "3.8",
+    "subject": "science",
+    "grade": "3",
+    "strand": "Earth Resources",
+    "description": "The student will investigate and understand that natural events and humans influence ecosystems, including that human activity affects the quality of air, water, and habitats; water is limited and needs to be conserved; fire, flood, disease, and erosion affect ecosystems; and soil is a natural resource that should be conserved."
+  },
+  {
+    "id": "4.1",
+    "subject": "science",
+    "grade": "4",
+    "strand": "Scientific and Engineering Practices",
+    "description": "The student will demonstrate an understanding of scientific and engineering practices by asking questions and defining problems; planning and carrying out investigations; interpreting, analyzing, and evaluating data; constructing and critiquing conclusions and explanations; developing and using models; and obtaining, evaluating, and communicating information."
+  },
+  {
+    "id": "4.2",
+    "subject": "science",
+    "grade": "4",
+    "strand": "Living Systems and Processes",
+    "description": "The student will investigate and understand that plants and animals have structures that distinguish them from one another and play vital roles in their ability to survive, including that survival depends on photosynthesis and that plants and animals have different structures and processes for obtaining energy and creating offspring."
+  },
+  {
+    "id": "4.3",
+    "subject": "science",
+    "grade": "4",
+    "strand": "Living Systems and Processes",
+    "description": "The student will investigate and understand that organisms, including humans, interact with one another and with the nonliving components in the ecosystem, including interrelationships in populations, communities, and ecosystems; food webs; changes in niche and habitat over an organism's life cycle; and classification of organisms."
+  },
+  {
+    "id": "4.4",
+    "subject": "science",
+    "grade": "4",
+    "strand": "Earth and Space Systems",
+    "description": "The student will investigate and understand that weather conditions and phenomena affect ecosystems and can be predicted, including that weather measurements create a record used to make predictions, common and extreme weather events affect ecosystems, and long-term seasonal weather trends determine the climate of a region."
+  },
+  {
+    "id": "4.5",
+    "subject": "science",
+    "grade": "4",
+    "strand": "Earth and Space Systems",
+    "description": "The student will investigate and understand that the planets have characteristics and a specific place in the solar system, including that planets rotate on their axes and revolve around the sun, planets have characteristics and a specific order in the solar system, and the sizes of the sun and planets can be compared to one another."
+  },
+  {
+    "id": "4.6",
+    "subject": "science",
+    "grade": "4",
+    "strand": "Earth and Space Systems",
+    "description": "The student will investigate and understand that there are relationships among Earth, the moon, and the sun, including their motions, the causes for Earth's seasons, the causes for the four major phases of the moon and the relationship to tide cycles, and the relative size, position, age, and makeup of Earth, the moon, and the sun."
+  },
+  {
+    "id": "4.7",
+    "subject": "science",
+    "grade": "4",
+    "strand": "Earth and Space Systems",
+    "description": "The student will investigate and understand that the ocean environment has characteristics, including the geology of the ocean floor, physical properties and movement of ocean water, and interaction of organisms in the ocean."
+  },
+  {
+    "id": "4.8",
+    "subject": "science",
+    "grade": "4",
+    "strand": "Earth Resources",
+    "description": "The student will investigate and understand that Virginia has important natural resources, including watersheds and water; plants and animals; minerals, rocks, and ores; and forests, soil, and land."
+  },
+  {
+    "id": "5.1",
+    "subject": "science",
+    "grade": "5",
+    "strand": "Scientific and Engineering Practices",
+    "description": "The student will demonstrate an understanding of scientific and engineering practices by asking questions and defining problems; planning and carrying out investigations; interpreting, analyzing, and evaluating data; constructing and critiquing conclusions and explanations; developing and using models; and obtaining, evaluating, and communicating information."
+  },
+  {
+    "id": "5.2",
+    "subject": "science",
+    "grade": "5",
+    "strand": "Force, Motion, and Energy",
+    "description": "The student will investigate and understand that energy can take many forms, including that energy is the ability to do work or to cause change, there are many different forms of energy, energy can be transformed, and energy is conserved."
+  },
+  {
+    "id": "5.3",
+    "subject": "science",
+    "grade": "5",
+    "strand": "Force, Motion, and Energy",
+    "description": "The student will investigate and understand that there is a relationship between force and energy of moving objects, including that moving objects have kinetic energy, motion is described by an object's direction and speed, changes in motion are related to net force and mass, contact forces in collisions transfer energy, and friction is a force that opposes motion."
+  },
+  {
+    "id": "5.4",
+    "subject": "science",
+    "grade": "5",
+    "strand": "Force, Motion, and Energy",
+    "description": "The student will investigate and understand that electricity is transmitted and used in daily life, including that electricity flows easily through conductors but not insulators, electricity flows through closed circuits, static electricity can be generated by rubbing certain materials together, electrical energy can be transformed into radiant, mechanical, and thermal energy, and a current flowing through a wire creates a magnetic field."
+  },
+  {
+    "id": "5.5",
+    "subject": "science",
+    "grade": "5",
+    "strand": "Force, Motion, and Energy",
+    "description": "The student will investigate and understand that sound can be produced and transmitted, including that sound is produced when an object or substance vibrates, sound is the transfer of energy, different media transmit sound differently, and sound waves have many uses and applications."
+  },
+  {
+    "id": "5.6",
+    "subject": "science",
+    "grade": "5",
+    "strand": "Force, Motion, and Energy",
+    "description": "The student will investigate and understand that visible light has certain characteristics and behaves in predictable ways, including that visible light is radiant energy that moves in transverse waves, the visible spectrum includes light with different wavelengths, matter influences the path of light, and radiant energy can be transformed into thermal, mechanical, and electrical energy."
+  },
+  {
+    "id": "5.7",
+    "subject": "science",
+    "grade": "5",
+    "strand": "Matter",
+    "description": "The student will investigate and understand that matter has properties and interactions, including that matter is composed of atoms, substances can be mixed together without changes in their physical properties, and energy has an effect on the phases of matter."
+  },
+  {
+    "id": "5.8",
+    "subject": "science",
+    "grade": "5",
+    "strand": "Earth and Space Systems",
+    "description": "The student will investigate and understand that Earth constantly changes, including that Earth's internal energy causes movement of material within the Earth, plate tectonics describe movement of the crust, the rock cycle models the transformation of rocks, processes such as weathering, erosion, and deposition change the surface of the Earth, and fossils and geologic patterns provide evidence of Earth's change."
+  },
+  {
+    "id": "5.9",
+    "subject": "science",
+    "grade": "5",
+    "strand": "Earth Resources",
+    "description": "The student will investigate and understand that the conservation of energy resources is important, including that some sources of energy are considered renewable and others are not, individuals and communities have means of conserving both energy and matter, and advances in technology improve the ability to transfer and transform energy."
+  },
+  {
+    "id": "6.1",
+    "subject": "science",
+    "grade": "6",
+    "strand": "Scientific and Engineering Practices",
+    "description": "The student will demonstrate an understanding of scientific and engineering practices by asking questions and defining problems; planning and carrying out investigations; interpreting, analyzing, and evaluating data; constructing and critiquing conclusions and explanations; developing and using models; and obtaining, evaluating, and communicating information."
+  },
+  {
+    "id": "6.2",
+    "subject": "science",
+    "grade": "6",
+    "strand": "Earth and Space Systems",
+    "description": "The student will investigate and understand that the solar system is organized and the various bodies in the solar system interact, including that matter is distributed throughout the solar system, planets have different sizes and orbit at different distances from the sun, gravity contributes to orbital motion, and the relative positions of Earth, the moon, and the sun cause phenomena we observe."
+  },
+  {
+    "id": "6.3",
+    "subject": "science",
+    "grade": "6",
+    "strand": "Earth and Space Systems",
+    "description": "The student will investigate and understand that there is a relationship between the sun, Earth, and the moon, including Earth's rotation causing day and night, the phases of the moon, Earth's tilt as it revolves around the sun causing the seasons, and the Earth-moon relationship being the primary cause of tides."
+  },
+  {
+    "id": "6.4",
+    "subject": "science",
+    "grade": "6",
+    "strand": "Force, Motion, Energy, and Matter",
+    "description": "The student will investigate and understand that there are basic sources of energy and that energy can be transformed, including that the sun is important in the formation of most energy sources on Earth, Earth's energy budget relates to living systems and Earth's processes, radiation, conduction, and convection distribute energy, and energy transformations are important in energy usage."
+  },
+  {
+    "id": "6.5",
+    "subject": "science",
+    "grade": "6",
+    "strand": "Force, Motion, Energy, and Matter",
+    "description": "The student will investigate and understand that all matter is composed of atoms, including that atoms consist of electrons, protons, and neutrons; atoms of an element are similar but differ from atoms of other elements; elements and compounds may be represented by chemical symbols and formulas; and a few elements comprise the largest portion of the solid Earth, living matter, the oceans, and the atmosphere."
+  },
+  {
+    "id": "6.6",
+    "subject": "science",
+    "grade": "6",
+    "strand": "Force, Motion, Energy, and Matter",
+    "description": "The student will investigate and understand that water has unique physical properties and has a role in the natural and human-made environment, including that water is the universal solvent, thermal energy has a role in phase changes, water has a role in weathering, large bodies of water moderate climate, and water is important for agriculture, power generation, and public health."
+  },
+  {
+    "id": "6.7",
+    "subject": "science",
+    "grade": "6",
+    "strand": "Earth and Space Systems",
+    "description": "The student will investigate and understand that air has properties and that Earth's atmosphere has structure and is dynamic, including that air is a mixture of gaseous elements and compounds, the atmosphere has layers and pressure and temperature that change with altitude, atmospheric conditions drive weather, and atmospheric measures and weather maps are used to predict weather conditions."
+  },
+  {
+    "id": "6.8",
+    "subject": "science",
+    "grade": "6",
+    "strand": "Living Systems and Ecosystems",
+    "description": "The student will investigate and understand that land and water have roles in watershed systems, including that a watershed is composed of the land that drains into a body of water, Virginia is composed of multiple watershed systems with specific features, the Chesapeake Bay is an estuary with many important functions, and natural processes, human activities, and biotic and abiotic factors influence the health of a watershed system."
+  },
+  {
+    "id": "6.9",
+    "subject": "science",
+    "grade": "6",
+    "strand": "Earth and Space Systems",
+    "description": "The student will investigate and understand that humans impact the environment and individuals can influence public policy decisions related to energy and the environment, including that natural resources are important to protect and maintain, renewable and nonrenewable resources can be managed, health and safety issues are associated with air and water quality and forms of energy, preventive measures can protect land use and reduce environmental hazards, and there are cost/benefit tradeoffs in conservation policies."
+  },
+  {
+    "id": "LS.1",
+    "subject": "science",
+    "grade": "7",
+    "strand": "Scientific and Engineering Practices",
+    "description": "The student will demonstrate an understanding of scientific and engineering practices by asking questions and defining problems; planning and carrying out investigations; interpreting, analyzing, and evaluating data; constructing and critiquing conclusions and explanations; developing and using models; and obtaining, evaluating, and communicating information."
+  },
+  {
+    "id": "LS.2",
+    "subject": "science",
+    "grade": "7",
+    "strand": "Living Systems and Ecosystems",
+    "description": "The student will investigate and understand that all living things are composed of one or more cells that support life processes, as described by the cell theory, including that the development of the cell theory demonstrates the nature of science, cell structure and organelles support life processes, similarities and differences between plant and animal cells determine how they support life processes, cell division is the mechanism for growth and reproduction, and cellular transport (osmosis and diffusion) is important for life processes."
+  },
+  {
+    "id": "LS.3",
+    "subject": "science",
+    "grade": "7",
+    "strand": "Living Systems and Ecosystems",
+    "description": "The student will investigate and understand that there are levels of structural organization in living things, including that patterns of cellular organization support life processes, unicellular and multicellular organisms have comparative structures, and similar characteristics determine the classification of organisms."
+  },
+  {
+    "id": "LS.4",
+    "subject": "science",
+    "grade": "7",
+    "strand": "Living Systems and Ecosystems",
+    "description": "The student will investigate and understand that there are chemical processes of energy transfer which are important for life, including that photosynthesis is the foundation of virtually all food webs and that photosynthesis and cellular respiration support life processes."
+  },
+  {
+    "id": "LS.5",
+    "subject": "science",
+    "grade": "7",
+    "strand": "Living Systems and Ecosystems",
+    "description": "The student will investigate and understand that biotic and abiotic factors affect an ecosystem, including that matter moves through ecosystems via the carbon, water, and nitrogen cycles; energy flow is represented by food webs and energy pyramids; and relationships exist among producers, consumers, and decomposers."
+  },
+  {
+    "id": "LS.6",
+    "subject": "science",
+    "grade": "7",
+    "strand": "Living Systems and Ecosystems",
+    "description": "The student will investigate and understand that populations in a biological community interact and are interdependent, including that relationships exist between predators and prey and are modeled in food webs, the availability and use of resources may lead to competition and cooperation, symbiotic relationships support the survival of different species, and the niche of each organism supports survival."
+  },
+  {
+    "id": "LS.7",
+    "subject": "science",
+    "grade": "7",
+    "strand": "Living Systems and Ecosystems",
+    "description": "The student will investigate and understand that adaptations support an organism's survival in an ecosystem, including that biotic and abiotic factors define land, marine, and freshwater ecosystems, and that physical and behavioral characteristics enable organisms to survive within a specific ecosystem."
+  },
+  {
+    "id": "LS.8",
+    "subject": "science",
+    "grade": "7",
+    "strand": "Living Systems and Ecosystems",
+    "description": "The student will investigate and understand that ecosystems, communities, populations, and organisms are dynamic and change over time, including that organisms respond to daily, seasonal, and long-term changes; changes in the environment may increase or decrease population size; and large-scale changes such as eutrophication, climate changes, and catastrophic disturbances affect ecosystems."
+  },
+  {
+    "id": "LS.9",
+    "subject": "science",
+    "grade": "7",
+    "strand": "Living Systems and Ecosystems",
+    "description": "The student will investigate and understand that relationships exist between ecosystem dynamics and human activity, including that changes in habitat can disturb populations, disruptions in ecosystems can change species competition, and variations in biotic and abiotic factors can change ecosystems."
+  },
+  {
+    "id": "LS.10",
+    "subject": "science",
+    "grade": "7",
+    "strand": "Living Systems and Ecosystems",
+    "description": "The student will investigate and understand that organisms reproduce and transmit genetic information to new generations, including that DNA has a role in making proteins that determine organism traits, the role of meiosis is to transfer traits to the next generation, and Punnett squares are mathematical models used to predict the probability of traits in offspring."
+  },
+  {
+    "id": "LS.11",
+    "subject": "science",
+    "grade": "7",
+    "strand": "Living Systems and Ecosystems",
+    "description": "The student will investigate and understand that populations of organisms can change over time, including that mutation, adaptation, natural selection, and extinction change populations; the fossil record, genetic information, and anatomical comparisons provide evidence for evolution; and environmental factors and genetic variation influence survivability and diversity of organisms."
+  }
+]

@@ -313,7 +313,8 @@ Requirements:
 - Age-appropriate language for Grade ${grade} students (ages ${age})
 - Academically rigorous and pedagogically sound
 - Clear, unambiguous wording with exactly one defensible correct answer
-- Aligned to the specific SOL standard${itemType === "MCQ" ? "\n- Exactly 4 options prefixed 'A) ', 'B) ', 'C) ', 'D) '" : ""}`;
+- Aligned to the specific SOL standard
+- Stay strictly within the scope stated in the standard description: if it limits number size (e.g., "up to six digits"), denominators, ranges, or content, the question must respect those limits exactly${itemType === "MCQ" ? "\n- Exactly 4 options prefixed 'A) ', 'B) ', 'C) ', 'D) '" : ""}`;
 
   const MAX_ATTEMPTS = 2;
   let lastError = "generation failed";

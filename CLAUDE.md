@@ -21,6 +21,13 @@ npm run start        # Start production server
 npm run db:push      # Push schema changes to database (Drizzle)
 ```
 
+### SOL Standards Seed Data
+`SOL/standards-2026.json` holds the current Virginia SOL standards for grades 3-7 (2023 Mathematics, 2024 English, 2018 Science; grade-7 science is Life Science "LS.x"). Seed or re-seed with:
+```bash
+DATABASE_URL=postgresql://user:password@localhost:5439/studybuddy npx tsx server/seed-sol-standards.ts
+```
+The seed upserts by standard id, so editing the JSON and re-running is safe. The legacy `SOL/*.xlsx` files and `migrate-*-sol-data.ts` scripts are from an older manual extraction of the superseded 2016/2017 standards.
+
 ### Evals
 ```bash
 npm run eval                          # Run the full safety/pedagogy eval suite (costs OpenAI API calls)
