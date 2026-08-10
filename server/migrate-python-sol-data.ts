@@ -33,7 +33,7 @@ async function migratePythonSolData() {
         standardsToInsert.push(...standards);
         console.log(`✅ Loaded ${standards.length} standards from ${config.file}`);
       } catch (error) {
-        console.log(`❌ Error processing ${config.file}: ${error.message}`);
+        console.log(`❌ Error processing ${config.file}: ${error instanceof Error ? error.message : String(error)}`);
       }
     }
 
@@ -69,7 +69,7 @@ async function migratePythonSolData() {
 }
 
 function parseFile(content: string, config: any, subject: string) {
-  const standards = [];
+  const standards: any[] = [];
 
   try {
     if (config.format === "algebra") {

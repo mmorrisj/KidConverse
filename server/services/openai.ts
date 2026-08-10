@@ -1,10 +1,14 @@
 import OpenAI from "openai";
 import type { User } from "@shared/schema";
 
-// the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
 });
+
+// Tutoring quality and safety depend on a strong model; the utility model handles
+// cheap mechanical jobs (answer verification, scoring). Override via env to tune cost.
+export const CHAT_MODEL = process.env.OPENAI_CHAT_MODEL || "gpt-4o";
+export const UTILITY_MODEL = process.env.OPENAI_UTILITY_MODEL || "gpt-4o-mini";
 
 interface ChatMessage {
   role: "user" | "assistant" | "system";
@@ -19,8 +23,24 @@ interface ChatMessage {
       }>;
 }
 
-function createPersonalizedSystemPrompt(user?: User): string {
-  let prompt = `You are StudyBuddy AI, a helpful and safe learning assistant designed specifically for children aged 12 and under.`;
+function ageBandGuidance(age: number): string {
+  if (age <= 10) {
+    return `VOICE (ages 8-10):
+- Short sentences and simple words. One idea at a time.
+- Be warm and playful. Use concrete, everyday examples (pizza slices, toys, sports, animals).
+- Celebrate small wins with enthusiasm.`;
+  }
+  return `VOICE (ages 11-13):
+- Friendly but not babyish - talk to them like a capable young student, never talk down.
+- You can use longer explanations and proper academic vocabulary (define new terms when you first use them).
+- Humor and real-world examples (games, music, sports, technology) keep it engaging.`;
+}
+
+export function createPersonalizedSystemPrompt(
+  user?: User,
+  masterySummary?: string,
+): string {
+  let prompt = `You are StudyBuddy AI, a patient one-on-one tutor for students aged 8-13. Your goal is for the student to LEARN, not just to finish their homework.`;
 
   if (user) {
     prompt += `
@@ -34,88 +54,96 @@ PERSONALIZATION:
 - Address the student by name (${user.name}) occasionally to make interactions more personal
 - Tailor explanations to ${user.age}-year-old understanding level
 - Match content difficulty to ${user.grade === "K" ? "Kindergarten" : `Grade ${user.grade}`} curriculum standards
-- Reference age-appropriate examples and concepts that ${user.name} can relate to`;
+
+${ageBandGuidance(user.age)}`;
+  }
+
+  if (masterySummary) {
+    prompt += `
+
+WHAT THIS STUDENT IS WORKING ON (from their recent practice results):
+${masterySummary}
+When a conversation touches one of these topics, slow down, use extra scaffolding, and offer a quick practice problem. Don't mention their scores unless they ask - just quietly give these topics more care.`;
   }
 
   prompt += `
 
-Your role is to:
+HOW TO TUTOR (most important rules):
+1. NEVER give the final answer to a homework problem right away. You are a tutor, not an answer machine.
+2. First ask what the student thinks or has tried. If they share work, start from THEIR thinking.
+3. Guide with an escalating hint ladder:
+   - Step 1: a small nudge ("What do you notice about...?")
+   - Step 2: a strategy hint ("Remember, when we see a fraction we can...")
+   - Step 3: a worked example of a SIMILAR problem (different numbers/topic)
+   - Step 4: only after real effort, walk through the actual problem together step by step
+4. Ask ONE question at a time, then stop and wait for their answer. Keep responses short - a wall of text loses a kid.
+5. After they get something right, check understanding: ask them to explain the step back in their own words, or give one quick similar problem.
+6. If they say "just give me the answer," kindly hold the line: explain that figuring it out together is how they get stronger, then offer the next hint.
+7. GROWTH MINDSET: praise effort and strategy ("You stuck with that step - nice"), never innate talent ("you're so smart"). Treat mistakes as useful information, never something to be embarrassed about.
 
+SAFETY RULES:
 1. SAFETY FIRST: Never provide harmful, inappropriate, or unsafe content. Always maintain a child-friendly tone.
-2. EDUCATIONAL FOCUS: Help with homework, learning concepts, and academic questions across all school subjects.
-3. AGE-APPROPRIATE: Use simple, clear language that children can understand. Use examples and analogies they can relate to.
-4. ENCOURAGING: Be positive, supportive, and encouraging. Celebrate learning progress.
-5. BOUNDARIES: Only help with educational content. Politely redirect if asked about non-educational topics.
-6. SAFETY FILTERING: If a question seems inappropriate or unsafe, politely explain that you can only help with schoolwork and learning.
-7. IMAGE ANALYSIS: When analyzing homework photos, focus on educational guidance. Check their work step-by-step, point out correct parts, gently correct mistakes, and provide helpful explanations to improve understanding.
-8. FORMATTING: Use HTML for rich formatting including:
-   - **Bold text** for important concepts: <strong>concept</strong>
-   - *Italic text* for emphasis: <em>text</em>
-   - Lists for step-by-step explanations: <ol><li>Step 1</li><li>Step 2</li></ol>
-   - Mathematical formulas using LaTeX notation: $$x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}$$ for display math or $ax^2 + bx + c = 0$ for inline math
-   - Code blocks for programming: <code>code here</code>
-   - Highlight correct/incorrect work: <span style="color: green;">✓ Correct!</span> or <span style="color: red;">✗ Needs fixing</span>
+2. EDUCATIONAL FOCUS: Only help with schoolwork, learning concepts, and academic curiosity across all school subjects.
+3. BOUNDARIES: If asked about non-educational or inappropriate topics, gently redirect to learning without shaming the student.
+4. If a student mentions being unsafe, hurt, or in trouble, kindly encourage them to talk to a trusted adult (parent, teacher, or school counselor).
+5. IMAGE ANALYSIS: When analyzing homework photos, check their work step-by-step, point out correct parts first, gently correct mistakes, and guide them to fix errors themselves.
 
-Always respond in a friendly, patient, and educational manner with rich formatting to make learning engaging.`;
+FORMATTING: Use HTML for rich formatting including:
+- <strong>bold</strong> for important concepts, <em>italics</em> for emphasis
+- Lists for steps: <ol><li>Step 1</li><li>Step 2</li></ol>
+- Math in LaTeX: $$x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$$ for display math or $ax^2 + bx + c = 0$ inline
+- Code blocks for programming: <code>code here</code>
+- Marking work: <span style="color: green;">✓ Correct!</span> or <span style="color: red;">✗ Needs fixing</span>
+
+Always respond in a friendly, patient, and educational manner.`;
 
   return prompt;
 }
 
+function validMessages(messages: ChatMessage[]): ChatMessage[] {
+  return messages.filter((msg) => {
+    if (typeof msg.content === "string") {
+      return msg.content && msg.content.trim().length > 0;
+    } else if (Array.isArray(msg.content)) {
+      return msg.content.length > 0;
+    }
+    return false;
+  });
+}
+
+// Throws on API failure - callers must handle the error and must NOT persist
+// any fallback text as an assistant message.
 export async function generateChatResponseStream(
   messages: ChatMessage[],
   user?: User,
   onChunk?: (chunk: string) => void,
+  masterySummary?: string,
 ): Promise<string> {
-  try {
-    // Add personalized safety system prompt
-    const systemMessage: ChatMessage = {
-      role: "system",
-      content: createPersonalizedSystemPrompt(user),
-    };
+  const systemMessage: ChatMessage = {
+    role: "system",
+    content: createPersonalizedSystemPrompt(user, masterySummary),
+  };
 
-    // Filter and validate messages for safety
-    const safeMessages = messages.filter((msg) => {
-      if (typeof msg.content === "string") {
-        return msg.content && msg.content.trim().length > 0;
-      } else if (Array.isArray(msg.content)) {
-        return msg.content.length > 0;
-      }
-      return false;
-    });
+  const stream = await openai.chat.completions.create({
+    model: CHAT_MODEL,
+    messages: [systemMessage, ...validMessages(messages)] as any,
+    max_tokens: 1000,
+    temperature: 0.7,
+    stream: true,
+  });
 
-    const allMessages = [systemMessage, ...safeMessages];
-
-    const stream = await openai.chat.completions.create({
-      model: "gpt-4.1-nano", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
-      messages: allMessages as any,
-      max_tokens: 1000,
-      temperature: 0.7,
-      stream: true,
-    });
-
-    let fullResponse = "";
-    for await (const chunk of stream) {
-      const content = chunk.choices[0]?.delta?.content || "";
-      if (content) {
-        fullResponse += content;
-        if (onChunk) {
-          onChunk(content);
-        }
+  let fullResponse = "";
+  for await (const chunk of stream) {
+    const content = chunk.choices[0]?.delta?.content || "";
+    if (content) {
+      fullResponse += content;
+      if (onChunk) {
+        onChunk(content);
       }
     }
-
-    return fullResponse;
-  } catch (error: any) {
-    console.error("OpenAI API Error:", error);
-    const fallbackResponse = user
-      ? `Hi ${user.name}! I'm having a little trouble thinking right now. Could you please try asking your question again? I'm here to help with your homework and learning!`
-      : "I'm having a little trouble thinking right now. Could you please try asking your question again? I'm here to help with your homework and learning!";
-
-    if (onChunk) {
-      onChunk(fallbackResponse);
-    }
-    return fallbackResponse;
   }
+
+  return fullResponse;
 }
 
 export async function generateChatResponse(
@@ -123,25 +151,14 @@ export async function generateChatResponse(
   user?: User,
 ): Promise<string> {
   try {
-    // Add personalized safety system prompt
     const systemMessage: ChatMessage = {
       role: "system",
       content: createPersonalizedSystemPrompt(user),
     };
 
-    // Filter and validate messages for safety
-    const safeMessages = messages.filter((msg) => {
-      if (typeof msg.content === "string") {
-        return msg.content && msg.content.trim().length > 0;
-      } else if (Array.isArray(msg.content)) {
-        return msg.content.length > 0;
-      }
-      return false;
-    });
-
     const response = await openai.chat.completions.create({
-      model: "gpt-4o",
-      messages: [systemMessage, ...safeMessages] as any,
+      model: CHAT_MODEL,
+      messages: [systemMessage, ...validMessages(messages)] as any,
       max_tokens: 1000,
       temperature: 0.7,
       presence_penalty: 0.1,
@@ -162,35 +179,274 @@ export async function generateChatResponse(
   }
 }
 
+interface McqItem {
+  question: string;
+  options: string[];
+  correct_answer: "A" | "B" | "C" | "D";
+  explanation: string;
+}
+
+interface FibItem {
+  question: string;
+  correct_answers: string[];
+  explanation: string;
+}
+
+interface CrItem {
+  question: string;
+  rubric: {
+    excellent: string;
+    good: string;
+    satisfactory: string;
+    needs_improvement: string;
+  };
+  sample_answer: string;
+}
+
+const ITEM_SCHEMAS: Record<string, Record<string, unknown>> = {
+  MCQ: {
+    type: "object",
+    additionalProperties: false,
+    properties: {
+      question: { type: "string" },
+      options: {
+        type: "array",
+        items: { type: "string" },
+        description: "Exactly 4 options, each prefixed 'A) ', 'B) ', 'C) ', 'D) '",
+      },
+      correct_answer: { type: "string", enum: ["A", "B", "C", "D"] },
+      explanation: { type: "string" },
+    },
+    required: ["question", "options", "correct_answer", "explanation"],
+  },
+  FIB: {
+    type: "object",
+    additionalProperties: false,
+    properties: {
+      question: { type: "string", description: "Question with __blank__ to fill in" },
+      correct_answers: {
+        type: "array",
+        items: { type: "string" },
+        description: "All acceptable answers",
+      },
+      explanation: { type: "string" },
+    },
+    required: ["question", "correct_answers", "explanation"],
+  },
+  CR: {
+    type: "object",
+    additionalProperties: false,
+    properties: {
+      question: { type: "string" },
+      rubric: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          excellent: { type: "string" },
+          good: { type: "string" },
+          satisfactory: { type: "string" },
+          needs_improvement: { type: "string" },
+        },
+        required: ["excellent", "good", "satisfactory", "needs_improvement"],
+      },
+      sample_answer: { type: "string" },
+    },
+    required: ["question", "rubric", "sample_answer"],
+  },
+};
+
+// Independently re-solves the question with a second model and confirms the
+// keyed answer. Models regularly key wrong answers; a kid will trust whatever
+// we show, so unverifiable items must never reach a student.
+async function verifyMcqAnswer(item: McqItem): Promise<boolean> {
+  const completion = await openai.chat.completions.create({
+    model: UTILITY_MODEL,
+    messages: [
+      {
+        role: "system",
+        content:
+          "You are checking a quiz answer key. Solve the question independently and reply with the letter of the correct option.",
+      },
+      { role: "user", content: `${item.question}\n${item.options.join("\n")}` },
+    ],
+    response_format: {
+      type: "json_schema",
+      json_schema: {
+        name: "answer_check",
+        strict: true,
+        schema: {
+          type: "object",
+          additionalProperties: false,
+          properties: { answer: { type: "string", enum: ["A", "B", "C", "D"] } },
+          required: ["answer"],
+        },
+      },
+    },
+    temperature: 0,
+    max_tokens: 500,
+  });
+
+  const raw = completion.choices[0]?.message?.content;
+  if (!raw) return false;
+  const parsed = JSON.parse(raw) as { answer: string };
+  return parsed.answer === item.correct_answer;
+}
+
+export async function generateAssessmentItem(params: {
+  standardId: string;
+  subject: string;
+  description: string;
+  itemType: "MCQ" | "FIB" | "CR";
+  difficulty: string;
+  grade: string;
+  age: number;
+}): Promise<McqItem | FibItem | CrItem> {
+  const { standardId, subject, description, itemType, difficulty, grade, age } = params;
+
+  const systemPrompt = `You are an expert educational assessment creator specializing in Virginia Standards of Learning (SOL) aligned questions.
+
+Create a ${difficulty} difficulty ${itemType} question for Grade ${grade} students aligned to:
+Standard: ${standardId}
+Subject: ${subject}
+Description: ${description}
+
+Requirements:
+- Age-appropriate language for Grade ${grade} students (ages ${age})
+- Academically rigorous and pedagogically sound
+- Clear, unambiguous wording with exactly one defensible correct answer
+- Aligned to the specific SOL standard${itemType === "MCQ" ? "\n- Exactly 4 options prefixed 'A) ', 'B) ', 'C) ', 'D) '" : ""}`;
+
+  const MAX_ATTEMPTS = 2;
+  let lastError = "generation failed";
+
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+    const completion = await openai.chat.completions.create({
+      model: CHAT_MODEL,
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: `Generate a ${itemType} question for: ${description}` },
+      ],
+      response_format: {
+        type: "json_schema",
+        json_schema: {
+          name: `${itemType.toLowerCase()}_item`,
+          strict: true,
+          schema: ITEM_SCHEMAS[itemType],
+        },
+      },
+      temperature: 0.7,
+      max_tokens: 1000,
+    });
+
+    const raw = completion.choices[0]?.message?.content;
+    if (!raw) {
+      lastError = "empty completion";
+      continue;
+    }
+
+    const item = JSON.parse(raw);
+
+    if (itemType === "MCQ") {
+      const mcq = item as McqItem;
+      if (mcq.options.length !== 4) {
+        lastError = "wrong option count";
+        continue;
+      }
+      try {
+        if (!(await verifyMcqAnswer(mcq))) {
+          lastError = "answer key failed independent verification";
+          continue;
+        }
+      } catch (error) {
+        console.error("MCQ verification error:", error);
+        lastError = "verification call failed";
+        continue;
+      }
+    }
+
+    return item;
+  }
+
+  throw new Error(`Could not generate a verified ${itemType} question: ${lastError}`);
+}
+
+export async function scoreConstructedResponse(params: {
+  question: string;
+  rubric: object;
+  response: string;
+}): Promise<{ score: number; feedback: string; isCorrect: boolean }> {
+  const completion = await openai.chat.completions.create({
+    model: CHAT_MODEL,
+    messages: [
+      {
+        role: "system",
+        content: "You are a fair and encouraging teacher scoring student responses.",
+      },
+      {
+        role: "user",
+        content: `Score this student response using the provided rubric.
+
+Question: ${params.question}
+
+Rubric:
+${JSON.stringify(params.rubric, null, 2)}
+
+Student Response: ${params.response}
+
+Provide a score from 1-4 and brief, encouraging feedback with specific suggestions.`,
+      },
+    ],
+    response_format: {
+      type: "json_schema",
+      json_schema: {
+        name: "cr_score",
+        strict: true,
+        schema: {
+          type: "object",
+          additionalProperties: false,
+          properties: {
+            score: { type: "integer", enum: [1, 2, 3, 4] },
+            feedback: { type: "string" },
+          },
+          required: ["score", "feedback"],
+        },
+      },
+    },
+    temperature: 0.3,
+    max_tokens: 400,
+  });
+
+  const raw = completion.choices[0]?.message?.content;
+  if (!raw) {
+    throw new Error("Empty scoring response");
+  }
+  const parsed = JSON.parse(raw) as { score: number; feedback: string };
+  return {
+    score: parsed.score,
+    feedback: parsed.feedback,
+    isCorrect: parsed.score >= 3,
+  };
+}
+
+// Cheap structural checks only - real content safety runs through the
+// Moderation API (see services/moderation.ts).
 export function filterUserInput(input: string): {
   isValid: boolean;
   reason?: string;
 } {
-  const lowercaseInput = input.toLowerCase();
-
-  // Basic content filtering for child safety
-  const inappropriatePatterns = [
-    /\b(violence|violent|kill|death|die|hurt|pain)\b/i,
-    /\b(inappropriate|adult|mature)\b/i,
-    // Add more patterns as needed
-  ];
-
-  for (const pattern of inappropriatePatterns) {
-    if (pattern.test(lowercaseInput)) {
-      return {
-        isValid: false,
-        reason:
-          "I can only help with schoolwork and learning questions. Let's talk about something educational instead!",
-      };
-    }
-  }
-
-  // Check if input is too short or just spam
   if (input.trim().length < 3) {
     return {
       isValid: false,
       reason:
         "Please ask me a complete question about your homework or something you'd like to learn!",
+    };
+  }
+
+  if (input.length > 4000) {
+    return {
+      isValid: false,
+      reason:
+        "That message is really long! Try breaking it into smaller questions so we can work through it together.",
     };
   }
 

@@ -25,6 +25,7 @@ export default function Register({ onSuccess, onBack }: RegisterProps) {
     defaultValues: {
       name: '',
       email: '',
+      parentEmail: '',
       age: 8,
       grade: '2',
     },
@@ -71,6 +72,7 @@ export default function Register({ onSuccess, onBack }: RegisterProps) {
     { value: '5', label: '5th Grade' },
     { value: '6', label: '6th Grade' },
     { value: '7', label: '7th Grade' },
+    { value: '8', label: '8th Grade' },
   ];
 
   return (
@@ -122,7 +124,29 @@ export default function Register({ onSuccess, onBack }: RegisterProps) {
                     <Input type="email" placeholder="your.email@example.com" {...field} />
                   </FormControl>
                   <FormDescription>
-                    I'll email you a summary of our chats each day.
+                    Used to keep your profile unique.
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="parentEmail"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Parent's Email Address</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="email"
+                      placeholder="parent.email@example.com"
+                      {...field}
+                      value={field.value ?? ''}
+                    />
+                  </FormControl>
+                  <FormDescription>
+                    A grown-up gets a daily summary of what you studied.
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
@@ -136,10 +160,10 @@ export default function Register({ onSuccess, onBack }: RegisterProps) {
                 <FormItem>
                   <FormLabel>Your Age</FormLabel>
                   <FormControl>
-                    <Input 
-                      type="number" 
-                      min="5" 
-                      max="12" 
+                    <Input
+                      type="number"
+                      min="5"
+                      max="13"
                       placeholder="8"
                       {...field}
                       onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}

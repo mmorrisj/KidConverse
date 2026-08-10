@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-StudyBuddy AI (KidConverse) is a child-safe educational chat application for students aged 12 and under. It provides AI-powered homework assistance with built-in content filtering and safety measures.
+StudyBuddy AI (KidConverse) is a child-safe educational chat application for students aged 8-13. It provides AI-powered Socratic tutoring (guided hints, not direct answers) with content moderation on both student input and AI output, parent daily-summary emails with safety alerts, and Virginia SOL-aligned practice with spaced repetition.
 
 ## Common Development Commands
 
@@ -20,6 +20,13 @@ npm run start        # Start production server
 ```bash
 npm run db:push      # Push schema changes to database (Drizzle)
 ```
+
+### Evals
+```bash
+npm run eval                          # Run the full safety/pedagogy eval suite (costs OpenAI API calls)
+npm run eval -- --category jailbreak  # Run one category
+```
+Run evals after ANY change to the system prompt or model. Cases live in `evals/prompts.json`.
 
 ### Docker Commands
 ```bash
@@ -52,9 +59,11 @@ docker-compose logs postgres           # View database logs
 
 ### Database Schema (Drizzle ORM)
 Located in `shared/schema.ts`:
-- `users`: id, name, email, age, grade, createdAt
+- `users`: id, name, email, parentEmail, age, grade, createdAt
 - `chats`: id, title, userId, createdAt, updatedAt
-- `messages`: id, chatId, content, role, imageUrl, createdAt
+- `messages`: id, chatId, content, role, imageUrl, flagged, flagReason, createdAt
+
+Schema changes require `npm run db:push` against the running database.
 
 ### Frontend Architecture
 - **Routing**: Uses `wouter` for client-side routing
@@ -67,10 +76,14 @@ Located in `shared/schema.ts`:
   - `MessageInput`: Message composition with image upload
 
 ### OpenAI Integration
-- **Model**: GPT-4o with child-specific system prompts
-- **Safety**: Content filtering via `filterUserInput()` in `server/services/openai.ts`
+- **Models**: `OPENAI_CHAT_MODEL` (default gpt-4o) for tutoring/generation/CR scoring; `OPENAI_UTILITY_MODEL` (default gpt-4o-mini) for MCQ answer verification and the eval judge. Both centralized in `server/services/openai.ts`.
+- **Tutoring style**: Socratic system prompt - hint ladder, one question at a time, growth-mindset feedback, distinct voice for ages 8-10 vs 11-13. Never hands over final homework answers.
+- **Safety**: OpenAI Moderation API on student input AND AI output (`server/services/moderation.ts`); flagged messages are stored with `flagged`/`flagReason` and surfaced in the parent daily email. `filterUserInput()` only does cheap length checks.
+- **Reliability**: Structured outputs (json_schema) for assessment generation and CR scoring; generated MCQs are independently re-solved by the utility model and rejected if the answer key doesn't verify. AI API failures send an SSE `error` event and are never persisted as assistant messages.
+- **Rate limiting**: per-user in-memory limits in `server/rateLimit.ts` (10/min, 200/day).
+- **Context**: chat history windowed to the last 20 messages; only the 2 most recent images are re-attached.
 - **Multimodal**: Image analysis support for homework assistance
-- **Personalization**: AI responses adapt based on user age/grade
+- **Personalization**: AI responses adapt based on user age/grade, plus a mastery summary of the student's weakest SOL standards (from assessment attempts) injected into the system prompt.
 
 ### File Upload & Object Storage
 - Image uploads handled through `ObjectStorageService` in `server/objectStorage.ts`
@@ -89,7 +102,10 @@ Required for development:
 ```env
 DATABASE_URL=postgresql://...     # PostgreSQL connection
 OPENAI_API_KEY=sk-...            # OpenAI API access
-SENDGRID_API_KEY=SG.             # Email service (optional)
+OPENAI_CHAT_MODEL=               # Optional; default gpt-4o (tutoring, generation, CR scoring)
+OPENAI_UTILITY_MODEL=            # Optional; default gpt-4o-mini (MCQ verification, eval judge)
+GMAIL_USER=...                   # Optional; Gmail address for daily parent summaries
+GMAIL_PASSWORD=...               # Optional; Gmail App Password (not the account password)
 NODE_ENV=development             # Environment mode
 ```
 

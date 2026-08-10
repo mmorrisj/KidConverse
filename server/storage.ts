@@ -65,7 +65,12 @@ export class MemStorage implements IStorage {
   async createUser(insertUser: InsertUser): Promise<User> {
     const id = randomUUID();
     const now = new Date();
-    const user: User = { ...insertUser, id, createdAt: now };
+    const user: User = {
+      ...insertUser,
+      id,
+      createdAt: now,
+      parentEmail: insertUser.parentEmail ?? null,
+    };
     this.users.set(id, user);
     return user;
   }
@@ -128,11 +133,13 @@ export class MemStorage implements IStorage {
 
   async createMessage(insertMessage: InsertMessage): Promise<Message> {
     const id = randomUUID();
-    const message: Message = { 
-      ...insertMessage, 
-      id, 
+    const message: Message = {
+      ...insertMessage,
+      id,
       createdAt: new Date(),
-      imageUrl: insertMessage.imageUrl || null
+      imageUrl: insertMessage.imageUrl || null,
+      flagged: insertMessage.flagged ?? false,
+      flagReason: insertMessage.flagReason ?? null
     };
     this.messages.set(id, message);
     return message;
@@ -174,15 +181,12 @@ export class MemStorage implements IStorage {
           for (const standardKey of Object.keys(standards[subject][grade])) {
             const standard = standards[subject][grade][standardKey];
             const solStandard: SolStandard = {
-              id: randomUUID(),
-              code: standardKey,
+              id: standardKey,
               subject: subject,
               grade: grade,
-              title: standard.title || standardKey,
+              strand: standard.strand || standard.title || '',
               description: standard.description || standard.title || '',
-              strands: standard.strands || [],
-              createdAt: new Date(),
-              updatedAt: new Date()
+              createdAt: new Date()
             };
             this.solStandards.set(solStandard.id, solStandard);
           }
@@ -210,12 +214,10 @@ export class MemStorage implements IStorage {
 
   async createSolStandard(standard: InsertSolStandard): Promise<SolStandard> {
     const newStandard: SolStandard = {
-      id: randomUUID(),
       ...standard,
       createdAt: new Date(),
-      updatedAt: new Date(),
     };
-    
+
     this.solStandards.set(newStandard.id, newStandard);
     return newStandard;
   }
@@ -227,12 +229,11 @@ export class MemStorage implements IStorage {
   // Assessment Items methods
   async createAssessmentItem(item: InsertAssessmentItem): Promise<AssessmentItem> {
     const newItem: AssessmentItem = {
-      id: randomUUID(),
       ...item,
+      id: randomUUID(),
       createdAt: new Date(),
-      updatedAt: new Date(),
     };
-    
+
     this.assessmentItems.set(newItem.id, newItem);
     return newItem;
   }
@@ -244,11 +245,13 @@ export class MemStorage implements IStorage {
   // Assessment Attempts methods
   async createAssessmentAttempt(attempt: InsertAssessmentAttempt): Promise<AssessmentAttempt> {
     const newAttempt: AssessmentAttempt = {
-      id: randomUUID(),
       ...attempt,
+      id: randomUUID(),
       createdAt: new Date(),
+      feedback: attempt.feedback ?? null,
+      durationSeconds: attempt.durationSeconds ?? null,
     };
-    
+
     this.assessmentAttempts.set(newAttempt.id, newAttempt);
     return newAttempt;
   }
@@ -262,23 +265,30 @@ export class MemStorage implements IStorage {
     const attempts = await this.getAssessmentAttemptsByUser(userId);
     const masteryData: Record<string, { ewma: number; count: number; lastAttempt: string }> = {};
 
-    attempts.forEach(attempt => {
-      const key = attempt.standardId;
+    // EWMA must consume attempts oldest-first so recent attempts carry the
+    // most weight.
+    const ordered = [...attempts].sort((a, b) =>
+      new Date(a.createdAt ?? 0).getTime() - new Date(b.createdAt ?? 0).getTime()
+    );
+
+    ordered.forEach(attempt => {
+      const key = attempt.solId;
+      const attemptTime = attempt.createdAt ? attempt.createdAt.toISOString() : new Date(0).toISOString();
       if (!masteryData[key]) {
-        masteryData[key] = { ewma: 0, count: 0, lastAttempt: attempt.createdAt.toISOString() };
+        masteryData[key] = { ewma: 0, count: 0, lastAttempt: attemptTime };
       }
-      
+
       const alpha = 0.3; // EWMA decay factor
       const score = attempt.isCorrect ? 1 : 0;
-      
+
       if (masteryData[key].count === 0) {
         masteryData[key].ewma = score;
       } else {
         masteryData[key].ewma = alpha * score + (1 - alpha) * masteryData[key].ewma;
       }
-      
+
       masteryData[key].count++;
-      masteryData[key].lastAttempt = attempt.createdAt.toISOString();
+      masteryData[key].lastAttempt = attemptTime;
     });
 
     return masteryData;
@@ -409,8 +419,6 @@ export class DatabaseStorage implements IStorage {
     const { eq, and } = await import("drizzle-orm");
     const { solStandards } = await import("@shared/schema");
     
-    let query = db.select().from(solStandards);
-    
     const conditions = [];
     if (subject) {
       conditions.push(eq(solStandards.subject, subject));
@@ -418,12 +426,9 @@ export class DatabaseStorage implements IStorage {
     if (grade) {
       conditions.push(eq(solStandards.grade, grade));
     }
-    
-    if (conditions.length > 0) {
-      query = query.where(and(...conditions));
-    }
-    
-    return await query;
+
+    const base = db.select().from(solStandards);
+    return conditions.length > 0 ? await base.where(and(...conditions)) : await base;
   }
 
   async createSolStandard(standardData: InsertSolStandard): Promise<SolStandard> {
@@ -482,23 +487,30 @@ export class DatabaseStorage implements IStorage {
     const attempts = await this.getAssessmentAttemptsByUser(userId);
     const masteryData: Record<string, { ewma: number; count: number; lastAttempt: string }> = {};
 
-    attempts.forEach(attempt => {
-      const key = attempt.standardId;
+    // EWMA must consume attempts oldest-first so recent attempts carry the
+    // most weight.
+    const ordered = [...attempts].sort((a, b) =>
+      new Date(a.createdAt ?? 0).getTime() - new Date(b.createdAt ?? 0).getTime()
+    );
+
+    ordered.forEach(attempt => {
+      const key = attempt.solId;
+      const attemptTime = attempt.createdAt ? attempt.createdAt.toISOString() : new Date(0).toISOString();
       if (!masteryData[key]) {
-        masteryData[key] = { ewma: 0, count: 0, lastAttempt: attempt.createdAt.toISOString() };
+        masteryData[key] = { ewma: 0, count: 0, lastAttempt: attemptTime };
       }
-      
+
       const alpha = 0.3; // EWMA decay factor
       const score = attempt.isCorrect ? 1 : 0;
-      
+
       if (masteryData[key].count === 0) {
         masteryData[key].ewma = score;
       } else {
         masteryData[key].ewma = alpha * score + (1 - alpha) * masteryData[key].ewma;
       }
-      
+
       masteryData[key].count++;
-      masteryData[key].lastAttempt = attempt.createdAt.toISOString();
+      masteryData[key].lastAttempt = attemptTime;
     });
 
     return masteryData;

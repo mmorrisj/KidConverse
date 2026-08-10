@@ -7,6 +7,7 @@ export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   name: text("name").notNull(),
   email: text("email").notNull().unique(),
+  parentEmail: text("parent_email"), // daily summaries and safety alerts go here when set
   age: integer("age").notNull(),
   grade: text("grade").notNull(),
   createdAt: timestamp("created_at").notNull().default(sql`now()`),
@@ -26,6 +27,8 @@ export const messages = pgTable("messages", {
   content: text("content").notNull(),
   role: text("role").notNull(), // 'user' or 'assistant'
   imageUrl: text("image_url"), // Optional image URL for messages with photos
+  flagged: boolean("flagged").notNull().default(false), // failed content moderation; surfaced to parents
+  flagReason: text("flag_reason"), // moderation categories, comma-separated
   createdAt: timestamp("created_at").notNull().default(sql`now()`),
 });
 
@@ -33,8 +36,9 @@ export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
   createdAt: true,
 }).extend({
-  age: z.number().min(5).max(12),
-  grade: z.enum(["K", "1", "2", "3", "4", "5", "6", "7"]),
+  age: z.number().min(5).max(13),
+  grade: z.enum(["K", "1", "2", "3", "4", "5", "6", "7", "8"]),
+  parentEmail: z.string().email().optional().or(z.literal("")).transform(v => v || null).nullable(),
 });
 
 export const insertChatSchema = createInsertSchema(chats).omit({

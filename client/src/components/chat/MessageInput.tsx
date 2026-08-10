@@ -321,6 +321,15 @@ export default function MessageInput({ chatId, currentUser, onChatCreated, onStr
                 if (data.type === 'aiChunk') {
                   streamingContent += data.chunk;
                   onStreamingUpdate?.(streamingContent, true);
+                } else if (data.type === 'error') {
+                  onStreamingUpdate?.('', false);
+                  toast({
+                    title: "StudyBuddy had a hiccup",
+                    description: data.message || "Please try asking your question again!",
+                  });
+                  await queryClient.invalidateQueries({
+                    queryKey: ['/api/chats', currentChatId, 'messages']
+                  });
                 } else if (data.type === 'complete') {
                   onStreamingUpdate?.('', false); // End streaming
                   // Invalidate and refetch queries when complete

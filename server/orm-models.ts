@@ -3,7 +3,10 @@
  * Provides SQLAlchemy-like interface for TypeScript
  */
 import { DatabaseStorage } from './storage';
-import type { User, Chat, Message, SolStandard, AssessmentItem, AssessmentAttempt } from '@shared/schema';
+import type {
+  User, Chat, Message, SolStandard, AssessmentItem, AssessmentAttempt,
+  InsertUser, InsertAssessmentItem, InsertAssessmentAttempt
+} from '@shared/schema';
 
 export abstract class BaseModel {
   protected static storage: DatabaseStorage;
@@ -14,12 +17,13 @@ export abstract class BaseModel {
 }
 
 export class UserModel extends BaseModel {
-  static async create(data: Omit<User, 'id'>): Promise<User> {
-    return this.storage.createUser(data);
+  static async create(data: InsertUser & { createdAt?: Date }): Promise<User> {
+    const { createdAt, ...userData } = data;
+    return this.storage.createUser(userData);
   }
-  
+
   static async findById(id: string): Promise<User | null> {
-    return this.storage.getUser(id);
+    return (await this.storage.getUser(id)) ?? null;
   }
   
   static async findAll(): Promise<User[]> {
@@ -39,7 +43,7 @@ export class UserModel extends BaseModel {
   }
   
   static async findByEmail(email: string): Promise<User | null> {
-    return this.storage.getUserByEmail(email) || null;
+    return (await this.storage.getUserByEmail(email)) ?? null;
   }
   
   static async findByGrade(grade: string): Promise<User[]> {
@@ -54,7 +58,7 @@ export class ChatModel extends BaseModel {
   }
   
   static async findById(id: string): Promise<Chat | null> {
-    return this.storage.getChat(id);
+    return (await this.storage.getChat(id)) ?? null;
   }
   
   static async findByUserId(userId: string): Promise<Chat[]> {
@@ -62,7 +66,7 @@ export class ChatModel extends BaseModel {
   }
   
   static async update(id: string, data: Partial<Chat>): Promise<Chat | null> {
-    return this.storage.updateChat(id, data);
+    return (await this.storage.updateChat(id, data)) ?? null;
   }
   
   static async delete(id: string): Promise<boolean> {
@@ -109,7 +113,7 @@ export class SolStandardModel extends BaseModel {
   }
   
   static async findById(id: string): Promise<SolStandard | null> {
-    return this.storage.getSolStandardById(id);
+    return (await this.storage.getSolStandardById(id)) ?? null;
   }
   
   static async findBySubjectAndGrade(subject: string, grade: string): Promise<SolStandard[]> {
@@ -155,12 +159,12 @@ export class SolStandardModel extends BaseModel {
 }
 
 export class AssessmentItemModel extends BaseModel {
-  static async create(data: Omit<AssessmentItem, 'id' | 'createdAt'>): Promise<AssessmentItem> {
+  static async create(data: InsertAssessmentItem): Promise<AssessmentItem> {
     return this.storage.createAssessmentItem(data);
   }
-  
+
   static async findById(id: string): Promise<AssessmentItem | null> {
-    return this.storage.getAssessmentItem(id);
+    return (await this.storage.getAssessmentItem(id)) ?? null;
   }
   
   static async findBySolId(solId: string): Promise<AssessmentItem[]> {
@@ -196,7 +200,7 @@ export class AssessmentItemModel extends BaseModel {
 }
 
 export class AssessmentAttemptModel extends BaseModel {
-  static async create(data: Omit<AssessmentAttempt, 'id' | 'createdAt'>): Promise<AssessmentAttempt> {
+  static async create(data: InsertAssessmentAttempt): Promise<AssessmentAttempt> {
     return this.storage.createAssessmentAttempt(data);
   }
   

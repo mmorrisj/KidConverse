@@ -82,6 +82,29 @@ export default function SOLAssessment({ currentUser, onLogout }: SOLAssessmentPr
     enabled: !!selectedSubject,
   });
 
+  // Spaced repetition: previously missed questions that are due for another try
+  const { data: reviewQueue = [] } = useQuery<Array<{ item: AssessmentItem; lastAttemptAt: string; solId: string }>>({
+    queryKey: ["/api/sol/review-queue", currentUser.id],
+    queryFn: async () => {
+      const response = await fetch(`/api/sol/review-queue/${currentUser.id}`);
+      if (!response.ok) throw new Error('Failed to fetch review queue');
+      return response.json();
+    },
+  });
+
+  const handleStartReview = () => {
+    if (reviewQueue.length === 0) return;
+    setQuestionQueue([]);
+    setCurrentQuestionIndex(0);
+    setCompletedAttempts([]);
+    setNumberOfQuestions(1);
+    setCurrentItem(reviewQueue[0].item);
+    setStartTime(new Date());
+    setUserResponse("");
+    setShowResults(false);
+    setAttemptResult(null);
+  };
+
   // Generate assessment item mutation
   const generateItemMutation = useMutation({
     mutationFn: async (params: {
@@ -140,6 +163,7 @@ export default function SOLAssessment({ currentUser, onLogout }: SOLAssessmentPr
       setShowResults(true);
       setCompletedAttempts(prev => [...prev, data]);
       queryClient.invalidateQueries({ queryKey: ["/api/sol/mastery", currentUser.id] });
+      queryClient.invalidateQueries({ queryKey: ["/api/sol/review-queue", currentUser.id] });
     },
     onError: (error) => {
       toast({
@@ -387,6 +411,24 @@ export default function SOLAssessment({ currentUser, onLogout }: SOLAssessmentPr
             Practice with Virginia Standards of Learning aligned questions for {currentUser.name} (Grade {currentUser.grade})
           </p>
         </div>
+
+        {!currentItem && reviewQueue.length > 0 && (
+          <Card className="mb-6 border-amber-300 bg-amber-50">
+            <CardHeader>
+              <CardTitle>🔁 Practice What You Missed</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-gray-700 mb-4">
+                You have {reviewQueue.length} question{reviewQueue.length > 1 ? 's' : ''} from
+                before ready for another try. Coming back to tricky questions is one of the
+                best ways to make learning stick!
+              </p>
+              <Button onClick={handleStartReview} className="w-full">
+                Try {reviewQueue.length > 1 ? 'One' : 'It'} Again Now
+              </Button>
+            </CardContent>
+          </Card>
+        )}
 
         {!currentItem && (
           <Card className="mb-6">

@@ -2,7 +2,16 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { createORMSession } from "./orm-models";
-import { generateChatResponse, generateChatResponseStream, filterUserInput } from "./services/openai";
+import {
+  generateChatResponse,
+  generateChatResponseStream,
+  filterUserInput,
+  generateAssessmentItem,
+  scoreConstructedResponse,
+  CHAT_MODEL,
+} from "./services/openai";
+import { moderateText, KID_FRIENDLY_REDIRECT } from "./services/moderation";
+import { checkRateLimit } from "./rateLimit";
 import OpenAI from "openai";
 import { insertChatSchema, insertMessageSchema, insertUserSchema } from "@shared/schema";
 import { z } from "zod";
@@ -18,6 +27,34 @@ const openai = process.env.OPENAI_API_KEY
 
 // Initialize ORM session
 const orm = createORMSession(storage);
+
+function normalizeAnswer(value: string): string {
+  return value
+    .toLowerCase()
+    .trim()
+    .replace(/[^\w./\- ]+/g, "")
+    .replace(/\s+/g, " ");
+}
+
+// Exact match after normalization, with numeric equality so "7", "7.0" and
+// " 7 " all grade the same. Substring matching is not safe here: a key of
+// "7" must not accept "17".
+function fibMatches(response: string, acceptable: string[]): boolean {
+  const resp = normalizeAnswer(response);
+  if (!resp) return false;
+  const respNum = Number(resp);
+
+  return acceptable.some((answer) => {
+    if (!answer) return false;
+    const key = normalizeAnswer(String(answer));
+    if (!key) return false;
+    const keyNum = Number(key);
+    if (!Number.isNaN(respNum) && !Number.isNaN(keyNum)) {
+      return respNum === keyNum;
+    }
+    return resp === key;
+  });
+}
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Health check
@@ -195,6 +232,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Chat not found" });
       }
 
+      const rate = checkRateLimit(chat.userId || req.ip || "anonymous");
+      if (!rate.allowed) {
+        return res.status(429).json({ message: rate.reason });
+      }
+
+      // Content safety: moderate input before it reaches the model. Flagged
+      // messages are kept (never sent to the AI) so parents see them in the
+      // daily summary.
+      const inputModeration = await moderateText(content);
+      if (inputModeration.flagged) {
+        await storage.createMessage({
+          chatId,
+          content: content.trim(),
+          role: "user",
+          imageUrl: null,
+          flagged: true,
+          flagReason: inputModeration.categories.join(", "),
+        });
+        return res.status(400).json({ message: KID_FRIENDLY_REDIRECT });
+      }
+
       // Set up Server-Sent Events
       res.writeHead(200, {
         'Content-Type': 'text/event-stream',
@@ -225,11 +283,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
         user = await storage.getUser(chat.userId);
       }
 
-      // Get conversation history
+      // Summarize the student's weakest standards so the tutor can quietly
+      // target them (see createPersonalizedSystemPrompt).
+      let masterySummary: string | undefined;
+      if (user) {
+        try {
+          const mastery = await storage.getMasteryByUser(user.id);
+          const weakest = Object.entries(mastery)
+            .filter(([, m]) => m.count >= 2 && m.ewma < 0.75)
+            .sort((a, b) => a[1].ewma - b[1].ewma)
+            .slice(0, 3);
+          if (weakest.length > 0) {
+            const lines: string[] = [];
+            for (const [solId, m] of weakest) {
+              const standard = await storage.getSolStandardById(solId);
+              lines.push(
+                `- ${solId}${standard ? `: ${standard.description}` : ""} (recent mastery ${Math.round(m.ewma * 100)}%)`,
+              );
+            }
+            masterySummary = lines.join("\n");
+          }
+        } catch (error) {
+          console.error("Mastery lookup failed (continuing without it):", error);
+        }
+      }
+
+      // Window the history: unbounded context grows token costs quadratically
+      // and eventually overflows the model context. Only the most recent
+      // images are re-attached; older ones are described in text.
+      const HISTORY_WINDOW = 20;
+      const RECENT_IMAGES = 2;
       const messages = await storage.getMessages(chatId);
-      const conversationHistory = messages.map(msg => {
-        if (msg.imageUrl) {
-          // Create multimodal message for OpenAI
+      const windowed = messages.slice(-HISTORY_WINDOW);
+      const recentImageIds = new Set(
+        windowed.filter(m => m.imageUrl).slice(-RECENT_IMAGES).map(m => m.id)
+      );
+      const conversationHistory = windowed.map(msg => {
+        if (msg.imageUrl && recentImageIds.has(msg.id)) {
           return {
             role: msg.role as 'user' | 'assistant',
             content: [
@@ -245,36 +335,62 @@ export async function registerRoutes(app: Express): Promise<Server> {
               }
             ]
           };
-        } else {
-          return {
-            role: msg.role as 'user' | 'assistant',
-            content: msg.content
-          };
         }
+        return {
+          role: msg.role as 'user' | 'assistant',
+          content: msg.imageUrl
+            ? `${msg.content}\n[The student attached a photo to this message earlier in the conversation.]`
+            : msg.content
+        };
       });
 
       // Send user message first
-      res.write(`data: ${JSON.stringify({ 
-        type: 'userMessage', 
-        message: userMessage 
+      res.write(`data: ${JSON.stringify({
+        type: 'userMessage',
+        message: userMessage
       })}\n\n`);
 
-      // Generate AI response with streaming
+      // Generate AI response with streaming. On failure, tell the client and
+      // bail WITHOUT saving anything - an apology saved as an assistant
+      // message would pollute the history and future model context.
       let aiResponseContent = '';
-      await generateChatResponseStream(conversationHistory, user, (chunk: string) => {
-        aiResponseContent += chunk;
-        res.write(`data: ${JSON.stringify({ 
-          type: 'aiChunk', 
-          chunk: chunk,
-          content: aiResponseContent
+      try {
+        await generateChatResponseStream(conversationHistory, user, (chunk: string) => {
+          aiResponseContent += chunk;
+          res.write(`data: ${JSON.stringify({
+            type: 'aiChunk',
+            chunk: chunk,
+            content: aiResponseContent
+          })}\n\n`);
+        }, masterySummary);
+      } catch (aiError) {
+        console.error("AI generation failed:", aiError);
+        res.write(`data: ${JSON.stringify({
+          type: 'error',
+          message: "I'm having a little trouble thinking right now. Please try asking your question again!"
         })}\n\n`);
-      });
+        res.end();
+        return;
+      }
+
+      // Moderate the output before persisting it
+      let responseFlagged = false;
+      let responseFlagReason: string | null = null;
+      const outputModeration = await moderateText(aiResponseContent);
+      if (outputModeration.flagged) {
+        responseFlagged = true;
+        responseFlagReason = outputModeration.categories.join(", ");
+        aiResponseContent =
+          "Let's keep our chat focused on learning! What subject should we work on together?";
+      }
 
       // Save complete AI message
       const aiMessage = await storage.createMessage({
         chatId,
         content: aiResponseContent,
-        role: 'assistant'
+        role: 'assistant',
+        flagged: responseFlagged,
+        flagReason: responseFlagReason
       });
 
       // Update chat title if this is the first message
@@ -336,7 +452,7 @@ REQUIREMENTS:
 Format your response as a complete question that I can ask directly to the student. Be encouraging and use their name when appropriate.`;
 
       const completion = await openai.chat.completions.create({
-        model: "gpt-4o",
+        model: CHAT_MODEL,
         messages: [
           { role: "system", content: systemPrompt },
           { role: "user", content: `Generate a ${topic} quiz question for me!` }
@@ -420,87 +536,26 @@ Format your response as a complete question that I can ask directly to the stude
         return res.status(404).json({ message: "User not found" });
       }
 
-      // Generate AI prompt based on item type and standard
-      let systemPrompt = `You are an expert educational assessment creator specializing in Virginia Standards of Learning (SOL) aligned questions.
-
-Create a ${difficulty || 'medium'} difficulty ${itemType} question for Grade ${user.grade} students aligned to:
-Standard: ${standard.id}
-Subject: ${standard.subject}  
-Description: ${standard.description}
-
-Requirements:
-- Age-appropriate language for Grade ${user.grade} students (ages ${user.age || (parseInt(user.grade) + 5)})
-- Academically rigorous and pedagogically sound
-- Clear, unambiguous wording
-- Aligned to the specific SOL standard
-
-Response format must be valid JSON matching this structure:`;
-
-      if (itemType === 'MCQ') {
-        systemPrompt += `
-{
-  "question": "Clear question text",
-  "options": ["A) Option 1", "B) Option 2", "C) Option 3", "D) Option 4"],
-  "correct_answer": "A",
-  "explanation": "Why this is correct and others are wrong"
-}`;
-      } else if (itemType === 'FIB') {
-        systemPrompt += `
-{
-  "question": "Question with __blank__ to fill in",
-  "correct_answers": ["acceptable answer 1", "acceptable answer 2"],
-  "explanation": "What makes a good answer"
-}`;
-      } else if (itemType === 'CR') {
-        systemPrompt += `
-{
-  "question": "Open-ended question requiring detailed response",
-  "rubric": {
-    "excellent": "4 points criteria",
-    "good": "3 points criteria", 
-    "satisfactory": "2 points criteria",
-    "needs_improvement": "1 point criteria"
-  },
-  "sample_answer": "Example of excellent response"
-}`;
+      if (!['MCQ', 'FIB', 'CR'].includes(itemType)) {
+        return res.status(400).json({ message: "itemType must be MCQ, FIB, or CR" });
       }
 
-      const completion = await openai.chat.completions.create({
-        model: "gpt-4o",
-        messages: [
-          { role: "system", content: systemPrompt },
-          { role: "user", content: `Generate a ${itemType} question for: ${standard.description}` }
-        ],
-        temperature: 0.7,
-        max_tokens: 1000
-      });
-
-      const generatedContent = completion.choices[0]?.message?.content;
-      if (!generatedContent) {
-        return res.status(500).json({ message: "Failed to generate question content" });
-      }
-
-      // Parse the AI response - handle markdown code blocks
       let questionData;
       try {
-        let cleanContent = generatedContent;
-        // Remove markdown code blocks and extra text
-        const jsonMatch = cleanContent.match(/```json\s*([\s\S]*?)\s*```/);
-        if (jsonMatch) {
-          cleanContent = jsonMatch[1];
-        } else {
-          // Try to extract JSON from the text
-          const jsonStart = cleanContent.indexOf('{');
-          const jsonEnd = cleanContent.lastIndexOf('}');
-          if (jsonStart !== -1 && jsonEnd !== -1 && jsonEnd > jsonStart) {
-            cleanContent = cleanContent.slice(jsonStart, jsonEnd + 1);
-          }
-        }
-        
-        questionData = JSON.parse(cleanContent.trim());
-      } catch (parseError) {
-        console.error("Failed to parse AI response:", generatedContent);
-        return res.status(500).json({ message: "Failed to parse generated question" });
+        questionData = await generateAssessmentItem({
+          standardId: standard.id,
+          subject: standard.subject,
+          description: standard.description,
+          itemType: itemType as 'MCQ' | 'FIB' | 'CR',
+          difficulty: difficulty || 'medium',
+          grade: user.grade,
+          age: user.age || (parseInt(user.grade) + 5),
+        });
+      } catch (genError) {
+        console.error("Assessment item generation failed:", genError);
+        return res.status(502).json({
+          message: "I couldn't create a good question just now. Please try again!"
+        });
       }
 
       // Create assessment item record (using ORM)
@@ -512,7 +567,8 @@ Response format must be valid JSON matching this structure:`;
         stem: questionData.question,
         payload: {
           ...questionData,
-          generatedBy: 'openai-gpt4o',
+          generatedBy: CHAT_MODEL,
+          verified: itemType === 'MCQ',
           userGrade: user.grade,
           userAge: user.age,
           timestamp: new Date().toISOString()
@@ -568,65 +624,28 @@ Response format must be valid JSON matching this structure:`;
         feedback = payload.explanation || "";
       } else if (item.itemType === 'FIB') {
         maxScore = 1;
-        const acceptable = payload.correct_answers || [payload.correct_answer];
-        isCorrect = acceptable.some((answer: string) => 
-          answer && response.toLowerCase().trim().includes(answer.toLowerCase().trim())
-        );
+        const acceptable: string[] = payload.correct_answers || [payload.correct_answer];
+        isCorrect = fibMatches(String(response), acceptable);
         score = isCorrect ? 1 : 0;
         feedback = payload.explanation || "";
       } else if (item.itemType === 'CR') {
         // Use AI to score constructed response
         maxScore = 4;
-        const scoringPrompt = `Score this student response using the provided rubric.
-
-Question: ${item.stem}
-
-Rubric:
-${JSON.stringify(payload.rubric, null, 2)}
-
-Student Response: ${response}
-
-Provide a score from 1-4 and brief feedback. Respond with JSON:
-{
-  "score": <number 1-4>,
-  "feedback": "<encouraging feedback with specific suggestions>",
-  "isCorrect": <true if score >= 3, false otherwise>
-}`;
-
-        const scoringCompletion = await openai.chat.completions.create({
-          model: "gpt-4o",
-          messages: [
-            { role: "system", content: "You are a fair and encouraging teacher scoring student responses." },
-            { role: "user", content: scoringPrompt }
-          ],
-          temperature: 0.3,
-          max_tokens: 300
-        });
-
         try {
-          let scoringContent = scoringCompletion.choices[0]?.message?.content || "{}";
-          // Remove markdown code blocks and extra text
-          const jsonMatch = scoringContent.match(/```json\s*([\s\S]*?)\s*```/);
-          if (jsonMatch) {
-            scoringContent = jsonMatch[1];
-          } else {
-            // Try to extract JSON from the text
-            const jsonStart = scoringContent.indexOf('{');
-            const jsonEnd = scoringContent.lastIndexOf('}');
-            if (jsonStart !== -1 && jsonEnd !== -1 && jsonEnd > jsonStart) {
-              scoringContent = scoringContent.slice(jsonStart, jsonEnd + 1);
-            }
-          }
-          
-          const scoringResult = JSON.parse(scoringContent.trim());
-          score = scoringResult.score || 1;
-          isCorrect = scoringResult.isCorrect || score >= 3;
-          feedback = scoringResult.feedback || "Good effort! Keep working on this topic.";
+          const scoringResult = await scoreConstructedResponse({
+            question: item.stem,
+            rubric: payload.rubric,
+            response: String(response),
+          });
+          score = scoringResult.score;
+          isCorrect = scoringResult.isCorrect;
+          feedback = scoringResult.feedback;
         } catch (error) {
-          console.error("Error parsing scoring result:", error);
-          score = 2;
-          isCorrect = false;
-          feedback = "Your response has been received. Keep practicing!";
+          // Don't fabricate a grade when scoring fails - tell the client to retry
+          console.error("CR scoring failed:", error);
+          return res.status(502).json({
+            message: "I couldn't grade your answer just now. Please submit it again!"
+          });
         }
       }
 
@@ -657,6 +676,45 @@ Provide a score from 1-4 and brief feedback. Respond with JSON:
         message: "Failed to submit attempt",
         error: error instanceof Error ? error.message : "Unknown error"
       });
+    }
+  });
+
+  // Spaced repetition: questions the student previously missed, due for
+  // another try. An item is "due" one day after the last incorrect attempt;
+  // answering it correctly removes it from the queue.
+  app.get("/api/sol/review-queue/:userId", async (req, res) => {
+    try {
+      const attempts = await storage.getAssessmentAttemptsByUser(req.params.userId);
+
+      const latestByItem = new Map<string, typeof attempts[number]>();
+      const sorted = [...attempts].sort((a, b) =>
+        new Date(a.createdAt ?? 0).getTime() - new Date(b.createdAt ?? 0).getTime()
+      );
+      for (const attempt of sorted) {
+        latestByItem.set(attempt.itemId, attempt);
+      }
+
+      const DAY_MS = 24 * 60 * 60 * 1000;
+      const now = Date.now();
+      const due = Array.from(latestByItem.values())
+        .filter(a => !a.isCorrect && now - new Date(a.createdAt ?? 0).getTime() >= DAY_MS)
+        .sort((a, b) =>
+          new Date(a.createdAt ?? 0).getTime() - new Date(b.createdAt ?? 0).getTime()
+        )
+        .slice(0, 10);
+
+      const queue = [];
+      for (const attempt of due) {
+        const item = await storage.getAssessmentItem(attempt.itemId);
+        if (item) {
+          queue.push({ item, lastAttemptAt: attempt.createdAt, solId: attempt.solId });
+        }
+      }
+
+      res.json(queue);
+    } catch (error) {
+      console.error("Error building review queue:", error);
+      res.status(500).json({ message: "Failed to build review queue" });
     }
   });
 

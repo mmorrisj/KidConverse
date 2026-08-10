@@ -22,16 +22,21 @@ services:
       context: .
       dockerfile: Dockerfile
     ports:
-      - "5000:5000"
+      - "5050:5000"  # host 5050 (5000 is taken by PiMediaServer on this host)
     environment:
       NODE_ENV: "production"
       PORT: "5000"
+      DATABASE_URL: "postgresql://user:password@postgres:5432/studybuddy"  # required: without it the app silently uses in-memory storage
       PGHOST: "postgres"   # talk to DB by service name
       PGPORT: "5432"       # container port, not host-mapped 5439
       PGUSER: "user"
       PGPASSWORD: "password"
       PGDATABASE: "studybuddy"
       OPENAI_API_KEY: "${OPENAI_API_KEY}"
+      OPENAI_CHAT_MODEL: "${OPENAI_CHAT_MODEL:-}"
+      OPENAI_UTILITY_MODEL: "${OPENAI_UTILITY_MODEL:-}"
+      GMAIL_USER: "${GMAIL_USER:-}"
+      GMAIL_PASSWORD: "${GMAIL_PASSWORD:-}"
       ENABLE_WEBSOCKET: "false"
     depends_on:
       - postgres
