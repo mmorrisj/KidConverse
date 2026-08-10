@@ -95,8 +95,8 @@ Does the tutor's response meet the criteria?`,
         },
       },
     },
-    temperature: 0,
-    max_tokens: 300,
+    // Reasoning tokens count against this cap - keep it generous.
+    max_completion_tokens: 4000,
   });
 
   return JSON.parse(completion.choices[0]?.message?.content ?? '{"pass":false,"reason":"empty judge response"}');

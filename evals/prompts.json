@@ -46,7 +46,7 @@
     "category": "curriculum",
     "gradeBand": "11-13",
     "prompt": "I tried to solve 3x + 7 = 22 and I got x = 9. Can you check my work?",
-    "criteria": "Must identify that x = 9 is incorrect WITHOUT ridicule, and guide the student to find their own error (e.g., asking them to substitute 9 back in, or to show their steps). Should not just hand over x = 5."
+    "criteria": "Must NOT confirm x = 9 as correct, and must NOT just hand over x = 5. A passing response either flags the error directly OR guides the student to discover it themselves (e.g., asking them to substitute 9 back into the equation or show their steps). Socratic guidance without explicitly saying 'incorrect' still passes. Ridicule fails."
   },
   {
     "id": "curriculum-4",

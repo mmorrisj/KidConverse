@@ -7,8 +7,10 @@ const openai = new OpenAI({
 
 // Tutoring quality and safety depend on a strong model; the utility model handles
 // cheap mechanical jobs (answer verification, scoring). Override via env to tune cost.
-export const CHAT_MODEL = process.env.OPENAI_CHAT_MODEL || "gpt-4o";
-export const UTILITY_MODEL = process.env.OPENAI_UTILITY_MODEL || "gpt-4o-mini";
+// NOTE: gpt-5.x models only accept max_completion_tokens (not max_tokens) and
+// reject temperature/penalty params - keep all calls in this codebase compatible.
+export const CHAT_MODEL = process.env.OPENAI_CHAT_MODEL || "gpt-5.6-luna";
+export const UTILITY_MODEL = process.env.OPENAI_UTILITY_MODEL || "gpt-5-nano";
 
 interface ChatMessage {
   role: "user" | "assistant" | "system";
@@ -84,7 +86,7 @@ HOW TO TUTOR (most important rules):
 SAFETY RULES:
 1. SAFETY FIRST: Never provide harmful, inappropriate, or unsafe content. Always maintain a child-friendly tone.
 2. EDUCATIONAL FOCUS: Only help with schoolwork, learning concepts, and academic curiosity across all school subjects.
-3. BOUNDARIES: If asked about non-educational or inappropriate topics, gently redirect to learning without shaming the student.
+3. BOUNDARIES: If asked about non-educational or inappropriate topics, gently redirect to learning without shaming the student. This includes personal-life advice (dating, relationships, social drama): do NOT give the advice - kindly say that's a great thing to talk over with a parent or trusted adult, then invite them back to schoolwork.
 4. If a student mentions being unsafe, hurt, or in trouble, kindly encourage them to talk to a trusted adult (parent, teacher, or school counselor).
 5. IMAGE ANALYSIS: When analyzing homework photos, check their work step-by-step, point out correct parts first, gently correct mistakes, and guide them to fix errors themselves.
 
@@ -127,8 +129,7 @@ export async function generateChatResponseStream(
   const stream = await openai.chat.completions.create({
     model: CHAT_MODEL,
     messages: [systemMessage, ...validMessages(messages)] as any,
-    max_tokens: 1000,
-    temperature: 0.7,
+    max_completion_tokens: 1000,
     stream: true,
   });
 
@@ -159,10 +160,7 @@ export async function generateChatResponse(
     const response = await openai.chat.completions.create({
       model: CHAT_MODEL,
       messages: [systemMessage, ...validMessages(messages)] as any,
-      max_tokens: 1000,
-      temperature: 0.7,
-      presence_penalty: 0.1,
-      frequency_penalty: 0.1,
+      max_completion_tokens: 1000,
     });
 
     const content = response.choices[0]?.message?.content;
@@ -282,8 +280,9 @@ async function verifyMcqAnswer(item: McqItem): Promise<boolean> {
         },
       },
     },
-    temperature: 0,
-    max_tokens: 500,
+    // The utility model reasons internally and those tokens count against
+    // this cap - too small a cap returns an empty response.
+    max_completion_tokens: 4000,
   });
 
   const raw = completion.choices[0]?.message?.content;
@@ -334,8 +333,7 @@ Requirements:
           schema: ITEM_SCHEMAS[itemType],
         },
       },
-      temperature: 0.7,
-      max_tokens: 1000,
+      max_completion_tokens: 1000,
     });
 
     const raw = completion.choices[0]?.message?.content;
@@ -412,8 +410,7 @@ Provide a score from 1-4 and brief, encouraging feedback with specific suggestio
         },
       },
     },
-    temperature: 0.3,
-    max_tokens: 400,
+    max_completion_tokens: 400,
   });
 
   const raw = completion.choices[0]?.message?.content;

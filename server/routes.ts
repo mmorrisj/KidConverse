@@ -457,8 +457,7 @@ Format your response as a complete question that I can ask directly to the stude
           { role: "system", content: systemPrompt },
           { role: "user", content: `Generate a ${topic} quiz question for me!` }
         ],
-        max_tokens: 300,
-        temperature: 0.7,
+        max_completion_tokens: 300,
       });
 
       const question = completion.choices[0]?.message?.content || 
