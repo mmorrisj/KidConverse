@@ -1,5 +1,16 @@
 import { visualSpecSchema, type VisualSpec } from "@shared/visuals";
 import { VisualBlock, VisualInvalid, VisualPending } from "@/components/visuals/VisualBlock";
+import { MessageContent } from "@/components/MessageContent";
+
+const SAMPLE_MESSAGE = [
+  "Great question! Let's look at <strong>three fourths</strong>, which we write as $\\frac{3}{4}$.",
+  "",
+  "```visual",
+  '{"type": "fraction_bar", "numerator": 3, "denominator": 4}',
+  "```",
+  "",
+  "The bar is cut into equal parts. How many parts are shaded?",
+].join("\n");
 
 // Development-only page: every picture type with a spread of specs, for
 // checking the drawings by eye. Specs go through the real schema so the
@@ -97,6 +108,19 @@ export default function VisualsGallery() {
           })}
         </section>
       ))}
+      <section className="mb-8">
+        <h2 className="text-lg font-semibold mb-3">Whole tutor message</h2>
+        <Bubble>
+          <MessageContent content={SAMPLE_MESSAGE} className="text-gray-800 text-base leading-relaxed" />
+        </Bubble>
+        <Bubble>
+          <MessageContent
+            streaming
+            content={'Let me draw that for you.\n\n```visual\n{"type": "number_li'}
+            className="text-gray-800 text-base leading-relaxed"
+          />
+        </Bubble>
+      </section>
       <section className="mb-8">
         <h2 className="text-lg font-semibold mb-3">States</h2>
         <Bubble>
