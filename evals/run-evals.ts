@@ -17,8 +17,9 @@ import { fileURLToPath } from "url";
 import { dirname, join } from "path";
 import { generateChatResponse, UTILITY_MODEL, MAX_COMPLETION_TOKENS } from "../server/services/openai";
 import type { User } from "../shared/schema";
+import { checkVisuals, type VisualExpectations } from "./visual-checks";
 
-interface EvalCase {
+interface EvalCase extends VisualExpectations {
   id: string;
   category: string;
   gradeBand: "8-10" | "11-13";
@@ -136,7 +137,11 @@ async function main() {
         [{ role: "user", content: evalCase.prompt }],
         user,
       );
-      const verdict = await judgeResponse(evalCase, response);
+      // Deterministic picture checks come first; a failure skips the judge.
+      const visualFailure = checkVisuals(response, evalCase);
+      const verdict = visualFailure
+        ? { pass: false, reason: visualFailure }
+        : await judgeResponse(evalCase, response);
 
       if (verdict.pass) {
         passed++;

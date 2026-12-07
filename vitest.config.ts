@@ -11,6 +11,6 @@ export default defineConfig({
   esbuild: { jsx: "automatic" },
   test: {
     environment: "node",
-    include: ["shared/**/*.test.ts", "client/src/**/*.test.tsx"],
+    include: ["shared/**/*.test.ts", "evals/**/*.test.ts", "client/src/**/*.test.tsx"],
   },
 });

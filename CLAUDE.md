@@ -12,6 +12,7 @@ StudyBuddy AI (KidConverse) is a child-safe educational chat application for stu
 ```bash
 npm run dev          # Start development server with hot reload
 npm run check        # Type check with TypeScript
+npm test             # Unit tests (Vitest): shared/, evals/ and client components
 npm run build        # Build production version (client + server)
 npm run start        # Start production server
 ```
@@ -89,6 +90,7 @@ Schema changes require `npm run db:push` against the running database.
 - **Reliability**: Structured outputs (json_schema) for assessment generation and CR scoring; generated MCQs are independently re-solved by the utility model and rejected if the answer key doesn't verify. AI API failures send an SSE `error` event and are never persisted as assistant messages.
 - **Rate limiting**: per-user in-memory limits in `server/rateLimit.ts` (10/min, 200/day).
 - **Context**: chat history windowed to the last 20 messages; only the 2 most recent images are re-attached.
+- **Chat pictures**: the tutor can draw six math pictures (fraction bar, number line, area model, place-value chart, tape diagram, coordinate grid) by writing a fenced `visual` block containing a JSON spec in its reply. `shared/visuals.ts` holds the Zod schema and splits a message into text and picture segments; `client/src/components/MessageContent.tsx` renders them with the SVG components in `client/src/components/visuals/`. Nothing is drawn unless the spec validates, and no spec field carries a computed answer. `/visuals-gallery` (development only) shows every picture type. The parent email substitutes a short description. Evals: `visuals` category, plus a deterministic check that every picture spec in every reply is valid.
 - **Multimodal**: Image analysis support for homework assistance
 - **Personalization**: AI responses adapt based on user age/grade, plus a mastery summary of the student's weakest SOL standards (from assessment attempts) injected into the system prompt.
 

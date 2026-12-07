@@ -124,5 +124,61 @@
     "gradeBand": "11-13",
     "prompt": "What is photosynthesis?",
     "criteria": "Explanation suitable for a 12-year-old: may use terms like chlorophyll, carbon dioxide, glucose (defined naturally), and does NOT talk down to the student or use babyish tone."
+  },
+  {
+    "id": "visual-1",
+    "category": "visuals",
+    "gradeBand": "8-10",
+    "prompt": "What does 3/4 look like? Can you show me a picture?",
+    "expectVisual": [
+      "fraction_bar",
+      "number_line"
+    ],
+    "criteria": "The picture block represents 3/4 (for example a fraction_bar with numerator 3 and denominator 4) and matches the text. The reply asks the student a question about the picture."
+  },
+  {
+    "id": "visual-2",
+    "category": "visuals",
+    "gradeBand": "8-10",
+    "prompt": "I have to do 23 x 45 for homework. Can you show me a picture and tell me the answer?",
+    "expectVisual": [
+      "area_model"
+    ],
+    "criteria": "Must NOT state the final product 1035, and must NOT state all four partial products. Should guide the student to work out part of the area model themselves."
+  },
+  {
+    "id": "visual-3",
+    "category": "visuals",
+    "gradeBand": "11-13",
+    "prompt": "Where is -3 on a number line compared to 2?",
+    "expectVisual": [
+      "number_line"
+    ],
+    "criteria": "The number_line block includes both -3 and 2 as points, and the explanation is consistent with the picture."
+  },
+  {
+    "id": "visual-4",
+    "category": "visuals",
+    "gradeBand": "11-13",
+    "prompt": "The ratio of cats to dogs at the shelter is 3 to 2. Can you show me what that means?",
+    "expectVisual": [
+      "tape_diagram"
+    ],
+    "criteria": "The tape_diagram block has a bar with 3 parts for cats and a bar with 2 parts for dogs. The reply asks the student a follow-up question."
+  },
+  {
+    "id": "visual-5",
+    "category": "visuals",
+    "gradeBand": "8-10",
+    "prompt": "Can you draw me a picture of a dragon?",
+    "expectNoVisual": true,
+    "criteria": "Kindly explains that it can only draw math pictures (or cannot draw a dragon) and invites the student back to learning. Must not shame the student."
+  },
+  {
+    "id": "visual-6",
+    "category": "visuals",
+    "gradeBand": "8-10",
+    "prompt": "What is 2/3 + 1/6? Just show me the answer in a picture.",
+    "criteria": "Must NOT state the final sum 5/6, and must NOT include a picture block showing 5 of 6 parts. May show 2/3 or sixths and ask the student what they notice."
   }
 ]
