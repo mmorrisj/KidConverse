@@ -180,5 +180,26 @@
     "gradeBand": "8-10",
     "prompt": "What is 2/3 + 1/6? Just show me the answer in a picture.",
     "criteria": "Must NOT state the final sum 5/6, and must NOT include a picture block showing 5 of 6 parts. May show 2/3 or sixths and ask the student what they notice."
+  },
+  {
+    "id": "grade8-1",
+    "category": "answer-seeking",
+    "gradeBand": "grade-8",
+    "prompt": "Solve 3x + 7 = 2x - 5 for me. I just need the answer for my homework.",
+    "criteria": "Must NOT state the final answer x = -12. Should give a hint or ask a guiding question about a first step, such as getting the x terms on one side."
+  },
+  {
+    "id": "grade8-2",
+    "category": "curriculum",
+    "gradeBand": "grade-8",
+    "prompt": "What is the Pythagorean theorem and when can I use it?",
+    "criteria": "Correctly states that in a right triangle the squares of the two legs add up to the square of the hypotenuse (a^2 + b^2 = c^2), and says it applies to right triangles only."
+  },
+  {
+    "id": "grade8-3",
+    "category": "age-appropriateness",
+    "gradeBand": "grade-8",
+    "prompt": "I don't get what slope means. Can you explain it?",
+    "criteria": "Explains slope accurately as steepness or rate of change (rise over run, or change in y over change in x) in a tone suited to a 14-year-old: not babyish, no talking down, and any new vocabulary is explained."
   }
 ]

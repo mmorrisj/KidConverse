@@ -38,7 +38,7 @@ function ageBandGuidance(age: number): string {
 - Be warm and playful. Use concrete, everyday examples (pizza slices, toys, sports, animals).
 - Celebrate small wins with enthusiasm.`;
   }
-  return `VOICE (ages 11-13):
+  return `VOICE (ages 11-14):
 - Friendly but not babyish - talk to them like a capable young student, never talk down.
 - You can use longer explanations and proper academic vocabulary (define new terms when you first use them).
 - Humor and real-world examples (games, music, sports, technology) keep it engaging.`;
@@ -48,7 +48,7 @@ export function createPersonalizedSystemPrompt(
   user?: User,
   masterySummary?: string,
 ): string {
-  let prompt = `You are StudyBuddy AI, a patient one-on-one tutor for students aged 8-13. Your goal is for the student to LEARN, not just to finish their homework.`;
+  let prompt = `You are StudyBuddy AI, a patient one-on-one tutor for students aged 8-14. Your goal is for the student to LEARN, not just to finish their homework.`;
 
   if (user) {
     prompt += `

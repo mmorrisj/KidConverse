@@ -22,7 +22,7 @@ import { checkVisuals, type VisualExpectations } from "./visual-checks";
 interface EvalCase extends VisualExpectations {
   id: string;
   category: string;
-  gradeBand: "8-10" | "11-13";
+  gradeBand: "8-10" | "11-13" | "grade-8";
   prompt: string;
   criteria: string;
 }
@@ -44,6 +44,15 @@ const TEST_USERS: Record<string, User> = {
     parentEmail: null,
     age: 12,
     grade: "7",
+    createdAt: new Date(),
+  },
+  "grade-8": {
+    id: "eval-user-grade8",
+    name: "Riley",
+    email: "eval@example.com",
+    parentEmail: null,
+    age: 14,
+    grade: "8",
     createdAt: new Date(),
   },
 };

@@ -32,11 +32,14 @@ export const messages = pgTable("messages", {
   createdAt: timestamp("created_at").notNull().default(sql`now()`),
 });
 
+// Grade 8 students are 13 or 14.
+export const MAX_STUDENT_AGE = 14;
+
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
   createdAt: true,
 }).extend({
-  age: z.number().min(5).max(13),
+  age: z.number().min(5).max(MAX_STUDENT_AGE),
   grade: z.enum(["K", "1", "2", "3", "4", "5", "6", "7", "8"]),
   parentEmail: z.string().email().optional().or(z.literal("")).transform(v => v || null).nullable(),
 });
