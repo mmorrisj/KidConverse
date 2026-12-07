@@ -6,7 +6,7 @@ This guide explains how to deploy StudyBuddy AI using Docker, optimized for ARM 
 
 - Docker and Docker Compose installed
 - OpenAI API key
-- SendGrid API key (optional, for email functionality)
+- Gmail address and App Password (optional, for daily parent summary emails)
 - Database setup (PostgreSQL)
 
 ## Environment Variables
@@ -21,8 +21,9 @@ POSTGRES_PASSWORD=studybuddy123
 # OpenAI Configuration
 OPENAI_API_KEY=your_openai_api_key_here
 
-# Email Configuration (Optional)
-SENDGRID_API_KEY=your_sendgrid_api_key_here
+# Email Configuration (Optional) - a Gmail App Password, not the account password
+GMAIL_USER=
+GMAIL_PASSWORD=
 
 # Application Configuration
 NODE_ENV=production
