@@ -79,7 +79,7 @@ Schema changes require `npm run db:push` against the running database.
 - **UI Components**: Shadcn/UI built on Radix UI primitives
 - **Main Components**:
   - `UserSelector`: User account selection/switching
-  - `pages/edit-profile.tsx` (`/profile`): edit name, grade, age and parent email via `PATCH /api/users/:id`; email is fixed. When `PARENT_PIN` is set the server requires it for every edit (`server/parentPin.ts`, 5 wrong tries locks that profile for 15 minutes)
+  - `pages/edit-profile.tsx` (`/profile`): edit name, grade, age and parent email via `PATCH /api/users/:id`; email is fixed. When `PARENT_PIN` is set the server requires it for every edit and for registration (`server/parentPin.ts`, 5 wrong tries locks that profile, or sign-up, for 15 minutes)
   - `ChatSidebar`: Chat history and management
   - `ChatMessages`: Message display with streaming support
   - `MessageInput`: Message composition with image upload
@@ -114,7 +114,7 @@ DATABASE_URL=postgresql://...     # PostgreSQL connection
 OPENAI_API_KEY=sk-...            # OpenAI API access
 OPENAI_CHAT_MODEL=               # Optional; default gpt-6-luna (tutoring, generation, CR scoring)
 OPENAI_UTILITY_MODEL=            # Optional; default gpt-5-nano (MCQ verification, eval judge)
-PARENT_PIN=                      # Optional; household PIN required to edit a profile
+PARENT_PIN=                      # Optional; household PIN required to register or edit a profile
 GMAIL_USER=...                   # Optional; Gmail address for daily parent summaries
 GMAIL_PASSWORD=...               # Optional; Gmail App Password (not the account password)
 NODE_ENV=development             # Environment mode

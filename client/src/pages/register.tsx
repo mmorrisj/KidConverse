@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest } from '@/lib/queryClient';
 import { gradeOptions } from '@/lib/grades';
+import { ParentPinField, useParentPin } from '@/components/ParentPinField';
 
 interface RegisterProps {
   onSuccess: (user: any) => void;
@@ -20,6 +21,7 @@ export default function Register({ onSuccess, onBack }: RegisterProps) {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const queryClient = useQueryClient();
+  const parentPin = useParentPin();
 
   const form = useForm<InsertUser>({
     resolver: zodResolver(insertUserSchema),
@@ -34,7 +36,7 @@ export default function Register({ onSuccess, onBack }: RegisterProps) {
 
   const registerMutation = useMutation({
     mutationFn: async (userData: InsertUser) => {
-      const response = await apiRequest('POST', '/api/users/register', userData);
+      const response = await apiRequest('POST', '/api/users/register', parentPin.withPin(userData));
       return await response.json();
     },
     onSuccess: (user) => {
@@ -47,6 +49,7 @@ export default function Register({ onSuccess, onBack }: RegisterProps) {
       onSuccess(user);
     },
     onError: (error: any) => {
+      if (parentPin.handleError(error)) return;
       toast({
         title: "Registration Failed",
         description: error.message || "Please try again with different information.",
@@ -56,9 +59,12 @@ export default function Register({ onSuccess, onBack }: RegisterProps) {
   });
 
   const onSubmit = async (data: InsertUser) => {
+    if (!parentPin.ready()) return;
     setIsLoading(true);
     try {
       await registerMutation.mutateAsync(data);
+    } catch {
+      // Already shown to the student by the mutation's onError.
     } finally {
       setIsLoading(false);
     }
@@ -195,10 +201,12 @@ export default function Register({ onSuccess, onBack }: RegisterProps) {
               )}
             />
 
+            <ParentPinField parentPin={parentPin} help="A grown-up needs to type their PIN to make a new account." />
+
             <Button 
               type="submit" 
               className="w-full bg-study-blue hover:bg-blue-600 text-white py-3 rounded-xl text-lg font-semibold"
-              disabled={isLoading}
+              disabled={isLoading || parentPin.loading}
             >
               {isLoading ? (
                 <div className="flex items-center space-x-2">

@@ -68,6 +68,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // User registration endpoint
   app.post("/api/users/register", async (req, res) => {
     try {
+      // Wrong tries for sign-up share one counter: there is no profile yet.
+      const pinResult = parentPinGuard.check("register", req.body?.parentPin);
+      if (pinResult === "locked") {
+        return res.status(429).json({ message: "Too many wrong PIN tries. Please wait 15 minutes." });
+      }
+      if (pinResult === "wrong") {
+        return res.status(403).json({ message: "That PIN is not right." });
+      }
+
       const userData = insertUserSchema.parse(req.body);
       
       // Check if user already exists (using ORM)
