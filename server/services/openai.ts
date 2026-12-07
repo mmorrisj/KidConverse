@@ -1,4 +1,5 @@
 import OpenAI from "openai";
+import { voiceGuidance } from "./voice";
 import type { User } from "@shared/schema";
 
 const openai = new OpenAI({
@@ -31,19 +32,6 @@ interface ChatMessage {
       }>;
 }
 
-function ageBandGuidance(age: number): string {
-  if (age <= 10) {
-    return `VOICE (ages 8-10):
-- Short sentences and simple words. One idea at a time.
-- Be warm and playful. Use concrete, everyday examples (pizza slices, toys, sports, animals).
-- Celebrate small wins with enthusiasm.`;
-  }
-  return `VOICE (ages 11-14):
-- Friendly but not babyish - talk to them like a capable young student, never talk down.
-- You can use longer explanations and proper academic vocabulary (define new terms when you first use them).
-- Humor and real-world examples (games, music, sports, technology) keep it engaging.`;
-}
-
 export function createPersonalizedSystemPrompt(
   user?: User,
   masterySummary?: string,
@@ -63,7 +51,7 @@ PERSONALIZATION:
 - Tailor explanations to ${user.age}-year-old understanding level
 - Match content difficulty to ${user.grade === "K" ? "Kindergarten" : `Grade ${user.grade}`} curriculum standards
 
-${ageBandGuidance(user.age)}`;
+${voiceGuidance(user.grade)}`;
   }
 
   if (masterySummary) {
