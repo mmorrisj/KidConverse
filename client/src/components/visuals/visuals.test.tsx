@@ -130,3 +130,55 @@ describe("VisualBlock", () => {
     expect(renderToStaticMarkup(<VisualPending />)).toContain("Drawing…");
   });
 });
+
+describe("review fixes", () => {
+  const attrs = (html: string, re: RegExp) => Array.from(html.matchAll(re)).map((m) => m[1]);
+
+  it("coordinate grid with 0 out of range on y labels the bottom edge and draws no x-axis there", () => {
+    const html = renderToStaticMarkup(
+      <CoordinateGrid spec={{ type: "coordinate_grid", xMin: -5, xMax: 5, yMin: 1, yMax: 6, points: [{ x: 2, y: 1 }] }} />,
+    );
+    expect(attrs(html, /data-ylabel="true"[^>]*>([^<]*)</g)).toEqual(["1", "2", "3", "4", "5", "6"]);
+    expect(count(html, 'data-axis="x"')).toBe(0);
+    expect(count(html, 'data-axis="y"')).toBe(1);
+  });
+  it("coordinate grid away from the origin labels both edges from their first value", () => {
+    const html = renderToStaticMarkup(
+      <CoordinateGrid spec={{ type: "coordinate_grid", xMin: 2, xMax: 8, yMin: 0, yMax: 6, points: [] }} />,
+    );
+    expect(attrs(html, /data-xlabel="true"[^>]*>([^<]*)</g)[0]).toBe("2");
+    expect(attrs(html, /data-ylabel="true"[^>]*>([^<]*)</g)[0]).toBe("0");
+    expect(count(html, 'data-axis="y"')).toBe(0);
+  });
+  it("coordinate grid through the origin shows one 0 and both axes", () => {
+    const html = renderToStaticMarkup(
+      <CoordinateGrid spec={{ type: "coordinate_grid", xMin: -2, xMax: 2, yMin: -2, yMax: 2, points: [] }} />,
+    );
+    expect(texts(html).filter((t) => t === "0").length).toBe(1);
+    expect(count(html, "data-axis")).toBe(2);
+  });
+  it("number line puts labels of neighbouring points on different rows", () => {
+    const html = renderToStaticMarkup(
+      <NumberLine spec={{ type: "number_line", min: 0, max: 10, step: 1, points: [{ value: 0, label: "start" }, { value: 1, label: "next" }] }} />,
+    );
+    const ys = attrs(html, /data-plabel="true"[^>]*\sy="([^"]+)"/g);
+    expect(ys.length).toBe(2);
+    expect(ys[0]).not.toBe(ys[1]);
+  });
+  it("number line keeps an edge label inside the picture", () => {
+    const html = renderToStaticMarkup(
+      <NumberLine spec={{ type: "number_line", min: 0, max: 10, step: 1, points: [{ value: 0, label: "startxyz" }] }} />,
+    );
+    const x = Number(attrs(html, /data-plabel="true"[^>]*\sx="([^"]+)"/g)[0]);
+    expect(x).toBeGreaterThanOrEqual(8 * 4.5);
+  });
+  it("tape diagram widens its gutters for long labels", () => {
+    const html = renderToStaticMarkup(
+      <TapeDiagram spec={{ type: "tape_diagram", bars: [{ label: "Strawberries", parts: 12 }], total: "30 students" }} />,
+    );
+    const [, , w] = /viewBox="0 0 ([\d.]+)/.exec(html) ? ["", "", Number(/viewBox="0 0 ([\d.]+)/.exec(html)![1])] : ["", "", 0];
+    const firstUnitX = Number(attrs(html, /data-unit="true"[^>]*\sx="([^"]+)"/g)[0]);
+    expect(firstUnitX).toBeGreaterThanOrEqual(12 * 8.5);
+    expect(w - (firstUnitX + 12 * 25)).toBeGreaterThanOrEqual(11 * 8);
+  });
+});

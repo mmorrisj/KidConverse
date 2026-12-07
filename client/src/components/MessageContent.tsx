@@ -14,7 +14,7 @@ interface MessageContentProps {
 // through the existing renderer untouched; a picture block that is still
 // arriving or failed validation never reaches the page as raw JSON.
 export function MessageContent({ content, className = "", streaming = false }: MessageContentProps) {
-  const segments = useMemo(() => splitMessageContent(content), [content]);
+  const segments = useMemo(() => splitMessageContent(content, { streaming }), [content, streaming]);
   const last = segments.length - 1;
 
   if (segments.length === 0) {

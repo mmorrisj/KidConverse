@@ -79,11 +79,11 @@ describe("splitMessageContent", () => {
     expect(splitMessageContent(block('{"type":"fraction_bar","numerator":3,"denominator":0}'))[0].kind).toBe("visual-invalid");
   });
   it("marks an unterminated block pending", () => {
-    expect(splitMessageContent('Look:\n```visual\n{"type":"fra').map((s) => s.kind)).toEqual(["text", "visual-pending"]);
+    expect(splitMessageContent('Look:\n```visual\n{"type":"fra', { streaming: true }).map((s) => s.kind)).toEqual(["text", "visual-pending"]);
   });
   it("marks a half-streamed fence pending", () => {
-    expect(splitMessageContent("Look:\n```vis").map((s) => s.kind)).toEqual(["text", "visual-pending"]);
-    expect(splitMessageContent("Look:\n```").map((s) => s.kind)).toEqual(["text", "visual-pending"]);
+    expect(splitMessageContent("Look:\n```vis", { streaming: true }).map((s) => s.kind)).toEqual(["text", "visual-pending"]);
+    expect(splitMessageContent("Look:\n```", { streaming: true }).map((s) => s.kind)).toEqual(["text", "visual-pending"]);
   });
   it("leaves other code fences in the text", () => {
     const md = "Try:\n```python\nprint(1)\n```\nDone";
@@ -94,7 +94,7 @@ describe("splitMessageContent", () => {
 describe("replaceVisualsWithText / countVisuals", () => {
   it("substitutes a description for a valid block and drops invalid ones", () => {
     expect(replaceVisualsWithText(`A\n${block(bar)}\nB`)).toBe("A\n[picture: Fraction bar: 3 of 4 equal parts shaded]\nB");
-    expect(replaceVisualsWithText(`A\n${block("{bad")}\nB`)).toBe("A\nB");
+    expect(replaceVisualsWithText(`A\n${block("{bad")}\nB`)).toBe("A\n[picture]\nB");
   });
   it("counts valid and invalid blocks", () => {
     expect(countVisuals(`${block(bar)}\n${block("{bad")}\n\`\`\`visual\n{`)).toEqual({ valid: 1, invalid: 2 });
@@ -105,5 +105,87 @@ describe("splitMessageContent with other code fences", () => {
   it("does not treat the closing fence of another code block as a pending picture", () => {
     const md = "Try:\n```python\nprint(1)\n```";
     expect(splitMessageContent(md)).toEqual([{ kind: "text", text: md }]);
+  });
+});
+
+describe("review fixes: finished messages never stay pending", () => {
+  const kinds = (c: string, streaming = false) => splitMessageContent(c, { streaming }).map((s) => s.kind);
+
+  it("accepts a closing fence glued to the JSON line", () => {
+    const segs = splitMessageContent("A\n```visual\n" + bar + "```\nWhat do you notice?");
+    expect(segs.map((s) => s.kind)).toEqual(["text", "visual", "text"]);
+    expect(segs[2]).toEqual({ kind: "text", text: "What do you notice?" });
+  });
+  it("recovers the picture and the following text when the closing fence is missing", () => {
+    const segs = splitMessageContent("A\n```visual\n" + bar + "\n\nWhat do you notice?");
+    expect(segs.map((s) => s.kind)).toEqual(["text", "visual", "text"]);
+    expect(segs[2]).toEqual({ kind: "text", text: "What do you notice?" });
+  });
+  it("marks a truncated block invalid, not pending, once the message is finished", () => {
+    expect(kinds('A\n```visual\n{"type":"fra')).toEqual(["text", "visual-invalid"]);
+    expect(kinds('A\n```visual\n{"type":"fra', true)).toEqual(["text", "visual-pending"]);
+  });
+  it("keeps the text after an unparseable unclosed block", () => {
+    const segs = splitMessageContent("A\n```visual\n{oops\n\nStill here");
+    expect(segs.map((s) => s.kind)).toEqual(["text", "visual-invalid", "text"]);
+    expect(segs[2]).toEqual({ kind: "text", text: "Still here" });
+  });
+  it("does not show a finished message's stray fence as a pending picture", () => {
+    expect(kinds("Done\n```")).toEqual(["text"]);
+  });
+});
+
+describe("review fixes: mis-fenced picture blocks never show as JSON", () => {
+  const kinds = (c: string, streaming = false) => splitMessageContent(c, { streaming }).map((s) => s.kind);
+
+  it("accepts an indented fence", () => {
+    expect(kinds("1. Look:\n   ```visual\n   " + bar + "\n   ```")).toEqual(["text", "visual"]);
+  });
+  it("accepts JSON on the fence line", () => {
+    expect(kinds("```visual " + bar + "\n```")).toEqual(["visual"]);
+  });
+  it("accepts a fence that follows text on the same line", () => {
+    const segs = splitMessageContent("Look: ```visual\n" + bar + "\n```");
+    expect(segs.map((s) => s.kind)).toEqual(["text", "visual"]);
+    expect(segs[0]).toEqual({ kind: "text", text: "Look:" });
+  });
+  it("accepts a different letter case", () => {
+    expect(kinds("```Visual\n" + bar + "\n```")).toEqual(["visual"]);
+  });
+  it("treats a json or bare fence holding a picture spec as a picture", () => {
+    expect(kinds("```json\n" + bar + "\n```")).toEqual(["visual"]);
+    expect(kinds("```\n" + bar + "\n```")).toEqual(["visual"]);
+    expect(kinds('```json\n{"type":"fraction_bar","numerator":3,"denominator":0}\n```')).toEqual(["visual-invalid"]);
+  });
+  it("leaves ordinary json code blocks alone", () => {
+    const md = '```json\n{"name": "Sam"}\n```';
+    expect(splitMessageContent(md)).toEqual([{ kind: "text", text: md }]);
+  });
+  it("shows a placeholder while a json-fenced object is still streaming", () => {
+    expect(kinds('Look:\n```json\n{"type":"fra', true)).toEqual(["text", "visual-pending"]);
+  });
+  it("counts mis-fenced invalid pictures", () => {
+    expect(countVisuals('```json\n{"type":"fraction_bar","numerator":3,"denominator":0}\n```')).toEqual({ valid: 0, invalid: 1 });
+  });
+});
+
+describe("review fixes: schema rejects what cannot be drawn legibly", () => {
+  it("rejects labels that do not fit", () => {
+    expect(ok({ type: "tape_diagram", bars: [{ label: "Chocolate cupcakes", parts: 3 }] })).toBe(false);
+    expect(ok({ type: "tape_diagram", bars: [{ label: "Cats", parts: 3, partLabel: "5 apples" }] })).toBe(false);
+    expect(ok({ type: "tape_diagram", bars: [{ label: "Cats", parts: 3 }], total: "30 students in all" })).toBe(false);
+    expect(ok({ type: "number_line", min: 0, max: 10, step: 1, points: [{ value: 0, label: "start here!!" }] })).toBe(false);
+    expect(ok({ type: "coordinate_grid", xMin: 0, xMax: 5, yMin: 0, yMax: 5, points: [{ x: 1, y: 1, label: "ABCD" }] })).toBe(false);
+  });
+  it("rejects empty labels", () => {
+    expect(ok({ type: "number_line", min: 0, max: 10, step: 1, points: [{ value: 0, label: "" }] })).toBe(false);
+    expect(ok({ type: "tape_diagram", bars: [{ label: "", parts: 3 }] })).toBe(false);
+  });
+  it("rejects a step that produces no ticks or unreadable labels", () => {
+    expect(ok({ type: "number_line", min: 0, max: 1, step: 10000000000, points: [] })).toBe(false);
+    expect(ok({ type: "number_line", min: 0, max: 0.000001, step: 0.0000001, points: [] })).toBe(false);
+  });
+  it("rejects coordinate grids far from the origin", () => {
+    expect(ok({ type: "coordinate_grid", xMin: 1000000, xMax: 1000010, yMin: 0, yMax: 5, points: [] })).toBe(false);
   });
 });

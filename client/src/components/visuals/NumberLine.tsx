@@ -28,7 +28,26 @@ export default function NumberLine({ spec }: { spec: NumberLineSpec }) {
 
   const arcTop = jumps.length ? 46 : 0;
   const lineY = 14 + arcTop;
-  const height = lineY + (spec.points.length ? 62 : 36);
+
+  // Point labels sit under the tick labels. A label is nudged back inside the
+  // picture at the edges, and drops to a second row when it would overprint
+  // its neighbour.
+  const LABEL_CHAR_W = 8.5;
+  const rowEnds = [-Infinity, -Infinity];
+  const pointLabels = spec.points
+    .map((point, index) => {
+      const text = point.label ?? valueLabel(point.value);
+      const half = (text.length * LABEL_CHAR_W + 6) / 2;
+      const px = x(toUnits(point.value));
+      return { index, text, half, px, lx: Math.min(Math.max(px, half), WIDTH - half), row: 0 };
+    })
+    .sort((a, b) => a.lx - b.lx);
+  for (const label of pointLabels) {
+    label.row = label.lx - label.half >= rowEnds[0] ? 0 : label.lx - label.half >= rowEnds[1] ? 1 : 0;
+    rowEnds[label.row] = label.lx + label.half;
+  }
+  const labelRows = pointLabels.some((l) => l.row === 1) ? 2 : pointLabels.length ? 1 : 0;
+  const height = lineY + 36 + labelRows * 18 + (labelRows ? 8 : 0);
 
   return (
     <svg viewBox={`0 0 ${WIDTH} ${height}`} width="100%" style={svgStyle(480)}>
@@ -55,17 +74,21 @@ export default function NumberLine({ spec }: { spec: NumberLineSpec }) {
           </g>
         );
       })}
-      {spec.points.map((point, i) => {
-        const px = x(toUnits(point.value));
-        return (
-          <g key={i}>
-            <circle data-point="true" cx={px} cy={lineY} r={6} fill={GREEN} stroke="currentColor" strokeWidth={1} />
-            <text {...LABEL} x={px} y={lineY + 46} fontSize={14} fontWeight={700}>
-              {point.label ?? valueLabel(point.value)}
-            </text>
-          </g>
-        );
-      })}
+      {pointLabels.map((label) => (
+        <g key={label.index}>
+          <circle data-point="true" cx={label.px} cy={lineY} r={6} fill={GREEN} stroke="currentColor" strokeWidth={1} />
+          <text
+            data-plabel="true"
+            {...LABEL}
+            x={label.lx}
+            y={lineY + 46 + label.row * 18}
+            fontSize={14}
+            fontWeight={700}
+          >
+            {label.text}
+          </text>
+        </g>
+      ))}
       {jumps.map((jump, i) => {
         const x1 = x(toUnits(jump.from));
         const x2 = x(toUnits(jump.to));

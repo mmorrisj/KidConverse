@@ -37,6 +37,7 @@ const SECTIONS: { title: string; specs: unknown[] }[] = [
         jumps: [{ from: 0, to: 6, label: "+6" }, { from: 6, to: 12, label: "+6" }, { from: 12, to: 18, label: "+6" }],
       },
       { type: "number_line", min: 0, max: 5, step: 0.25, points: [{ value: 3.75 }] },
+      { type: "number_line", min: 0, max: 10, step: 1, points: [{ value: 0, label: "start" }, { value: 1, label: "next" }, { value: 10, label: "the end" }] },
     ],
   },
   {
@@ -69,6 +70,7 @@ const SECTIONS: { title: string; specs: unknown[] }[] = [
         ],
         total: "32",
       },
+      { type: "tape_diagram", bars: [{ label: "Strawberries", parts: 12, partLabel: "2.5" }, { label: "Kiwis", parts: 7, partLabel: "2.5" }], total: "47.5 pounds" },
     ],
   },
   {
@@ -79,6 +81,8 @@ const SECTIONS: { title: string; specs: unknown[] }[] = [
         type: "coordinate_grid", xMin: 0, xMax: 10, yMin: 0, yMax: 10, connect: true,
         points: [{ x: 1, y: 2 }, { x: 4, y: 5 }, { x: 7, y: 6 }, { x: 9, y: 9 }],
       },
+      { type: "coordinate_grid", xMin: -5, xMax: 5, yMin: 1, yMax: 6, points: [{ x: 2, y: 1, label: "P" }, { x: 5, y: 4, label: "Q" }] },
+      { type: "coordinate_grid", xMin: 2, xMax: 8, yMin: 3, yMax: 9, points: [{ x: 4, y: 5 }] },
     ],
   },
 ];

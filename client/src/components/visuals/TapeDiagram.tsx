@@ -1,19 +1,20 @@
 import type { TapeDiagramSpec } from "@shared/visuals";
 import { BLUE, GREEN, ORANGE, LABEL, svgStyle } from "./svg";
 
-const LABEL_W = 110;
 const BARS_W = 300;
 const BAR_H = 36;
 const GAP = 12;
-const TOTAL_W = 70;
+const CHAR_W = 8.5;
 const COLORS = [BLUE, ORANGE, GREEN];
 
 export default function TapeDiagram({ spec }: { spec: TapeDiagramSpec }) {
   const mostParts = Math.max(...spec.bars.map((b) => b.parts));
   const unit = Math.min(44, BARS_W / mostParts);
   const height = spec.bars.length * (BAR_H + GAP) - GAP + 2;
+  // Gutters grow with the labels so nothing is cut off at either side.
+  const LABEL_W = Math.max(...spec.bars.map((b) => b.label.length)) * CHAR_W + 16;
   const right = LABEL_W + mostParts * unit;
-  const width = right + (spec.total ? TOTAL_W : 0) + 4;
+  const width = right + (spec.total ? 28 + spec.total.length * CHAR_W : 0) + 4;
 
   return (
     <svg viewBox={`0 0 ${width} ${height}`} width="100%" style={svgStyle(Math.min(480, width * 1.1))}>
@@ -38,7 +39,7 @@ export default function TapeDiagram({ spec }: { spec: TapeDiagramSpec }) {
                   strokeWidth={1.5}
                 />
                 {bar.partLabel && (
-                  <text {...LABEL} x={LABEL_W + p * unit + unit / 2} y={y + BAR_H / 2 + 5} fontSize={13}>
+                  <text {...LABEL} x={LABEL_W + p * unit + unit / 2} y={y + BAR_H / 2 + 4} fontSize={unit < 34 ? 10 : 13}>
                     {bar.partLabel}
                   </text>
                 )}

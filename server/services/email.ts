@@ -1,7 +1,7 @@
 
 import nodemailer from 'nodemailer';
 import { storage } from '../storage';
-import { replaceVisualsWithText } from '@shared/visuals';
+import { messageTextForEmail } from './emailText';
 
 interface EmailService {
   sendDailyChatSummary(userId: string): Promise<boolean>;
@@ -104,7 +104,7 @@ export class GmailEmailService implements EmailService {
         for (const flagged of flaggedToday.slice(0, 10)) {
           emailContent += `
             <div class="message user-message">
-              <strong>In "${flagged.chatTitle}":</strong> ${replaceVisualsWithText(flagged.content).substring(0, 300)}
+              <strong>In "${flagged.chatTitle}":</strong> ${flagged.content.substring(0, 300)}
               ${flagged.flagReason ? `<br><small>Flagged for: ${flagged.flagReason}</small>` : ''}
             </div>
           `;
@@ -125,7 +125,7 @@ export class GmailEmailService implements EmailService {
           const messageClass = message.role === 'user' ? 'user-message' : 'ai-message';
           const sender = message.role === 'user' ? user.name : 'StudyBuddy';
           // Parents get a short description in place of a picture's JSON spec
-          const text = replaceVisualsWithText(message.content);
+          const text = messageTextForEmail(message);
           
           emailContent += `
             <div class="message ${messageClass}">

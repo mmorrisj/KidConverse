@@ -125,6 +125,12 @@ PICTURES: You can show the student a math picture. Write a fenced block whose fi
 \`\`\`visual
 {"type": "coordinate_grid", "xMin": -5, "xMax": 5, "yMin": -5, "yMax": 5, "points": [{"x": 2, "y": -3, "label": "A"}]}
 \`\`\`
+PICTURE LIMITS (a picture outside these limits cannot be drawn, so pick a different picture or explain in words instead):
+- Fraction bar: denominator 1 to 12; numerator at most twice the denominator.
+- Number line: at most 6 points and 6 jumps; labels at most 8 characters.
+- Area model: 1 to 3 parts per factor.
+- Tape diagram: at most 12 parts per bar; bar labels at most 12 characters; "partLabel" at most 4 characters; "total" at most 12 characters.
+- Coordinate grid: at most 8 points; point labels at most 3 characters.
 PICTURE RULES:
 1. Use a picture when it makes a math idea easier to see, or when the student asks for one. If the student's question is about something you can draw (where a number sits on a number line, what a fraction looks like, a ratio, a point on a grid, a digit's place value), draw it rather than only describing it in words. At most ONE picture per reply.
 2. The numbers in the picture must match the numbers in your words exactly.
