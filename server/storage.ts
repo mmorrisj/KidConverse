@@ -1,4 +1,4 @@
-import { type User, type InsertUser, type Chat, type InsertChat, type Message, type InsertMessage, type SolStandard, type AssessmentItem, type AssessmentAttempt, type InsertSolStandard, type InsertAssessmentItem, type InsertAssessmentAttempt } from "@shared/schema";
+import { type User, type InsertUser, type UpdateUser, type Chat, type InsertChat, type Message, type InsertMessage, type SolStandard, type AssessmentItem, type AssessmentAttempt, type InsertSolStandard, type InsertAssessmentItem, type InsertAssessmentAttempt } from "@shared/schema";
 import { randomUUID } from "crypto";
 
 export interface IStorage {
@@ -6,6 +6,7 @@ export interface IStorage {
   getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   getAllUsers(): Promise<User[]>;
+  updateUser(id: string, changes: UpdateUser): Promise<User | undefined>;
   
   createChat(chat: InsertChat): Promise<Chat>;
   getChats(userId?: string): Promise<Chat[]>;
@@ -77,6 +78,14 @@ export class MemStorage implements IStorage {
 
   async getAllUsers(): Promise<User[]> {
     return Array.from(this.users.values());
+  }
+
+  async updateUser(id: string, changes: UpdateUser): Promise<User | undefined> {
+    const existing = this.users.get(id);
+    if (!existing) return undefined;
+    const updated: User = { ...existing, ...changes, parentEmail: changes.parentEmail ?? null };
+    this.users.set(id, updated);
+    return updated;
   }
 
   async createChat(insertChat: InsertChat): Promise<Chat> {
@@ -320,6 +329,19 @@ export class DatabaseStorage implements IStorage {
     const { users } = await import("@shared/schema");
     
     return await db.select().from(users);
+  }
+
+  async updateUser(id: string, changes: UpdateUser): Promise<User | undefined> {
+    const { db } = await import("./db");
+    const { eq } = await import("drizzle-orm");
+    const { users } = await import("@shared/schema");
+
+    const [user] = await db
+      .update(users)
+      .set({ ...changes, parentEmail: changes.parentEmail ?? null })
+      .where(eq(users.id, id))
+      .returning();
+    return user || undefined;
   }
 
   async createUser(userData: InsertUser): Promise<User> {

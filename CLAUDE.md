@@ -79,6 +79,7 @@ Schema changes require `npm run db:push` against the running database.
 - **UI Components**: Shadcn/UI built on Radix UI primitives
 - **Main Components**:
   - `UserSelector`: User account selection/switching
+  - `pages/edit-profile.tsx` (`/profile`): edit name, grade, age and parent email via `PATCH /api/users/:id`; email is fixed
   - `ChatSidebar`: Chat history and management
   - `ChatMessages`: Message display with streaming support
   - `MessageInput`: Message composition with image upload
@@ -92,7 +93,7 @@ Schema changes require `npm run db:push` against the running database.
 - **Context**: chat history windowed to the last 20 messages; only the 2 most recent images are re-attached.
 - **Chat pictures**: the tutor can draw six math pictures (fraction bar, number line, area model, place-value chart, tape diagram, coordinate grid) by writing a fenced `visual` block containing a JSON spec in its reply. `shared/visuals.ts` holds the Zod schema and splits a message into text and picture segments; `client/src/components/MessageContent.tsx` renders them with the SVG components in `client/src/components/visuals/`. Nothing is drawn unless the spec validates, and no spec field carries a computed answer. `/visuals-gallery` (development only) shows every picture type. The parent email substitutes a short description. Evals: `visuals` category, plus a deterministic check that every picture spec in every reply is valid.
 - **Multimodal**: Image analysis support for homework assistance
-- **Personalization**: AI responses adapt based on user age/grade, plus a mastery summary of the student's weakest SOL standards (from assessment attempts) injected into the system prompt.
+- **Personalization**: AI responses adapt based on the student's grade (age is not in the tutor prompt), plus a mastery summary of the student's weakest SOL standards (from assessment attempts) injected into the system prompt.
 
 ### File Upload & Object Storage
 - Image uploads handled through `ObjectStorageService` in `server/objectStorage.ts`

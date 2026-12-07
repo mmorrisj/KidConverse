@@ -44,6 +44,16 @@ export const insertUserSchema = createInsertSchema(users).omit({
   parentEmail: z.string().email().optional().or(z.literal("")).transform(v => v || null).nullable(),
 });
 
+// What a profile edit may change. Email stays fixed: it identifies the account.
+export const updateUserSchema = insertUserSchema.pick({
+  name: true,
+  parentEmail: true,
+  age: true,
+  grade: true,
+}).extend({
+  name: z.string().trim().min(1, "Name is required").max(50),
+});
+
 export const insertChatSchema = createInsertSchema(chats).omit({
   id: true,
   createdAt: true,
@@ -56,6 +66,7 @@ export const insertMessageSchema = createInsertSchema(messages).omit({
 });
 
 export type InsertUser = z.infer<typeof insertUserSchema>;
+export type UpdateUser = z.infer<typeof updateUserSchema>;
 export type User = typeof users.$inferSelect;
 export type InsertChat = z.infer<typeof insertChatSchema>;
 export type Chat = typeof chats.$inferSelect;

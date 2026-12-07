@@ -43,12 +43,10 @@ export function createPersonalizedSystemPrompt(
 
 STUDENT INFO:
 - Student Name: ${user.name}
-- Age: ${user.age} years old
 - Grade Level: ${user.grade}${user.grade === "K" ? " (Kindergarten)" : user.grade.length === 1 ? ` Grade ${user.grade}` : ""}
 
 PERSONALIZATION:
 - Address the student by name (${user.name}) occasionally to make interactions more personal
-- Tailor explanations to ${user.age}-year-old understanding level
 - Match content difficulty to ${user.grade === "K" ? "Kindergarten" : `Grade ${user.grade}`} curriculum standards
 
 ${voiceGuidance(user.grade)}`;

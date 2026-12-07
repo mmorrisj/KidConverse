@@ -13,6 +13,7 @@ export function voiceGuidance(grade: string): string {
   }
   return `VOICE (grades K-5):
 - Short sentences and simple words. One idea at a time.
+- The first time you use a science or math word (like "carbon dioxide" or "denominator"), say what it means in plain words.
 - Be warm and playful. Use concrete, everyday examples (pizza slices, toys, sports, animals).
 - Celebrate small wins with enthusiasm.`;
 }

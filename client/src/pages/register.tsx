@@ -9,6 +9,7 @@ import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, For
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest } from '@/lib/queryClient';
+import { gradeOptions } from '@/lib/grades';
 
 interface RegisterProps {
   onSuccess: (user: any) => void;
@@ -63,17 +64,6 @@ export default function Register({ onSuccess, onBack }: RegisterProps) {
     }
   };
 
-  const gradeOptions = [
-    { value: 'K', label: 'Kindergarten' },
-    { value: '1', label: '1st Grade' },
-    { value: '2', label: '2nd Grade' },
-    { value: '3', label: '3rd Grade' },
-    { value: '4', label: '4th Grade' },
-    { value: '5', label: '5th Grade' },
-    { value: '6', label: '6th Grade' },
-    { value: '7', label: '7th Grade' },
-    { value: '8', label: '8th Grade' },
-  ];
 
   return (
     <div className="min-h-screen bg-chat-bg flex items-center justify-center p-4 relative">

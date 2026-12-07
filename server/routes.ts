@@ -15,7 +15,7 @@ import { moderateText, KID_FRIENDLY_REDIRECT } from "./services/moderation";
 import { countVisuals } from "@shared/visuals";
 import { checkRateLimit } from "./rateLimit";
 import OpenAI from "openai";
-import { insertChatSchema, insertMessageSchema, insertUserSchema } from "@shared/schema";
+import { insertChatSchema, insertMessageSchema, insertUserSchema, updateUserSchema } from "@shared/schema";
 import { z } from "zod";
 import { 
   ObjectStorageService,
@@ -112,6 +112,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching user:", error);
       res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
+  // Edit a profile (name, parent email, age, grade)
+  app.patch("/api/users/:id", async (req, res) => {
+    try {
+      const changes = updateUserSchema.parse(req.body);
+      const user = await storage.updateUser(req.params.id, changes);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      res.json(user);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid profile data", errors: error.errors });
+      }
+      console.error("Error updating user:", error);
+      res.status(500).json({ message: "Failed to update profile" });
     }
   });
 

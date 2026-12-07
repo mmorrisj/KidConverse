@@ -1,4 +1,4 @@
-import { Switch, Route } from "wouter";
+import { Switch, Route, Redirect } from "wouter";
 import { useState, useEffect } from "react";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -7,6 +7,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import ChatPage from "@/pages/chat";
 import Register from "@/pages/register";
 import SOLAssessmentPage from "@/pages/sol-assessment";
+import EditProfile from "@/pages/edit-profile";
 import NotFound from "@/pages/not-found";
 import VisualsGallery from "@/pages/visuals-gallery";
 import { UserSelector } from "@/components/UserSelector";
@@ -103,6 +104,13 @@ function Router() {
             onUserSelect={handleUserSelect}
             onNewUser={() => setShowRegister(true)}
           />
+        )}
+      </Route>
+      <Route path="/profile">
+        {currentUser ? (
+          <EditProfile currentUser={currentUser} onSaved={setCurrentUser} onLogout={handleLogout} />
+        ) : (
+          <Redirect to="/" />
         )}
       </Route>
       {import.meta.env.DEV && <Route path="/visuals-gallery" component={VisualsGallery} />}
