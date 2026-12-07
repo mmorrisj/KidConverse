@@ -163,9 +163,9 @@ carries the rule.
   passes; no eval case that passed before the prompt change fails after it
   (run the suite once before the change for a baseline, and re-run a
   failing case once before counting it, since the judge is a small model).
-  The build environment has no `OPENAI_API_KEY`, so unless one is supplied
-  the evals are run by the project owner and prompt wording is tuned from
-  their results.
+  Baseline on 2026-12-07, before any prompt change: 18/18 passed. The
+  build environment supplies the key as `OPENAI_PROJECT_API`, so evals run
+  there with `OPENAI_API_KEY="$OPENAI_PROJECT_API" npm run eval`.
 
 ## Calls made by the designer (not decided by the project owner)
 
