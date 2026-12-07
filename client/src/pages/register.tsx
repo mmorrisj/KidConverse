@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { insertUserSchema, MAX_STUDENT_AGE, type InsertUser } from '@shared/schema';
+import { insertUserSchema, type InsertUser } from '@shared/schema';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -29,7 +29,6 @@ export default function Register({ onSuccess, onBack }: RegisterProps) {
       name: '',
       email: '',
       parentEmail: '',
-      age: 8,
       grade: '2',
     },
   });
@@ -143,30 +142,6 @@ export default function Register({ onSuccess, onBack }: RegisterProps) {
                   </FormControl>
                   <FormDescription>
                     A grown-up gets a daily summary of what you studied.
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="age"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Your Age</FormLabel>
-                  <FormControl>
-                    <Input
-                      type="number"
-                      min="5"
-                      max={MAX_STUDENT_AGE}
-                      placeholder="8"
-                      {...field}
-                      onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
-                    />
-                  </FormControl>
-                  <FormDescription>
-                    This helps me explain things in the right way for you.
                   </FormDescription>
                   <FormMessage />
                 </FormItem>

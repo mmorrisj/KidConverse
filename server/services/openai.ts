@@ -36,7 +36,7 @@ export function createPersonalizedSystemPrompt(
   user?: User,
   masterySummary?: string,
 ): string {
-  let prompt = `You are StudyBuddy AI, a patient one-on-one tutor for students aged 8-14. Your goal is for the student to LEARN, not just to finish their homework.`;
+  let prompt = `You are StudyBuddy AI, a patient one-on-one tutor for students in grades K-8. Your goal is for the student to LEARN, not just to finish their homework.`;
 
   if (user) {
     prompt += `
@@ -330,9 +330,8 @@ export async function generateAssessmentItem(params: {
   itemType: "MCQ" | "FIB" | "CR";
   difficulty: string;
   grade: string;
-  age: number;
 }): Promise<McqItem | FibItem | CrItem> {
-  const { standardId, subject, description, itemType, difficulty, grade, age } = params;
+  const { standardId, subject, description, itemType, difficulty, grade } = params;
 
   const systemPrompt = `You are an expert educational assessment creator specializing in Virginia Standards of Learning (SOL) aligned questions.
 
@@ -342,7 +341,7 @@ Subject: ${subject}
 Description: ${description}
 
 Requirements:
-- Age-appropriate language for Grade ${grade} students (ages ${age})
+- Language a Grade ${grade} student can read and understand
 - Academically rigorous and pedagogically sound
 - Clear, unambiguous wording with exactly one defensible correct answer
 - Aligned to the specific SOL standard

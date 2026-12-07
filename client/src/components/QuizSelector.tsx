@@ -63,7 +63,6 @@ export default function QuizSelector({ currentUser, onQuizSelect }: QuizSelector
         body: JSON.stringify({
           topic: topicName,
           grade: currentUser.grade,
-          age: currentUser.age,
           name: currentUser.name
         }),
       });

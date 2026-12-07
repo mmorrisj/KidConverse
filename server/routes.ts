@@ -125,7 +125,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Edit a profile (name, parent email, age, grade)
+  // Edit a profile (name, parent email, grade)
   // Does editing a profile need the parent PIN? (PARENT_PIN env var)
   app.get("/api/parent-pin", (_req, res) => {
     res.json({ required: parentPinGuard.required });
@@ -477,11 +477,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const quizRequestSchema = z.object({
         topic: z.string(),
         grade: z.string(),
-        age: z.number(),
         name: z.string()
       });
 
-      const { topic, grade, age, name } = quizRequestSchema.parse(req.body);
+      const { topic, grade, name } = quizRequestSchema.parse(req.body);
       
       if (!openai) {
         return res.status(503).json({ message: "AI service not available" });
@@ -489,15 +488,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const gradeLevel = grade === "K" ? "Kindergarten" : `Grade ${grade}`;
       
-      const systemPrompt = `You are StudyBuddy AI, a friendly educational assistant for children aged 12 and under. 
+      const systemPrompt = `You are StudyBuddy AI, a friendly educational assistant for students in grades K-8. 
 
-Generate ONE engaging quiz question for ${name} (age ${age}, ${gradeLevel}) on the topic of ${topic}.
+Generate ONE engaging quiz question for ${name} (${gradeLevel}) on the topic of ${topic}.
 
 REQUIREMENTS:
 - Make it appropriate for a ${gradeLevel} student
 - Include clear, simple instructions
 - Make it educational and fun
-- Use age-appropriate language
+- Use language a ${gradeLevel} student can read and understand
 - If it's multiple choice, provide 3-4 clear options
 - If it's open-ended, give helpful hints
 
@@ -600,7 +599,6 @@ Format your response as a complete question that I can ask directly to the stude
           itemType: itemType as 'MCQ' | 'FIB' | 'CR',
           difficulty: difficulty || 'medium',
           grade: user.grade,
-          age: user.age || (parseInt(user.grade) + 5),
         });
       } catch (genError) {
         console.error("Assessment item generation failed:", genError);
@@ -621,7 +619,6 @@ Format your response as a complete question that I can ask directly to the stude
           generatedBy: CHAT_MODEL,
           verified: itemType === 'MCQ',
           userGrade: user.grade,
-          userAge: user.age,
           timestamp: new Date().toISOString()
         }
       });

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-StudyBuddy AI (KidConverse) is a child-safe educational chat application for students aged 8-14. It provides AI-powered Socratic tutoring (guided hints, not direct answers) with content moderation on both student input and AI output, parent daily-summary emails with safety alerts, and Virginia SOL-aligned practice with spaced repetition.
+StudyBuddy AI (KidConverse) is a child-safe educational chat application for students in grades K-8. It provides AI-powered Socratic tutoring (guided hints, not direct answers) with content moderation on both student input and AI output, parent daily-summary emails with safety alerts, and Virginia SOL-aligned practice with spaced repetition.
 
 ## Common Development Commands
 
@@ -67,7 +67,7 @@ docker-compose logs postgres           # View database logs
 
 ### Database Schema (Drizzle ORM)
 Located in `shared/schema.ts`:
-- `users`: id, name, email, parentEmail, age, grade, createdAt
+- `users`: id, name, email, parentEmail, grade, createdAt
 - `chats`: id, title, userId, createdAt, updatedAt
 - `messages`: id, chatId, content, role, imageUrl, flagged, flagReason, createdAt
 
@@ -79,21 +79,21 @@ Schema changes require `npm run db:push` against the running database.
 - **UI Components**: Shadcn/UI built on Radix UI primitives
 - **Main Components**:
   - `UserSelector`: User account selection/switching; asks "Are you <name>?" before opening an account. `lib/idle.ts` asks again after 30 minutes without taps or typing (`IDLE_LIMIT_MS`). Both are reminders, not locks
-  - `pages/edit-profile.tsx` (`/profile`): edit name, grade, age and parent email via `PATCH /api/users/:id`; email is fixed. When `PARENT_PIN` is set the server requires it for every edit and for registration (`server/parentPin.ts`, 5 wrong tries locks that profile, or sign-up, for 15 minutes)
+  - `pages/edit-profile.tsx` (`/profile`): edit name, grade and parent email via `PATCH /api/users/:id`; email is fixed. When `PARENT_PIN` is set the server requires it for every edit and for registration (`server/parentPin.ts`, 5 wrong tries locks that profile, or sign-up, for 15 minutes)
   - `ChatSidebar`: Chat history and management
   - `ChatMessages`: Message display with streaming support
   - `MessageInput`: Message composition with image upload
 
 ### OpenAI Integration
 - **Models**: `OPENAI_CHAT_MODEL` (default gpt-6-luna) for tutoring/generation/CR scoring; `OPENAI_UTILITY_MODEL` (default gpt-5-nano) for MCQ answer verification and the eval judge. Both centralized in `server/services/openai.ts`. These models reject `max_tokens`/`temperature`/penalty params - use `max_completion_tokens` only. Reasoning tokens count against it, so every call uses the shared `MAX_COMPLETION_TOKENS` cap (a tight cap returns empty replies).
-- **Tutoring style**: Socratic system prompt - hint ladder, one question at a time, growth-mindset feedback, distinct voice for grades K-5 vs 6-8 (`server/services/voice.ts`, chosen by grade, not age). Never hands over final homework answers.
+- **Tutoring style**: Socratic system prompt - hint ladder, one question at a time, growth-mindset feedback, distinct voice for grades K-5 vs 6-8 (`server/services/voice.ts`). Never hands over final homework answers.
 - **Safety**: OpenAI Moderation API on student input AND AI output (`server/services/moderation.ts`); flagged messages are stored with `flagged`/`flagReason` and surfaced in the parent daily email. `filterUserInput()` only does cheap length checks.
 - **Reliability**: Structured outputs (json_schema) for assessment generation and CR scoring; generated MCQs are independently re-solved by the utility model and rejected if the answer key doesn't verify. AI API failures send an SSE `error` event and are never persisted as assistant messages.
 - **Rate limiting**: per-user in-memory limits in `server/rateLimit.ts` (10/min, 200/day).
 - **Context**: chat history windowed to the last 20 messages; only the 2 most recent images are re-attached.
 - **Chat pictures**: the tutor can draw six math pictures (fraction bar, number line, area model, place-value chart, tape diagram, coordinate grid) by writing a fenced `visual` block containing a JSON spec in its reply. `shared/visuals.ts` holds the Zod schema and splits a message into text and picture segments; `client/src/components/MessageContent.tsx` renders them with the SVG components in `client/src/components/visuals/`. Nothing is drawn unless the spec validates, and no spec field carries a computed answer. `/visuals-gallery` (development only) shows every picture type. The parent email substitutes a short description. Evals: `visuals` category, plus a deterministic check that every picture spec in every reply is valid.
 - **Multimodal**: Image analysis support for homework assistance
-- **Personalization**: AI responses adapt based on the student's grade (age is not in the tutor prompt), plus a mastery summary of the student's weakest SOL standards (from assessment attempts) injected into the system prompt.
+- **Personalization**: AI responses adapt based on the student's grade (the app does not store age), plus a mastery summary of the student's weakest SOL standards (from assessment attempts) injected into the system prompt.
 
 ### File Upload & Object Storage
 - Image uploads handled through `ObjectStorageService` in `server/objectStorage.ts`
@@ -143,7 +143,7 @@ Multi-stage Dockerfile optimized for ARM64 (Raspberry Pi):
 ### Child Safety Features
 - AI content filtering before responses
 - Educational scope restriction
-- Age-appropriate language adaptation
+- Grade-appropriate language adaptation
 - Input validation and sanitization
 
 ### Security Considerations

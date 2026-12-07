@@ -2,7 +2,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useLocation } from 'wouter';
-import { updateUserSchema, MAX_STUDENT_AGE, type UpdateUser, type User } from '@shared/schema';
+import { updateUserSchema, type UpdateUser, type User } from '@shared/schema';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -31,7 +31,6 @@ export default function EditProfile({ currentUser, onSaved, onLogout }: EditProf
     defaultValues: {
       name: currentUser.name,
       parentEmail: currentUser.parentEmail ?? '',
-      age: currentUser.age,
       grade: currentUser.grade as UpdateUser['grade'],
     },
   });
@@ -110,26 +109,6 @@ export default function EditProfile({ currentUser, onSaved, onLogout }: EditProf
                     <FormDescription>
                       I'll match my explanations and practice to your grade.
                     </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="age"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Your Age</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="number"
-                        min="5"
-                        max={MAX_STUDENT_AGE}
-                        {...field}
-                        onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
-                      />
-                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}

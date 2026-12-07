@@ -8,7 +8,6 @@ export const users = pgTable("users", {
   name: text("name").notNull(),
   email: text("email").notNull().unique(),
   parentEmail: text("parent_email"), // daily summaries and safety alerts go here when set
-  age: integer("age").notNull(),
   grade: text("grade").notNull(),
   createdAt: timestamp("created_at").notNull().default(sql`now()`),
 });
@@ -32,14 +31,10 @@ export const messages = pgTable("messages", {
   createdAt: timestamp("created_at").notNull().default(sql`now()`),
 });
 
-// Grade 8 students are 13 or 14.
-export const MAX_STUDENT_AGE = 14;
-
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
   createdAt: true,
 }).extend({
-  age: z.number().min(5).max(MAX_STUDENT_AGE),
   grade: z.enum(["K", "1", "2", "3", "4", "5", "6", "7", "8"]),
   parentEmail: z.string().email().optional().or(z.literal("")).transform(v => v || null).nullable(),
 });
@@ -48,7 +43,6 @@ export const insertUserSchema = createInsertSchema(users).omit({
 export const updateUserSchema = insertUserSchema.pick({
   name: true,
   parentEmail: true,
-  age: true,
   grade: true,
 }).extend({
   name: z.string().trim().min(1, "Name is required").max(50),

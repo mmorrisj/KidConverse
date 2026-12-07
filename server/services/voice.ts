@@ -2,7 +2,7 @@ const OLDER_GRADES = new Set(["6", "7", "8"]);
 
 /**
  * Tutor voice for a student, chosen by grade (elementary vs middle school).
- * Grade is used rather than age because it is what the curriculum follows.
+ * Grade is what the curriculum follows.
  */
 export function voiceGuidance(grade: string): string {
   if (OLDER_GRADES.has(grade)) {
