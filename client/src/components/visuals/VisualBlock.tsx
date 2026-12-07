@@ -26,16 +26,16 @@ function Picture({ spec }: { spec: VisualSpec }) {
 // Draws a picture from a spec that has already passed visualSpecSchema.
 export function VisualBlock({ spec }: { spec: VisualSpec }) {
   return (
-    <figure className="visual-block" role="img" aria-label={describeVisual(spec)}>
+    <figure className="visual-block text-gray-800 dark:text-gray-100" role="img" aria-label={describeVisual(spec)}>
       <Picture spec={spec} />
     </figure>
   );
 }
 
 export function VisualPending() {
-  return <p className="visual-note animate-pulse">Drawing…</p>;
+  return <p className="visual-note text-gray-800 dark:text-gray-100 animate-pulse">Drawing…</p>;
 }
 
 export function VisualInvalid() {
-  return <p className="visual-note">My drawing didn't work. Ask me to try again!</p>;
+  return <p className="visual-note text-gray-800 dark:text-gray-100">My drawing didn't work. Ask me to try again!</p>;
 }

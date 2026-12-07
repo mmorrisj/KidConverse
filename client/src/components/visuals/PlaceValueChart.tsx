@@ -3,7 +3,7 @@ import { BLUE, LABEL, svgStyle } from "./svg";
 
 const WHOLE = ["Millions", "Hundred Thousands", "Ten Thousands", "Thousands", "Hundreds", "Tens", "Ones"];
 const DECIMAL = ["Tenths", "Hundredths", "Thousandths"];
-const COL_W = 64;
+const COL_W = 72;
 const HEAD_H = 34;
 const DIGIT_H = 46;
 
@@ -16,13 +16,13 @@ export default function PlaceValueChart({ spec }: { spec: PlaceValueSpec }) {
   const width = columns.length * COL_W + 2;
 
   return (
-    <svg viewBox={`0 0 ${width} ${HEAD_H + DIGIT_H + 2}`} width="100%" style={svgStyle(Math.max(200, columns.length * 76))}>
+    <svg viewBox={`0 0 ${width} ${HEAD_H + DIGIT_H + 2}`} width="100%" style={svgStyle(columns.length * COL_W)}>
       {columns.map((column, i) => {
         const words = column.name.split(" ");
         return (
           <g key={i} data-column="true">
             <rect x={1 + i * COL_W} y={1} width={COL_W} height={HEAD_H} fill={BLUE} fillOpacity={0.18} stroke="currentColor" />
-            <text {...LABEL} x={1 + i * COL_W + COL_W / 2} y={words.length > 1 ? 15 : 22} fontSize={11} fontWeight={600}>
+            <text {...LABEL} x={1 + i * COL_W + COL_W / 2} y={words.length > 1 ? 15 : 22} fontSize={10.5} fontWeight={600}>
               {words.map((word, w) => (
                 <tspan key={w} x={1 + i * COL_W + COL_W / 2} dy={w === 0 ? 0 : 12}>
                   {word}
@@ -37,7 +37,7 @@ export default function PlaceValueChart({ spec }: { spec: PlaceValueSpec }) {
         );
       })}
       {decimal && (
-        <circle data-decimal-point="true" cx={1 + whole.length * COL_W} cy={HEAD_H + DIGIT_H - 8} r={5} fill="currentColor" />
+        <circle data-decimal-point="true" cx={1 + whole.length * COL_W} cy={HEAD_H + DIGIT_H - 10} r={3.5} fill="currentColor" />
       )}
     </svg>
   );

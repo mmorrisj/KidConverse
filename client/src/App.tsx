@@ -8,6 +8,7 @@ import ChatPage from "@/pages/chat";
 import Register from "@/pages/register";
 import SOLAssessmentPage from "@/pages/sol-assessment";
 import NotFound from "@/pages/not-found";
+import VisualsGallery from "@/pages/visuals-gallery";
 import { UserSelector } from "@/components/UserSelector";
 import type { User } from "@shared/schema";
 
@@ -104,6 +105,7 @@ function Router() {
           />
         )}
       </Route>
+      {import.meta.env.DEV && <Route path="/visuals-gallery" component={VisualsGallery} />}
       <Route component={NotFound} />
     </Switch>
   );

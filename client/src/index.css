@@ -423,3 +423,15 @@ html, body {
     font-weight: 600;
   }
 }
+
+/* Pictures the tutor draws inside a chat reply */
+.visual-block {
+  margin: 0.75rem 0;
+}
+
+.visual-note {
+  margin: 0.75rem 0;
+  font-size: 0.9rem;
+  font-style: italic;
+  opacity: 0.75;
+}

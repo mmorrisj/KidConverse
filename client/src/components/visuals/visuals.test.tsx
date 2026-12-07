@@ -119,7 +119,7 @@ describe("CoordinateGrid", () => {
 describe("VisualBlock", () => {
   it("sets the text alternative", () => {
     const html = renderToStaticMarkup(<VisualBlock spec={{ type: "fraction_bar", numerator: 3, denominator: 4 }} />);
-    expect(html).toContain('class="visual-block"');
+    expect(html).toContain('class="visual-block ');
     expect(html).toContain('role="img"');
     expect(html).toContain('aria-label="Fraction bar: 3 of 4 equal parts shaded"');
   });
