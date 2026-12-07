@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { MemStorage } from "./storage";
 
 describe("MemStorage.updateUser", () => {
@@ -15,5 +15,18 @@ describe("MemStorage.updateUser", () => {
   it("returns undefined for an unknown user", async () => {
     const storage = new MemStorage();
     expect(await storage.updateUser("missing", { name: "A", parentEmail: null, grade: "4" })).toBeUndefined();
+  });
+});
+
+describe("MemStorage SOL standards", () => {
+  it("loads the current standards file", async () => {
+    const storage = new MemStorage();
+    await vi.waitFor(async () => {
+      expect((await storage.getSolStandards()).length).toBeGreaterThan(200);
+    });
+    const grade8Math = await storage.getSolStandards("mathematics", "8");
+    expect(grade8Math).toHaveLength(16);
+    expect(grade8Math[0]).toMatchObject({ subject: "mathematics", grade: "8" });
+    expect(grade8Math[0].strand).not.toBe("");
   });
 });

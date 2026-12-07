@@ -27,7 +27,7 @@ npm run db:push      # Push schema changes to database (Drizzle)
 ```bash
 DATABASE_URL=postgresql://user:password@localhost:5439/studybuddy npx tsx server/seed-sol-standards.ts
 ```
-The seed upserts by standard id, so editing the JSON and re-running is safe. The legacy `SOL/*.xlsx` files and `migrate-*-sol-data.ts` scripts are from an older manual extraction of the superseded 2016/2017 standards.
+The seed upserts by standard id, so editing the JSON and re-running is safe. In-memory storage (no `DATABASE_URL`) loads the same file.
 
 ### Evals
 ```bash
