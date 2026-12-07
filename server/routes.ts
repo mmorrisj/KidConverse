@@ -1,6 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { parentPinGuard } from "./parentPin";
 import { createORMSession } from "./orm-models";
 import {
   generateChatResponse,
@@ -9,11 +10,13 @@ import {
   generateAssessmentItem,
   scoreConstructedResponse,
   CHAT_MODEL,
+  MAX_COMPLETION_TOKENS,
 } from "./services/openai";
 import { moderateText, KID_FRIENDLY_REDIRECT } from "./services/moderation";
+import { countVisuals } from "@shared/visuals";
 import { checkRateLimit } from "./rateLimit";
 import OpenAI from "openai";
-import { insertChatSchema, insertMessageSchema, insertUserSchema } from "@shared/schema";
+import { insertChatSchema, insertMessageSchema, insertUserSchema, updateUserSchema } from "@shared/schema";
 import { z } from "zod";
 import { 
   ObjectStorageService,
@@ -65,6 +68,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // User registration endpoint
   app.post("/api/users/register", async (req, res) => {
     try {
+      // Wrong tries for sign-up share one counter: there is no profile yet.
+      const pinResult = parentPinGuard.check("register", req.body?.parentPin);
+      if (pinResult === "locked") {
+        return res.status(429).json({ message: "Too many wrong PIN tries. Please wait 15 minutes." });
+      }
+      if (pinResult === "wrong") {
+        return res.status(403).json({ message: "That PIN is not right." });
+      }
+
       const userData = insertUserSchema.parse(req.body);
       
       // Check if user already exists (using ORM)
@@ -110,6 +122,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching user:", error);
       res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
+  // Edit a profile (name, parent email, grade)
+  // Does editing a profile need the parent PIN? (PARENT_PIN env var)
+  app.get("/api/parent-pin", (_req, res) => {
+    res.json({ required: parentPinGuard.required });
+  });
+
+  app.patch("/api/users/:id", async (req, res) => {
+    try {
+      const pinResult = parentPinGuard.check(req.params.id, req.body?.parentPin);
+      if (pinResult === "locked") {
+        return res.status(429).json({ message: "Too many wrong PIN tries. Please wait 15 minutes." });
+      }
+      if (pinResult === "wrong") {
+        return res.status(403).json({ message: "That PIN is not right." });
+      }
+
+      const changes = updateUserSchema.parse(req.body);
+      const user = await storage.updateUser(req.params.id, changes);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      res.json(user);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid profile data", errors: error.errors });
+      }
+      console.error("Error updating user:", error);
+      res.status(500).json({ message: "Failed to update profile" });
     }
   });
 
@@ -373,6 +416,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return;
       }
 
+      // Pictures are validated again in the browser; this count is only so
+      // that malformed specs from the model get noticed in the logs.
+      const visuals = countVisuals(aiResponseContent);
+      if (visuals.invalid > 0) {
+        console.warn(`visuals chat=${chatId} valid=${visuals.valid} invalid=${visuals.invalid}`);
+      } else if (visuals.valid > 0) {
+        console.log(`visuals chat=${chatId} valid=${visuals.valid} invalid=0`);
+      }
+
       // Moderate the output before persisting it
       let responseFlagged = false;
       let responseFlagReason: string | null = null;
@@ -425,11 +477,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const quizRequestSchema = z.object({
         topic: z.string(),
         grade: z.string(),
-        age: z.number(),
         name: z.string()
       });
 
-      const { topic, grade, age, name } = quizRequestSchema.parse(req.body);
+      const { topic, grade, name } = quizRequestSchema.parse(req.body);
       
       if (!openai) {
         return res.status(503).json({ message: "AI service not available" });
@@ -437,15 +488,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const gradeLevel = grade === "K" ? "Kindergarten" : `Grade ${grade}`;
       
-      const systemPrompt = `You are StudyBuddy AI, a friendly educational assistant for children aged 12 and under. 
+      const systemPrompt = `You are StudyBuddy AI, a friendly educational assistant for students in grades K-8. 
 
-Generate ONE engaging quiz question for ${name} (age ${age}, ${gradeLevel}) on the topic of ${topic}.
+Generate ONE engaging quiz question for ${name} (${gradeLevel}) on the topic of ${topic}.
 
 REQUIREMENTS:
 - Make it appropriate for a ${gradeLevel} student
 - Include clear, simple instructions
 - Make it educational and fun
-- Use age-appropriate language
+- Use language a ${gradeLevel} student can read and understand
 - If it's multiple choice, provide 3-4 clear options
 - If it's open-ended, give helpful hints
 
@@ -457,7 +508,7 @@ Format your response as a complete question that I can ask directly to the stude
           { role: "system", content: systemPrompt },
           { role: "user", content: `Generate a ${topic} quiz question for me!` }
         ],
-        max_completion_tokens: 300,
+        max_completion_tokens: MAX_COMPLETION_TOKENS,
       });
 
       const question = completion.choices[0]?.message?.content || 
@@ -548,7 +599,6 @@ Format your response as a complete question that I can ask directly to the stude
           itemType: itemType as 'MCQ' | 'FIB' | 'CR',
           difficulty: difficulty || 'medium',
           grade: user.grade,
-          age: user.age || (parseInt(user.grade) + 5),
         });
       } catch (genError) {
         console.error("Assessment item generation failed:", genError);
@@ -569,7 +619,6 @@ Format your response as a complete question that I can ask directly to the stude
           generatedBy: CHAT_MODEL,
           verified: itemType === 'MCQ',
           userGrade: user.grade,
-          userAge: user.age,
           timestamp: new Date().toISOString()
         }
       });

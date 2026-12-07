@@ -1,4 +1,4 @@
-import { type User, type InsertUser, type Chat, type InsertChat, type Message, type InsertMessage, type SolStandard, type AssessmentItem, type AssessmentAttempt, type InsertSolStandard, type InsertAssessmentItem, type InsertAssessmentAttempt } from "@shared/schema";
+import { type User, type InsertUser, type UpdateUser, type Chat, type InsertChat, type Message, type InsertMessage, type SolStandard, type AssessmentItem, type AssessmentAttempt, type InsertSolStandard, type InsertAssessmentItem, type InsertAssessmentAttempt } from "@shared/schema";
 import { randomUUID } from "crypto";
 
 export interface IStorage {
@@ -6,6 +6,7 @@ export interface IStorage {
   getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   getAllUsers(): Promise<User[]>;
+  updateUser(id: string, changes: UpdateUser): Promise<User | undefined>;
   
   createChat(chat: InsertChat): Promise<Chat>;
   getChats(userId?: string): Promise<Chat[]>;
@@ -77,6 +78,14 @@ export class MemStorage implements IStorage {
 
   async getAllUsers(): Promise<User[]> {
     return Array.from(this.users.values());
+  }
+
+  async updateUser(id: string, changes: UpdateUser): Promise<User | undefined> {
+    const existing = this.users.get(id);
+    if (!existing) return undefined;
+    const updated: User = { ...existing, ...changes, parentEmail: changes.parentEmail ?? null };
+    this.users.set(id, updated);
+    return updated;
   }
 
   async createChat(insertChat: InsertChat): Promise<Chat> {
@@ -166,31 +175,16 @@ export class MemStorage implements IStorage {
     return true;
   }
 
-  // Initialize SOL Standards from JSON file
+  // Load the current SOL standards (the same file the database seed uses).
   private async initializeSolStandards(): Promise<void> {
     try {
       const fs = await import('fs/promises');
       const path = await import('path');
-      const solFile = path.join(process.cwd(), 'SOL', 'standards.json');
-      const solData = await fs.readFile(solFile, 'utf-8');
-      const standards = JSON.parse(solData);
+      const solFile = path.join(process.cwd(), 'SOL', 'standards-2026.json');
+      const standards: InsertSolStandard[] = JSON.parse(await fs.readFile(solFile, 'utf-8'));
 
-      // Load standards for all subjects and grades
-      for (const subject of Object.keys(standards)) {
-        for (const grade of Object.keys(standards[subject])) {
-          for (const standardKey of Object.keys(standards[subject][grade])) {
-            const standard = standards[subject][grade][standardKey];
-            const solStandard: SolStandard = {
-              id: standardKey,
-              subject: subject,
-              grade: grade,
-              strand: standard.strand || standard.title || '',
-              description: standard.description || standard.title || '',
-              createdAt: new Date()
-            };
-            this.solStandards.set(solStandard.id, solStandard);
-          }
-        }
+      for (const standard of standards) {
+        this.solStandards.set(standard.id, { ...standard, createdAt: new Date() });
       }
     } catch (error) {
       console.warn('Failed to load SOL standards:', error);
@@ -320,6 +314,19 @@ export class DatabaseStorage implements IStorage {
     const { users } = await import("@shared/schema");
     
     return await db.select().from(users);
+  }
+
+  async updateUser(id: string, changes: UpdateUser): Promise<User | undefined> {
+    const { db } = await import("./db");
+    const { eq } = await import("drizzle-orm");
+    const { users } = await import("@shared/schema");
+
+    const [user] = await db
+      .update(users)
+      .set({ ...changes, parentEmail: changes.parentEmail ?? null })
+      .where(eq(users.id, id))
+      .returning();
+    return user || undefined;
   }
 
   async createUser(userData: InsertUser): Promise<User> {

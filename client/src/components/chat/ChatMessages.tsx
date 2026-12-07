@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import type { Message, Chat } from "@shared/schema";
-import { RichMessageRenderer } from '../RichMessageRenderer';
+import { MessageContent } from '../MessageContent';
 
 interface ChatMessagesProps {
   chatId: string | null;
@@ -124,7 +124,7 @@ export default function ChatMessages({
                 </div>
               )}
               {message.role === 'assistant' ? (
-                <RichMessageRenderer 
+                <MessageContent
                   content={message.content}
                   className="text-gray-800 text-base leading-relaxed"
                 />
@@ -156,8 +156,9 @@ export default function ChatMessages({
           </div>
           <div className="flex-1 min-w-0">
             <div className="bg-ai-msg border border-green-200 rounded-2xl rounded-tl-md p-3 sm:p-4 max-w-[85%] sm:max-w-3xl">
-              <RichMessageRenderer 
-                content={streamingContent + '|'}
+              <MessageContent
+                streaming
+                content={streamingContent}
                 className="text-gray-800 text-base leading-relaxed"
               />
             </div>

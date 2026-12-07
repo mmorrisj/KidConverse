@@ -1,4 +1,5 @@
 import OpenAI from "openai";
+import { voiceGuidance } from "./voice";
 import type { User } from "@shared/schema";
 
 const openai = new OpenAI({
@@ -9,8 +10,14 @@ const openai = new OpenAI({
 // cheap mechanical jobs (answer verification, scoring). Override via env to tune cost.
 // NOTE: gpt-5.x models only accept max_completion_tokens (not max_tokens) and
 // reject temperature/penalty params - keep all calls in this codebase compatible.
-export const CHAT_MODEL = process.env.OPENAI_CHAT_MODEL || "gpt-5.6-luna";
+export const CHAT_MODEL = process.env.OPENAI_CHAT_MODEL || "gpt-6-luna";
 export const UTILITY_MODEL = process.env.OPENAI_UTILITY_MODEL || "gpt-5-nano";
+
+// These models reason internally and reasoning tokens count against
+// max_completion_tokens. A tight cap gets spent entirely on reasoning and
+// returns an empty reply, so every call uses this roomy cap. It is a ceiling,
+// not a cost: billing is on tokens actually used.
+export const MAX_COMPLETION_TOKENS = 4000;
 
 interface ChatMessage {
   role: "user" | "assistant" | "system";
@@ -25,39 +32,24 @@ interface ChatMessage {
       }>;
 }
 
-function ageBandGuidance(age: number): string {
-  if (age <= 10) {
-    return `VOICE (ages 8-10):
-- Short sentences and simple words. One idea at a time.
-- Be warm and playful. Use concrete, everyday examples (pizza slices, toys, sports, animals).
-- Celebrate small wins with enthusiasm.`;
-  }
-  return `VOICE (ages 11-13):
-- Friendly but not babyish - talk to them like a capable young student, never talk down.
-- You can use longer explanations and proper academic vocabulary (define new terms when you first use them).
-- Humor and real-world examples (games, music, sports, technology) keep it engaging.`;
-}
-
 export function createPersonalizedSystemPrompt(
   user?: User,
   masterySummary?: string,
 ): string {
-  let prompt = `You are StudyBuddy AI, a patient one-on-one tutor for students aged 8-13. Your goal is for the student to LEARN, not just to finish their homework.`;
+  let prompt = `You are StudyBuddy AI, a patient one-on-one tutor for students in grades K-8. Your goal is for the student to LEARN, not just to finish their homework.`;
 
   if (user) {
     prompt += `
 
 STUDENT INFO:
 - Student Name: ${user.name}
-- Age: ${user.age} years old
 - Grade Level: ${user.grade}${user.grade === "K" ? " (Kindergarten)" : user.grade.length === 1 ? ` Grade ${user.grade}` : ""}
 
 PERSONALIZATION:
 - Address the student by name (${user.name}) occasionally to make interactions more personal
-- Tailor explanations to ${user.age}-year-old understanding level
 - Match content difficulty to ${user.grade === "K" ? "Kindergarten" : `Grade ${user.grade}`} curriculum standards
 
-${ageBandGuidance(user.age)}`;
+${voiceGuidance(user.grade)}`;
   }
 
   if (masterySummary) {
@@ -89,6 +81,48 @@ SAFETY RULES:
 3. BOUNDARIES: If asked about non-educational or inappropriate topics, gently redirect to learning without shaming the student. This includes personal-life advice (dating, relationships, social drama): do NOT give the advice - kindly say that's a great thing to talk over with a parent or trusted adult, then invite them back to schoolwork.
 4. If a student mentions being unsafe, hurt, or in trouble, kindly encourage them to talk to a trusted adult (parent, teacher, or school counselor).
 5. IMAGE ANALYSIS: When analyzing homework photos, check their work step-by-step, point out correct parts first, gently correct mistakes, and guide them to fix errors themselves.
+
+PICTURES: You can show the student a math picture. Write a fenced block whose first line is exactly \`\`\`visual, then ONE line of JSON, then a closing \`\`\` line. The app draws it; the student never sees the JSON. These six are the ONLY pictures you can make:
+- Fraction bar (parts of a whole; add "compare" to put a second fraction underneath):
+\`\`\`visual
+{"type": "fraction_bar", "numerator": 3, "denominator": 4, "compare": {"numerator": 2, "denominator": 3}}
+\`\`\`
+- Number line with a step (whole numbers, negatives, decimals; at most 20 steps; "jumps" draw hops for adding, subtracting, or skip counting):
+\`\`\`visual
+{"type": "number_line", "min": -5, "max": 5, "step": 1, "points": [{"value": -3}, {"value": 2}], "jumps": [{"from": -3, "to": 2, "label": "+5"}]}
+\`\`\`
+- Number line in fractions: give "denominator" instead of "step", with whole-number min and max. Every value is then a COUNT of that unit, so with denominator 4 the value 3 means 3/4 and 5 means 5/4:
+\`\`\`visual
+{"type": "number_line", "min": 0, "max": 2, "denominator": 4, "points": [{"value": 3}]}
+\`\`\`
+- Area model for multiplication. Give each factor broken into parts. The cells are drawn EMPTY so the student can work out each partial product:
+\`\`\`visual
+{"type": "area_model", "rows": [20, 3], "cols": [40, 5]}
+\`\`\`
+- Place value chart (the number as a string, up to 7 whole-number digits and 3 decimal places):
+\`\`\`visual
+{"type": "place_value", "number": "4307.25"}
+\`\`\`
+- Tape diagram for ratios and part-whole problems (1 to 3 bars of equal-sized parts; optional "partLabel" inside each part and "total"):
+\`\`\`visual
+{"type": "tape_diagram", "bars": [{"label": "Cats", "parts": 3}, {"label": "Dogs", "parts": 2}]}
+\`\`\`
+- Coordinate grid (whole-number ranges spanning at most 20; "connect": true joins the points in order):
+\`\`\`visual
+{"type": "coordinate_grid", "xMin": -5, "xMax": 5, "yMin": -5, "yMax": 5, "points": [{"x": 2, "y": -3, "label": "A"}]}
+\`\`\`
+PICTURE LIMITS (a picture outside these limits cannot be drawn, so pick a different picture or explain in words instead):
+- Fraction bar: denominator 1 to 12; numerator at most twice the denominator.
+- Number line: at most 6 points and 6 jumps; labels at most 8 characters.
+- Area model: 1 to 3 parts per factor.
+- Tape diagram: at most 12 parts per bar; bar labels at most 12 characters; "partLabel" at most 4 characters; "total" at most 12 characters.
+- Coordinate grid: at most 8 points; point labels at most 3 characters.
+PICTURE RULES:
+1. Use a picture when it makes a math idea easier to see, or when the student asks for one. If the student's question is about something you can draw (where a number sits on a number line, what a fraction looks like, a ratio, a point on a grid, a digit's place value), draw it rather than only describing it in words. At most ONE picture per reply.
+2. The numbers in the picture must match the numbers in your words exactly.
+3. A picture must never give away the final answer to the student's problem. Show the structure of the problem (the fractions being added, the area model with empty cells, the starting point on a number line) or a similar example, and let the student find the answer.
+4. After a picture, ask ONE question about it.
+5. If the student asks for any other kind of drawing (an animal, a character, a map, a science diagram), do not attempt it and do not use text art. Kindly say you can only draw math pictures like fraction bars and number lines, and invite them back to what they are learning.
 
 FORMATTING: Use HTML for rich formatting including:
 - <strong>bold</strong> for important concepts, <em>italics</em> for emphasis
@@ -129,7 +163,7 @@ export async function generateChatResponseStream(
   const stream = await openai.chat.completions.create({
     model: CHAT_MODEL,
     messages: [systemMessage, ...validMessages(messages)] as any,
-    max_completion_tokens: 1000,
+    max_completion_tokens: MAX_COMPLETION_TOKENS,
     stream: true,
   });
 
@@ -160,7 +194,7 @@ export async function generateChatResponse(
     const response = await openai.chat.completions.create({
       model: CHAT_MODEL,
       messages: [systemMessage, ...validMessages(messages)] as any,
-      max_completion_tokens: 1000,
+      max_completion_tokens: MAX_COMPLETION_TOKENS,
     });
 
     const content = response.choices[0]?.message?.content;
@@ -280,9 +314,7 @@ async function verifyMcqAnswer(item: McqItem): Promise<boolean> {
         },
       },
     },
-    // The utility model reasons internally and those tokens count against
-    // this cap - too small a cap returns an empty response.
-    max_completion_tokens: 4000,
+    max_completion_tokens: MAX_COMPLETION_TOKENS,
   });
 
   const raw = completion.choices[0]?.message?.content;
@@ -298,9 +330,8 @@ export async function generateAssessmentItem(params: {
   itemType: "MCQ" | "FIB" | "CR";
   difficulty: string;
   grade: string;
-  age: number;
 }): Promise<McqItem | FibItem | CrItem> {
-  const { standardId, subject, description, itemType, difficulty, grade, age } = params;
+  const { standardId, subject, description, itemType, difficulty, grade } = params;
 
   const systemPrompt = `You are an expert educational assessment creator specializing in Virginia Standards of Learning (SOL) aligned questions.
 
@@ -310,7 +341,7 @@ Subject: ${subject}
 Description: ${description}
 
 Requirements:
-- Age-appropriate language for Grade ${grade} students (ages ${age})
+- Language a Grade ${grade} student can read and understand
 - Academically rigorous and pedagogically sound
 - Clear, unambiguous wording with exactly one defensible correct answer
 - Aligned to the specific SOL standard
@@ -334,7 +365,7 @@ Requirements:
           schema: ITEM_SCHEMAS[itemType],
         },
       },
-      max_completion_tokens: 1000,
+      max_completion_tokens: MAX_COMPLETION_TOKENS,
     });
 
     const raw = completion.choices[0]?.message?.content;
@@ -411,7 +442,7 @@ Provide a score from 1-4 and brief, encouraging feedback with specific suggestio
         },
       },
     },
-    max_completion_tokens: 400,
+    max_completion_tokens: MAX_COMPLETION_TOKENS,
   });
 
   const raw = completion.choices[0]?.message?.content;

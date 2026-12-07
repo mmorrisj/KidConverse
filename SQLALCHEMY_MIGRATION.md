@@ -1,8 +1,8 @@
-# SQLAlchemy ORM Migration for StudyBuddy AI
+# ORM Layer for StudyBuddy AI
 
 ## Overview
 
-This document outlines the migration from direct database queries to a SQLAlchemy-inspired ORM pattern for StudyBuddy AI. The implementation provides a clean, maintainable interface for database operations while maintaining compatibility with the existing PostgreSQL setup.
+This document describes the SQLAlchemy-style model classes in `server/orm-models.ts`. They are TypeScript: there is no Python or SQLAlchemy code in this project (an earlier Python prototype was removed in December 2026). The models are a thin wrapper over the `IStorage` layer in `server/storage.ts`, which uses Drizzle ORM against PostgreSQL.
 
 ## Architecture
 
@@ -18,9 +18,11 @@ abstract class BaseModel {
 
 // User model with ORM methods
 class UserModel extends BaseModel {
-  static async create(data: Omit<User, 'id'>): Promise<User>
+  static async create(data: InsertUser & { createdAt?: Date }): Promise<User>
   static async findById(id: string): Promise<User | null>
   static async findAll(): Promise<User[]>
+  static async update(id: string, data: Partial<User>): Promise<User | null>
+  static async delete(id: string): Promise<boolean>
   static async findByEmail(email: string): Promise<User | null>
   static async findByGrade(grade: string): Promise<User[]>
 }
@@ -28,7 +30,7 @@ class UserModel extends BaseModel {
 
 ### Available Models
 
-1. **UserModel** - User management with authentication and profile data
+1. **UserModel** - Student profiles (the app has no authentication)
 2. **ChatModel** - Conversation management with user relationships
 3. **MessageModel** - Individual messages with conversation history
 4. **SolStandardModel** - Virginia Standards of Learning with bulk operations
@@ -50,10 +52,12 @@ const standards = await orm.SolStandard.findBySubjectAndGrade('mathematics', '3'
 
 ## Migration Status
 
+The lists below are from the original 2025 write-up and have not been re-audited. `server/routes.ts` still mixes `orm.*` calls with direct `storage.*` calls (profile edits, for example, call `storage.updateUser`).
+
 ### ✅ Completed
 
 1. **Core ORM Structure** - Base models and session management
-2. **User Operations** - Registration, authentication, profile management
+2. **User Operations** - Registration and lookup
 3. **Chat Operations** - Conversation creation and retrieval
 4. **SOL Standards** - Educational standards management with bulk operations
 5. **Route Integration** - Updated API endpoints to use ORM methods
@@ -78,7 +82,7 @@ const standards = await orm.SolStandard.findBySubjectAndGrade('mathematics', '3'
 ### Before (Direct Storage)
 ```typescript
 // Old approach
-const user = await storage.getUserById(id);
+const user = await storage.getUser(id);
 const chats = await storage.getChatsByUserId(userId);
 ```
 
@@ -101,7 +105,7 @@ const chats = await orm.Chat.findByUserId(userId);
 
 The ORM maintains compatibility with the existing PostgreSQL schema:
 
-- `users` - Student profiles with age, grade, and contact information
+- `users` - Student profiles with name, email, parent email and grade
 - `chats` - Conversation threads with timestamps
 - `messages` - Individual chat messages with role and content
 - `sol_standards` - Virginia Standards of Learning definitions
@@ -116,7 +120,7 @@ The ORM maintains compatibility with the existing PostgreSQL schema:
 const user = await orm.User.create({
   name: "John Doe",
   email: "john@example.com",
-  age: 8,
+  parentEmail: "parent@example.com",
   grade: "3"
 });
 
@@ -159,12 +163,16 @@ const attempt = await orm.AssessmentAttempt.create({
 
 ## Performance Considerations
 
+These are goals from the original write-up, not a description of what exists: there is no caching layer today.
+
 1. **Connection Pooling** - Efficient database connection management
 2. **Query Optimization** - Minimized N+1 queries with proper relationships
 3. **Indexing** - Strategic database indexes for common queries
 4. **Caching** - Result caching for frequently accessed data
 
 ## Testing Strategy
+
+Today the project has Vitest unit tests (`npm test`) and the tutor evals (`npm run eval`); the model classes themselves have no tests. The list below is the original plan.
 
 1. **Unit Tests** - Model method testing with mocked storage
 2. **Integration Tests** - End-to-end API testing with test database

@@ -1,4 +1,4 @@
-import { Switch, Route } from "wouter";
+import { Switch, Route, Redirect } from "wouter";
 import { useState, useEffect } from "react";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -7,8 +7,12 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import ChatPage from "@/pages/chat";
 import Register from "@/pages/register";
 import SOLAssessmentPage from "@/pages/sol-assessment";
+import EditProfile from "@/pages/edit-profile";
 import NotFound from "@/pages/not-found";
+import VisualsGallery from "@/pages/visuals-gallery";
 import { UserSelector } from "@/components/UserSelector";
+import { IdentityCheckDialog } from "@/components/IdentityCheckDialog";
+import { markActive, useIdleCheck } from "@/lib/idle";
 import type { User } from "@shared/schema";
 
 function Router() {
@@ -39,12 +43,17 @@ function Router() {
     }
   }, []);
 
+  // After a long quiet spell, ask whether the same student is still here.
+  const idleCheck = useIdleCheck(currentUser !== null);
+
   const handleUserSelect = (user: User) => {
+    markActive();
     setCurrentUser(user);
     localStorage.setItem('studybuddy-user-id', user.id);
   };
 
   const handleUserRegistered = (user: User) => {
+    markActive();
     setCurrentUser(user);
     localStorage.setItem('studybuddy-user-id', user.id);
     setShowRegister(false);
@@ -73,6 +82,15 @@ function Router() {
   }
 
   return (
+    <>
+      <IdentityCheckDialog
+        open={currentUser !== null && idleCheck.idle}
+        title={currentUser ? `Are you still ${currentUser.name}?` : ""}
+        yesLabel="Yes, that's me!"
+        noLabel="No, switch student"
+        onYes={idleCheck.confirm}
+        onNo={handleLogout}
+      />
     <Switch>
       <Route path="/">
         {currentUser ? (
@@ -104,8 +122,17 @@ function Router() {
           />
         )}
       </Route>
+      <Route path="/profile">
+        {currentUser ? (
+          <EditProfile currentUser={currentUser} onSaved={setCurrentUser} onLogout={handleLogout} />
+        ) : (
+          <Redirect to="/" />
+        )}
+      </Route>
+      {import.meta.env.DEV && <Route path="/visuals-gallery" component={VisualsGallery} />}
       <Route component={NotFound} />
     </Switch>
+    </>
   );
 }
 

@@ -9,6 +9,8 @@ import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, For
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest } from '@/lib/queryClient';
+import { gradeOptions } from '@/lib/grades';
+import { ParentPinField, useParentPin } from '@/components/ParentPinField';
 
 interface RegisterProps {
   onSuccess: (user: any) => void;
@@ -19,6 +21,7 @@ export default function Register({ onSuccess, onBack }: RegisterProps) {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const queryClient = useQueryClient();
+  const parentPin = useParentPin();
 
   const form = useForm<InsertUser>({
     resolver: zodResolver(insertUserSchema),
@@ -26,14 +29,13 @@ export default function Register({ onSuccess, onBack }: RegisterProps) {
       name: '',
       email: '',
       parentEmail: '',
-      age: 8,
       grade: '2',
     },
   });
 
   const registerMutation = useMutation({
     mutationFn: async (userData: InsertUser) => {
-      const response = await apiRequest('POST', '/api/users/register', userData);
+      const response = await apiRequest('POST', '/api/users/register', parentPin.withPin(userData));
       return await response.json();
     },
     onSuccess: (user) => {
@@ -46,6 +48,7 @@ export default function Register({ onSuccess, onBack }: RegisterProps) {
       onSuccess(user);
     },
     onError: (error: any) => {
+      if (parentPin.handleError(error)) return;
       toast({
         title: "Registration Failed",
         description: error.message || "Please try again with different information.",
@@ -55,25 +58,17 @@ export default function Register({ onSuccess, onBack }: RegisterProps) {
   });
 
   const onSubmit = async (data: InsertUser) => {
+    if (!parentPin.ready()) return;
     setIsLoading(true);
     try {
       await registerMutation.mutateAsync(data);
+    } catch {
+      // Already shown to the student by the mutation's onError.
     } finally {
       setIsLoading(false);
     }
   };
 
-  const gradeOptions = [
-    { value: 'K', label: 'Kindergarten' },
-    { value: '1', label: '1st Grade' },
-    { value: '2', label: '2nd Grade' },
-    { value: '3', label: '3rd Grade' },
-    { value: '4', label: '4th Grade' },
-    { value: '5', label: '5th Grade' },
-    { value: '6', label: '6th Grade' },
-    { value: '7', label: '7th Grade' },
-    { value: '8', label: '8th Grade' },
-  ];
 
   return (
     <div className="min-h-screen bg-chat-bg flex items-center justify-center p-4 relative">
@@ -155,30 +150,6 @@ export default function Register({ onSuccess, onBack }: RegisterProps) {
 
             <FormField
               control={form.control}
-              name="age"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Your Age</FormLabel>
-                  <FormControl>
-                    <Input
-                      type="number"
-                      min="5"
-                      max="13"
-                      placeholder="8"
-                      {...field}
-                      onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
-                    />
-                  </FormControl>
-                  <FormDescription>
-                    This helps me explain things in the right way for you.
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
               name="grade"
               render={({ field }) => (
                 <FormItem>
@@ -205,10 +176,12 @@ export default function Register({ onSuccess, onBack }: RegisterProps) {
               )}
             />
 
+            <ParentPinField parentPin={parentPin} help="A grown-up needs to type their PIN to make a new account." />
+
             <Button 
               type="submit" 
               className="w-full bg-study-blue hover:bg-blue-600 text-white py-3 rounded-xl text-lg font-semibold"
-              disabled={isLoading}
+              disabled={isLoading || parentPin.loading}
             >
               {isLoading ? (
                 <div className="flex items-center space-x-2">

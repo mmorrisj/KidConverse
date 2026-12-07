@@ -48,10 +48,17 @@ export function Navigation({ currentUser, onLogout }: NavigationProps) {
         </div>
 
         <div className="flex items-center space-x-4">
-          <div className="flex items-center space-x-2 text-sm text-gray-600">
-            <User className="w-4 h-4" />
-            <span>{currentUser.name} (Grade {currentUser.grade})</span>
-          </div>
+          <Link href="/profile">
+            <Button
+              variant={location === "/profile" ? "default" : "ghost"}
+              size="sm"
+              className="flex items-center space-x-2"
+              title="Edit profile"
+            >
+              <User className="w-4 h-4" />
+              <span>{currentUser.name} (Grade {currentUser.grade})</span>
+            </Button>
+          </Link>
           
           <Button
             variant="ghost"

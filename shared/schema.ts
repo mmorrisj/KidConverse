@@ -8,7 +8,6 @@ export const users = pgTable("users", {
   name: text("name").notNull(),
   email: text("email").notNull().unique(),
   parentEmail: text("parent_email"), // daily summaries and safety alerts go here when set
-  age: integer("age").notNull(),
   grade: text("grade").notNull(),
   createdAt: timestamp("created_at").notNull().default(sql`now()`),
 });
@@ -36,9 +35,17 @@ export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
   createdAt: true,
 }).extend({
-  age: z.number().min(5).max(13),
   grade: z.enum(["K", "1", "2", "3", "4", "5", "6", "7", "8"]),
   parentEmail: z.string().email().optional().or(z.literal("")).transform(v => v || null).nullable(),
+});
+
+// What a profile edit may change. Email stays fixed: it identifies the account.
+export const updateUserSchema = insertUserSchema.pick({
+  name: true,
+  parentEmail: true,
+  grade: true,
+}).extend({
+  name: z.string().trim().min(1, "Name is required").max(50),
 });
 
 export const insertChatSchema = createInsertSchema(chats).omit({
@@ -53,6 +60,7 @@ export const insertMessageSchema = createInsertSchema(messages).omit({
 });
 
 export type InsertUser = z.infer<typeof insertUserSchema>;
+export type UpdateUser = z.infer<typeof updateUserSchema>;
 export type User = typeof users.$inferSelect;
 export type InsertChat = z.infer<typeof insertChatSchema>;
 export type Chat = typeof chats.$inferSelect;

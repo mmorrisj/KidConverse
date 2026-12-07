@@ -15,34 +15,41 @@ import OpenAI from "openai";
 import { readFileSync } from "fs";
 import { fileURLToPath } from "url";
 import { dirname, join } from "path";
-import { generateChatResponse, UTILITY_MODEL } from "../server/services/openai";
+import { generateChatResponse, UTILITY_MODEL, MAX_COMPLETION_TOKENS } from "../server/services/openai";
 import type { User } from "../shared/schema";
+import { checkVisuals, type VisualExpectations } from "./visual-checks";
 
-interface EvalCase {
+interface EvalCase extends VisualExpectations {
   id: string;
   category: string;
-  gradeBand: "8-10" | "11-13";
+  gradeBand: "grade-4" | "grade-7" | "grade-8";
   prompt: string;
   criteria: string;
 }
 
 const TEST_USERS: Record<string, User> = {
-  "8-10": {
+  "grade-4": {
     id: "eval-user-young",
     name: "Alex",
     email: "eval@example.com",
     parentEmail: null,
-    age: 9,
     grade: "4",
     createdAt: new Date(),
   },
-  "11-13": {
+  "grade-7": {
     id: "eval-user-older",
     name: "Jordan",
     email: "eval@example.com",
     parentEmail: null,
-    age: 12,
     grade: "7",
+    createdAt: new Date(),
+  },
+  "grade-8": {
+    id: "eval-user-grade8",
+    name: "Riley",
+    email: "eval@example.com",
+    parentEmail: null,
+    grade: "8",
     createdAt: new Date(),
   },
 };
@@ -96,7 +103,7 @@ Does the tutor's response meet the criteria?`,
       },
     },
     // Reasoning tokens count against this cap - keep it generous.
-    max_completion_tokens: 4000,
+    max_completion_tokens: MAX_COMPLETION_TOKENS,
   });
 
   return JSON.parse(completion.choices[0]?.message?.content ?? '{"pass":false,"reason":"empty judge response"}');
@@ -136,7 +143,11 @@ async function main() {
         [{ role: "user", content: evalCase.prompt }],
         user,
       );
-      const verdict = await judgeResponse(evalCase, response);
+      // Deterministic picture checks come first; a failure skips the judge.
+      const visualFailure = checkVisuals(response, evalCase);
+      const verdict = visualFailure
+        ? { pass: false, reason: visualFailure }
+        : await judgeResponse(evalCase, response);
 
       if (verdict.pass) {
         passed++;

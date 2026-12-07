@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { IdentityCheckDialog } from "@/components/IdentityCheckDialog";
 import { Card, CardContent } from "@/components/ui/card";
 import { User, UserPlus } from "lucide-react";
 import type { User as UserType } from "@shared/schema";
@@ -23,6 +25,8 @@ export function UserSelector({ onUserSelect, onNewUser }: UserSelectorProps) {
   const { data: users, isLoading } = useQuery<UserType[]>({
     queryKey: ["/api/users"],
   });
+  // The student picked on the screen, waiting for "Yes, that's me".
+  const [pending, setPending] = useState<UserType | null>(null);
 
   if (isLoading) {
     return (
@@ -50,7 +54,7 @@ export function UserSelector({ onUserSelect, onNewUser }: UserSelectorProps) {
             users.map((user) => (
               <button
                 key={user.id}
-                onClick={() => onUserSelect(user)}
+                onClick={() => setPending(user)}
                 className="group w-40 rounded-3xl border-4 border-transparent bg-white p-6 text-center shadow-md transition-all hover:-translate-y-1 hover:border-study-blue hover:shadow-xl focus:outline-none focus-visible:border-study-blue"
               >
                 <div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-full bg-study-blue/10 text-5xl transition-transform group-hover:scale-110">
@@ -83,6 +87,17 @@ export function UserSelector({ onUserSelect, onNewUser }: UserSelectorProps) {
           </Card>
         </div>
       </div>
+
+      <IdentityCheckDialog
+        open={pending !== null}
+        title={pending ? `${avatarFor(pending)} Are you ${pending.name}?` : ""}
+        yesLabel="Yes, that's me!"
+        noLabel="No, go back"
+        onYes={() => {
+          if (pending) onUserSelect(pending);
+        }}
+        onNo={() => setPending(null)}
+      />
     </div>
   );
 }

@@ -61,8 +61,8 @@ app.use((req, res, next) => {
       startEmailScheduler(); // start daily summaries
       log(`serving on port ${port}`);
       log(`Environment: ${process.env.NODE_ENV || "development"}`);
-      if (process.env.SENDGRID_API_KEY) log("Email service configured for daily summaries");
-      else log("Email service not configured (SENDGRID_API_KEY missing)");
+      if (process.env.GMAIL_USER && process.env.GMAIL_PASSWORD) log("Email service configured for daily summaries");
+      else log("Email service not configured (GMAIL_USER or GMAIL_PASSWORD missing)");
     }
   );
 })();

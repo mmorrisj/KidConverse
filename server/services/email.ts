@@ -1,6 +1,7 @@
 
 import nodemailer from 'nodemailer';
 import { storage } from '../storage';
+import { messageTextForEmail } from './emailText';
 
 interface EmailService {
   sendDailyChatSummary(userId: string): Promise<boolean>;
@@ -123,10 +124,12 @@ export class GmailEmailService implements EmailService {
         for (const message of messages.slice(0, 10)) { // Limit to first 10 messages per chat
           const messageClass = message.role === 'user' ? 'user-message' : 'ai-message';
           const sender = message.role === 'user' ? user.name : 'StudyBuddy';
+          // Parents get a short description in place of a picture's JSON spec
+          const text = messageTextForEmail(message);
           
           emailContent += `
             <div class="message ${messageClass}">
-              <strong>${sender}:</strong> ${message.content.substring(0, 200)}${message.content.length > 200 ? '...' : ''}
+              <strong>${sender}:</strong> ${text.substring(0, 200)}${text.length > 200 ? '...' : ''}
             </div>
           `;
         }

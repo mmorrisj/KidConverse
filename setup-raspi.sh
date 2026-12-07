@@ -29,8 +29,10 @@ PGDATABASE=studybuddy
 # OpenAI API Key (replace with your actual key)
 OPENAI_API_KEY=sk-your-openai-api-key-here
 
-# SendGrid API Key (optional, for email features)
-SENDGRID_API_KEY=SG.your-sendgrid-key-here
+# Daily parent summary emails (optional). Use a Gmail App Password,
+# not the account password. Leave blank to disable email.
+GMAIL_USER=
+GMAIL_PASSWORD=
 EOF
     echo ".env file created. Please update it with your actual API keys."
 fi

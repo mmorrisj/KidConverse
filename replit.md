@@ -1,15 +1,17 @@
 # Overview
 
-StudyBuddy AI is a child-safe educational chat application designed for students aged 12 and under. The platform provides a secure learning environment where children can ask homework questions and receive educational assistance through an AI-powered chat interface. The application emphasizes safety with built-in content filtering and focuses exclusively on educational content across all school subjects.
+StudyBuddy AI is a child-safe educational chat application designed for students in grades K-8. The platform provides a secure learning environment where children can ask homework questions and receive educational assistance through an AI-powered chat interface. The application emphasizes safety with built-in content filtering and focuses exclusively on educational content across all school subjects.
 
 ## Key Features
 
-- **User Registration**: Collects student name, email, age, and grade for personalized AI responses
-- **Personalized AI Responses**: AI adapts language and content based on user's age and grade level
+- **User Registration**: Collects student name, email, parent email, and grade for personalized AI responses
+- **Personalized AI Responses**: AI adapts language and content based on the student's grade level
 - **Chat Interface**: Modern, child-friendly chat interface with message history
-- **Daily Email Summaries**: Automated daily email summaries of chat sessions sent to users
+- **Daily Email Summaries**: Automated daily email summaries of chat sessions sent to each student's parent email
 - **Image Upload Support**: Students can upload images for homework help with multimodal AI
-- **Content Safety**: Built-in content filtering ensures educational focus
+- **Content Safety**: OpenAI moderation on student input and AI output; flagged messages are surfaced in the parent email
+- **Chat Pictures**: The tutor can draw six kinds of math picture inside a reply
+- **Parent PIN**: Optional household PIN (`PARENT_PIN`) required to register or edit a profile
 - **Docker Deployment**: Optimized for Raspberry Pi ARM architecture deployment
 - **PostgreSQL Database**: Persistent storage for users, chats, and messages
 
@@ -35,29 +37,30 @@ The server follows a **REST API** pattern built with **Express.js**:
 
 - **Framework**: Express.js with TypeScript for type safety
 - **Database Layer**: Drizzle ORM for type-safe database operations
-- **Storage Strategy**: Implements an abstraction layer (`IStorage` interface) with in-memory storage for development
+- **Storage Strategy**: Implements an abstraction layer (`IStorage` interface); PostgreSQL when `DATABASE_URL` is set, in-memory otherwise
 - **API Design**: RESTful endpoints for chat and message management
 - **Request Logging**: Custom middleware for API request/response logging
 
 ## Data Storage Solutions
 
-- **Database**: Configured for PostgreSQL using Drizzle ORM with planned Neon Database integration
-- **Schema Design**: Three main entities:
-  - Users (id, username, password)
-  - Chats (id, title, userId, timestamps)  
-  - Messages (id, chatId, content, role, timestamp)
-- **Migration System**: Drizzle Kit handles schema migrations and database management
+- **Database**: PostgreSQL using Drizzle ORM (`pg` driver)
+- **Schema Design**: Main entities (see `shared/schema.ts`):
+  - Users (id, name, email, parentEmail, grade, createdAt)
+  - Chats (id, title, userId, timestamps)
+  - Messages (id, chatId, content, role, imageUrl, flagged, flagReason, createdAt)
+  - SOL standards, assessment items and assessment attempts
+- **Migration System**: `npm run db:push` (Drizzle Kit) applies schema changes
 
 ## User Management and Registration
 
-- **User Registration System**: Complete registration flow collecting name, email, age, and grade
+- **User Registration System**: Registration flow collecting name, email, parent email, and grade; a profile can be edited later at `/profile`
 - **Local Storage Authentication**: User sessions maintained via localStorage for seamless experience
 - **User-Specific Content**: Each user has personalized chat history and AI interactions
-- **Email Integration**: Users receive daily summaries of their learning sessions via email
+- **Email Integration**: Parents receive daily summaries of their child's learning sessions via email
 
 ## Safety and Content Filtering
 
-- **AI Safety Layer**: Implements child-specific system prompts for OpenAI GPT-4o
+- **AI Safety Layer**: Implements a child-specific Socratic system prompt (model set by `OPENAI_CHAT_MODEL`, default gpt-6-luna)
 - **Content Filtering**: Built-in safety mechanisms to ensure educational focus
 - **Input Validation**: Zod schema validation for all API requests
 - **Educational Scope**: Restricts conversations to homework and academic topics
@@ -77,7 +80,7 @@ The server follows a **REST API** pattern built with **Express.js**:
 
 - **React Ecosystem**: React 18, React DOM, React Query for state management
 - **Backend**: Express.js with TypeScript support
-- **Database**: Drizzle ORM with PostgreSQL dialect, Neon Database serverless driver
+- **Database**: Drizzle ORM with PostgreSQL dialect, `pg` driver
 - **Build Tools**: Vite for frontend, esbuild for backend, TypeScript compiler
 
 ## UI and Design System
@@ -89,8 +92,8 @@ The server follows a **REST API** pattern built with **Express.js**:
 
 ## AI Integration
 
-- **OpenAI API**: GPT-4o model for educational chat responses
-- **Personalized Responses**: AI adapts to user's age, grade, and name for tailored interactions
+- **OpenAI API**: `OPENAI_CHAT_MODEL` (default gpt-6-luna) for tutoring and question generation; `OPENAI_UTILITY_MODEL` (default gpt-5-nano) for answer verification
+- **Personalized Responses**: AI adapts to the student's grade and name for tailored interactions
 - **Multimodal Support**: Image analysis capabilities for visual homework assistance
 - **Safety Features**: Custom system prompts and content filtering for child safety
 - **Educational Focus**: AI responses strictly limited to academic and homework assistance
@@ -98,7 +101,7 @@ The server follows a **REST API** pattern built with **Express.js**:
 ## Development Tools
 
 - **Type Validation**: Zod for runtime type checking and schema validation
-- **Email Service**: SendGrid integration for automated daily summary emails
+- **Email Service**: Gmail (nodemailer, `GMAIL_USER` / `GMAIL_PASSWORD`) for automated daily summary emails
 - **Object Storage**: File upload capabilities for image-based homework assistance
 - **Content Filtering**: Custom safety filters for child-appropriate content
 - **Date Handling**: date-fns for date manipulation and formatting
@@ -106,9 +109,9 @@ The server follows a **REST API** pattern built with **Express.js**:
 
 ## Database and Infrastructure
 
-- **Primary Database**: PostgreSQL via Neon Database serverless platform
+- **Primary Database**: PostgreSQL (the `postgres` service in `docker-compose.yml` for self-hosting)
 - **ORM**: Drizzle ORM for type-safe database operations
-- **Schema Design**: Comprehensive user registration with age/grade fields
+- **Schema Design**: User registration with grade and parent email fields
 - **Schema Management**: Drizzle Kit for migrations and schema management
 - **Email Scheduling**: Daily automated email summaries at 8 PM
 - **Deployment Options**: 
@@ -117,7 +120,19 @@ The server follows a **REST API** pattern built with **Express.js**:
   - Multi-stage builds with ARM architecture support
   - Health check endpoints for container orchestration
 
-## Recent Updates (January 2025)
+## Updates (December 2026)
+
+- ✅ **Chat Pictures**: Tutor can draw fraction bars, number lines, area models, place-value charts, tape diagrams and coordinate grids
+- ✅ **Grade 8**: Virginia SOL standards for grades 3-8 (`SOL/standards-2026.json`)
+- ✅ **Grade, Not Age**: The app no longer asks for or stores a student's age; everything goes by grade
+- ✅ **Edit Profile and Parent PIN**: Profile editing at `/profile`; optional PIN for registering and editing
+- ✅ **Identity Reminders**: "Are you <name>?" when opening an account and after 30 minutes without activity
+- ✅ **Python Prototype Removed**: The unused SQLAlchemy files in `server/` were deleted
+
+## Earlier Updates (January 2025)
+
+A historical log, left as written. Some entries describe things that have since changed (age collection, SendGrid, GPT-4o).
+
 
 - ✅ **Database Migration**: Successfully migrated from in-memory to PostgreSQL storage
 - ✅ **User Registration**: Complete registration system with age/grade collection
