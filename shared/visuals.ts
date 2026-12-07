@@ -1,0 +1,205 @@
+import { z } from "zod";
+
+// Pictures the tutor can show inside a chat reply. The model writes a small
+// JSON spec; nothing is drawn unless the spec passes this schema, so a picture
+// is either correct for its numbers or not shown at all. No field carries a
+// computed answer.
+
+const fraction = z.object({
+  numerator: z.number().int().min(0).max(24),
+  denominator: z.number().int().min(1).max(12),
+});
+
+const fractionBarSchema = z.object({
+  type: z.literal("fraction_bar"),
+  numerator: fraction.shape.numerator,
+  denominator: fraction.shape.denominator,
+  compare: fraction.optional(),
+});
+
+const lineLabel = z.string().max(12).optional();
+
+const numberLineSchema = z.object({
+  type: z.literal("number_line"),
+  min: z.number().finite(),
+  max: z.number().finite(),
+  step: z.number().finite().positive().optional(),
+  denominator: z.number().int().min(2).max(12).optional(),
+  points: z
+    .array(z.object({ value: z.number().finite(), label: lineLabel }))
+    .max(6)
+    .default([]),
+  jumps: z
+    .array(z.object({ from: z.number().finite(), to: z.number().finite(), label: lineLabel }))
+    .max(6)
+    .optional(),
+});
+
+const factorParts = z.array(z.number().int().min(1).max(9000)).min(1).max(3);
+
+const areaModelSchema = z.object({
+  type: z.literal("area_model"),
+  rows: factorParts,
+  cols: factorParts,
+});
+
+const placeValueSchema = z.object({
+  type: z.literal("place_value"),
+  number: z.string().regex(/^\d{1,7}(\.\d{1,3})?$/),
+});
+
+const tapeDiagramSchema = z.object({
+  type: z.literal("tape_diagram"),
+  bars: z
+    .array(
+      z.object({
+        label: z.string().max(20),
+        parts: z.number().int().min(1).max(12),
+        partLabel: z.string().max(8).optional(),
+      }),
+    )
+    .min(1)
+    .max(3),
+  total: z.string().max(20).optional(),
+});
+
+const coordinateGridSchema = z.object({
+  type: z.literal("coordinate_grid"),
+  xMin: z.number().int(),
+  xMax: z.number().int(),
+  yMin: z.number().int(),
+  yMax: z.number().int(),
+  points: z
+    .array(z.object({ x: z.number().finite(), y: z.number().finite(), label: z.string().max(4).optional() }))
+    .max(8)
+    .default([]),
+  connect: z.boolean().optional(),
+});
+
+const EPSILON = 1e-9;
+export const MAX_LINE_INTERVALS = 20;
+const MAX_GRID_SPAN = 20;
+
+export const visualSpecSchema = z
+  .discriminatedUnion("type", [
+    fractionBarSchema,
+    numberLineSchema,
+    areaModelSchema,
+    placeValueSchema,
+    tapeDiagramSchema,
+    coordinateGridSchema,
+  ])
+  .superRefine((spec, ctx) => {
+    const fail = (message: string) => ctx.addIssue({ code: z.ZodIssueCode.custom, message });
+
+    if (spec.type === "fraction_bar") {
+      for (const f of [spec, spec.compare]) {
+        if (f && f.numerator > 2 * f.denominator) fail("numerator is more than two wholes");
+      }
+    }
+
+    if (spec.type === "number_line") {
+      if (spec.min >= spec.max) return fail("min must be below max");
+      const hasStep = spec.step !== undefined;
+      const hasDenominator = spec.denominator !== undefined;
+      if (hasStep === hasDenominator) return fail("give exactly one of step or denominator");
+
+      const values = [
+        ...spec.points.map((p) => p.value),
+        ...(spec.jumps ?? []).flatMap((j) => [j.from, j.to]),
+      ];
+
+      if (spec.denominator !== undefined) {
+        if (!Number.isInteger(spec.min) || !Number.isInteger(spec.max)) {
+          return fail("fraction mode needs whole-number min and max");
+        }
+        if ((spec.max - spec.min) * spec.denominator > MAX_LINE_INTERVALS) fail("too many ticks");
+        const lo = spec.min * spec.denominator;
+        const hi = spec.max * spec.denominator;
+        if (values.some((v) => !Number.isInteger(v) || v < lo || v > hi)) {
+          fail("fraction-mode values are whole-number unit counts inside the line");
+        }
+      } else if (spec.step !== undefined) {
+        const intervals = (spec.max - spec.min) / spec.step;
+        if (Math.abs(intervals - Math.round(intervals)) > EPSILON) fail("step does not land on max");
+        if (intervals > MAX_LINE_INTERVALS + EPSILON) fail("too many ticks");
+        if (values.some((v) => v < spec.min - EPSILON || v > spec.max + EPSILON)) {
+          fail("value is off the line");
+        }
+      }
+    }
+
+    if (spec.type === "coordinate_grid") {
+      if (spec.xMin >= spec.xMax || spec.yMin >= spec.yMax) return fail("min must be below max");
+      if (spec.xMax - spec.xMin > MAX_GRID_SPAN || spec.yMax - spec.yMin > MAX_GRID_SPAN) {
+        fail("grid is too large");
+      }
+      if (
+        spec.points.some(
+          (p) => p.x < spec.xMin || p.x > spec.xMax || p.y < spec.yMin || p.y > spec.yMax,
+        )
+      ) {
+        fail("point is off the grid");
+      }
+    }
+  });
+
+export type VisualSpec = z.infer<typeof visualSpecSchema>;
+export type FractionBarSpec = Extract<VisualSpec, { type: "fraction_bar" }>;
+export type NumberLineSpec = Extract<VisualSpec, { type: "number_line" }>;
+export type AreaModelSpec = Extract<VisualSpec, { type: "area_model" }>;
+export type PlaceValueSpec = Extract<VisualSpec, { type: "place_value" }>;
+export type TapeDiagramSpec = Extract<VisualSpec, { type: "tape_diagram" }>;
+export type CoordinateGridSpec = Extract<VisualSpec, { type: "coordinate_grid" }>;
+
+const DENOMINATOR_WORDS: Record<number, string> = {
+  2: "halves",
+  3: "thirds",
+  4: "fourths",
+  5: "fifths",
+  6: "sixths",
+  7: "sevenths",
+  8: "eighths",
+  9: "ninths",
+  10: "tenths",
+  11: "elevenths",
+  12: "twelfths",
+};
+
+function joinList(items: string[]): string {
+  if (items.length <= 1) return items.join("");
+  return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+}
+
+// Plain-words description, used as the picture's text alternative and as its
+// stand-in wherever a picture cannot be shown (the parent email).
+export function describeVisual(spec: VisualSpec): string {
+  switch (spec.type) {
+    case "fraction_bar": {
+      const main = `Fraction bar: ${spec.numerator} of ${spec.denominator} equal parts shaded`;
+      return spec.compare
+        ? `${main}, compared with ${spec.compare.numerator} of ${spec.compare.denominator}`
+        : main;
+    }
+    case "number_line": {
+      const d = spec.denominator;
+      const range = `Number line from ${spec.min} to ${spec.max}${d ? ` in ${DENOMINATOR_WORDS[d]}` : ""}`;
+      const shown = spec.points.map((p) => (d ? `${p.value}/${d}` : String(p.value)));
+      return shown.length ? `${range}, showing ${joinList(shown)}` : range;
+    }
+    case "area_model":
+      return `Area model: ${spec.rows.join(" + ")} by ${spec.cols.join(" + ")}`;
+    case "place_value":
+      return `Place value chart for ${spec.number}`;
+    case "tape_diagram":
+      return `Tape diagram: ${spec.bars
+        .map((b) => `${b.label} ${b.parts} ${b.parts === 1 ? "part" : "parts"}`)
+        .join(", ")}`;
+    case "coordinate_grid": {
+      const n = spec.points.length;
+      if (n === 0) return "Coordinate grid";
+      const list = spec.points.map((p) => `(${p.x}, ${p.y})`).join(", ");
+      return `Coordinate grid with ${n} ${n === 1 ? "point" : "points"}: ${list}`;
+    }
+  }
+}
