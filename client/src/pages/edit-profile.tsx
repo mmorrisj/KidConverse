@@ -1,10 +1,12 @@
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocation } from 'wouter';
 import { updateUserSchema, MAX_STUDENT_AGE, type UpdateUser, type User } from '@shared/schema';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
@@ -23,6 +25,13 @@ export default function EditProfile({ currentUser, onSaved, onLogout }: EditProf
   const queryClient = useQueryClient();
   const [, navigate] = useLocation();
 
+  const [pin, setPin] = useState('');
+  const [pinError, setPinError] = useState('');
+  const { data: pinInfo, isLoading: pinInfoLoading } = useQuery<{ required: boolean }>({
+    queryKey: ['/api/parent-pin'],
+  });
+  const pinRequired = pinInfo?.required ?? false;
+
   const form = useForm<UpdateUser>({
     resolver: zodResolver(updateUserSchema),
     defaultValues: {
@@ -35,7 +44,8 @@ export default function EditProfile({ currentUser, onSaved, onLogout }: EditProf
 
   const saveMutation = useMutation({
     mutationFn: async (changes: UpdateUser): Promise<User> => {
-      const response = await apiRequest('PATCH', `/api/users/${currentUser.id}`, changes);
+      const body = pinRequired ? { ...changes, parentPin: pin } : changes;
+      const response = await apiRequest('PATCH', `/api/users/${currentUser.id}`, body);
       return await response.json();
     },
     onSuccess: (user) => {
@@ -45,7 +55,16 @@ export default function EditProfile({ currentUser, onSaved, onLogout }: EditProf
       toast({ title: 'Profile saved', description: `You're all set, ${user.name}!` });
       navigate('/');
     },
-    onError: () => {
+    onError: (error: Error) => {
+      // apiRequest errors start with the HTTP status, e.g. "403: {...}".
+      if (error.message.startsWith('403')) {
+        setPinError('That PIN is not right. Ask a grown-up to try again.');
+        return;
+      }
+      if (error.message.startsWith('429')) {
+        setPinError('Too many wrong tries. Please wait 15 minutes.');
+        return;
+      }
       toast({
         title: "Couldn't save your profile",
         description: 'Please check the form and try again.',
@@ -53,6 +72,15 @@ export default function EditProfile({ currentUser, onSaved, onLogout }: EditProf
       });
     },
   });
+
+  const onSubmit = (data: UpdateUser) => {
+    if (pinRequired && !pin.trim()) {
+      setPinError('Ask a grown-up to type the parent PIN.');
+      return;
+    }
+    setPinError('');
+    saveMutation.mutate(data);
+  };
 
   return (
     <div className="min-h-screen bg-chat-bg">
@@ -63,7 +91,7 @@ export default function EditProfile({ currentUser, onSaved, onLogout }: EditProf
           <p className="text-gray-600 mb-6">Update this when you move up a grade.</p>
 
           <Form {...form}>
-            <form onSubmit={form.handleSubmit((data) => saveMutation.mutate(data))} className="space-y-6">
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
               <FormField
                 control={form.control}
                 name="name"
@@ -143,6 +171,35 @@ export default function EditProfile({ currentUser, onSaved, onLogout }: EditProf
                 )}
               />
 
+              {pinRequired && (
+                <div className="space-y-2">
+                  <Label htmlFor="parent-pin" className={pinError ? 'text-destructive' : undefined}>
+                    Parent PIN
+                  </Label>
+                  <Input
+                    id="parent-pin"
+                    type="password"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    value={pin}
+                    onChange={(e) => {
+                      setPin(e.target.value);
+                      setPinError('');
+                    }}
+                    aria-invalid={!!pinError}
+                    aria-describedby="parent-pin-help"
+                  />
+                  <p id="parent-pin-help" className="text-sm text-muted-foreground">
+                    A grown-up needs to type their PIN to save changes.
+                  </p>
+                  {pinError && (
+                    <p role="alert" className="text-sm font-medium text-destructive">
+                      {pinError}
+                    </p>
+                  )}
+                </div>
+              )}
+
               <div className="flex gap-3">
                 <Button type="button" variant="outline" className="flex-1" onClick={() => navigate('/')}>
                   Cancel
@@ -150,7 +207,7 @@ export default function EditProfile({ currentUser, onSaved, onLogout }: EditProf
                 <Button
                   type="submit"
                   className="flex-1 bg-study-blue hover:bg-blue-600 text-white"
-                  disabled={saveMutation.isPending}
+                  disabled={saveMutation.isPending || pinInfoLoading}
                 >
                   {saveMutation.isPending ? 'Saving...' : 'Save'}
                 </Button>

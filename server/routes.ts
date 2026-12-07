@@ -1,6 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { parentPinGuard } from "./parentPin";
 import { createORMSession } from "./orm-models";
 import {
   generateChatResponse,
@@ -116,8 +117,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Edit a profile (name, parent email, age, grade)
+  // Does editing a profile need the parent PIN? (PARENT_PIN env var)
+  app.get("/api/parent-pin", (_req, res) => {
+    res.json({ required: parentPinGuard.required });
+  });
+
   app.patch("/api/users/:id", async (req, res) => {
     try {
+      const pinResult = parentPinGuard.check(req.params.id, req.body?.parentPin);
+      if (pinResult === "locked") {
+        return res.status(429).json({ message: "Too many wrong PIN tries. Please wait 15 minutes." });
+      }
+      if (pinResult === "wrong") {
+        return res.status(403).json({ message: "That PIN is not right." });
+      }
+
       const changes = updateUserSchema.parse(req.body);
       const user = await storage.updateUser(req.params.id, changes);
       if (!user) {
