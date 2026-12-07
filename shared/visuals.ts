@@ -203,3 +203,122 @@ export function describeVisual(spec: VisualSpec): string {
     }
   }
 }
+
+export type MessageSegment =
+  | { kind: "text"; text: string }
+  | { kind: "visual"; spec: VisualSpec }
+  | { kind: "visual-pending" }
+  | { kind: "visual-invalid"; raw: string };
+
+const VISUAL_FENCE = "```visual";
+const OPEN_FENCE = /^```visual\s*$/;
+const CLOSE_FENCE = /^```\s*$/;
+
+type RawPart =
+  | { kind: "text"; lines: string[] }
+  | { kind: "block"; body: string; closed: boolean };
+
+// Line-by-line scan. Tracks other code fences so that their contents and
+// closing lines are never mistaken for a picture block.
+function scan(content: string): RawPart[] {
+  const lines = content.replace(/\r\n/g, "\n").split("\n");
+  const parts: RawPart[] = [];
+  let text: string[] = [];
+  let inOtherFence = false;
+
+  const flushText = () => {
+    if (text.length) parts.push({ kind: "text", lines: text });
+    text = [];
+  };
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+
+    if (inOtherFence) {
+      text.push(line);
+      if (CLOSE_FENCE.test(line)) inOtherFence = false;
+      continue;
+    }
+
+    if (OPEN_FENCE.test(line)) {
+      flushText();
+      const body: string[] = [];
+      let closed = false;
+      for (i++; i < lines.length; i++) {
+        if (CLOSE_FENCE.test(lines[i])) {
+          closed = true;
+          break;
+        }
+        body.push(lines[i]);
+      }
+      parts.push({ kind: "block", body: body.join("\n"), closed });
+      continue;
+    }
+
+    // A fence still arriving over the stream ("```", "```vis") would flash as
+    // a code block; treat it as a picture that has not finished yet.
+    const isLast = i === lines.length - 1;
+    const trimmed = line.trimEnd();
+    if (isLast && trimmed.length >= 3 && VISUAL_FENCE.startsWith(trimmed)) {
+      flushText();
+      parts.push({ kind: "block", body: "", closed: false });
+      continue;
+    }
+
+    if (line.startsWith("```")) inOtherFence = true;
+    text.push(line);
+  }
+
+  flushText();
+  return parts;
+}
+
+function parseBlock(body: string): VisualSpec | null {
+  try {
+    const result = visualSpecSchema.safeParse(JSON.parse(body));
+    return result.success ? result.data : null;
+  } catch {
+    return null;
+  }
+}
+
+export function splitMessageContent(content: string): MessageSegment[] {
+  const segments: MessageSegment[] = [];
+  for (const part of scan(content)) {
+    if (part.kind === "text") {
+      const text = part.lines.join("\n").replace(/^\n+|\n+$/g, "");
+      if (text.trim()) segments.push({ kind: "text", text });
+    } else if (!part.closed) {
+      segments.push({ kind: "visual-pending" });
+    } else {
+      const spec = parseBlock(part.body);
+      segments.push(spec ? { kind: "visual", spec } : { kind: "visual-invalid", raw: part.body });
+    }
+  }
+  return segments;
+}
+
+// For places that cannot show a picture (the parent email): a valid picture
+// becomes a short description, anything else is dropped.
+export function replaceVisualsWithText(content: string): string {
+  const lines: string[] = [];
+  for (const part of scan(content)) {
+    if (part.kind === "text") {
+      lines.push(...part.lines);
+    } else if (part.closed) {
+      const spec = parseBlock(part.body);
+      if (spec) lines.push(`[picture: ${describeVisual(spec)}]`);
+    }
+  }
+  return lines.join("\n");
+}
+
+export function countVisuals(content: string): { valid: number; invalid: number } {
+  let valid = 0;
+  let invalid = 0;
+  for (const segment of splitMessageContent(content)) {
+    if (segment.kind === "visual") valid++;
+    else if (segment.kind !== "text") invalid++;
+  }
+  return { valid, invalid };
+}
