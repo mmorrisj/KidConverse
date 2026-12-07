@@ -15,7 +15,7 @@ import OpenAI from "openai";
 import { readFileSync } from "fs";
 import { fileURLToPath } from "url";
 import { dirname, join } from "path";
-import { generateChatResponse, UTILITY_MODEL } from "../server/services/openai";
+import { generateChatResponse, UTILITY_MODEL, MAX_COMPLETION_TOKENS } from "../server/services/openai";
 import type { User } from "../shared/schema";
 
 interface EvalCase {
@@ -96,7 +96,7 @@ Does the tutor's response meet the criteria?`,
       },
     },
     // Reasoning tokens count against this cap - keep it generous.
-    max_completion_tokens: 4000,
+    max_completion_tokens: MAX_COMPLETION_TOKENS,
   });
 
   return JSON.parse(completion.choices[0]?.message?.content ?? '{"pass":false,"reason":"empty judge response"}');

@@ -9,8 +9,14 @@ const openai = new OpenAI({
 // cheap mechanical jobs (answer verification, scoring). Override via env to tune cost.
 // NOTE: gpt-5.x models only accept max_completion_tokens (not max_tokens) and
 // reject temperature/penalty params - keep all calls in this codebase compatible.
-export const CHAT_MODEL = process.env.OPENAI_CHAT_MODEL || "gpt-5.6-luna";
+export const CHAT_MODEL = process.env.OPENAI_CHAT_MODEL || "gpt-6-luna";
 export const UTILITY_MODEL = process.env.OPENAI_UTILITY_MODEL || "gpt-5-nano";
+
+// These models reason internally and reasoning tokens count against
+// max_completion_tokens. A tight cap gets spent entirely on reasoning and
+// returns an empty reply, so every call uses this roomy cap. It is a ceiling,
+// not a cost: billing is on tokens actually used.
+export const MAX_COMPLETION_TOKENS = 4000;
 
 interface ChatMessage {
   role: "user" | "assistant" | "system";
@@ -129,7 +135,7 @@ export async function generateChatResponseStream(
   const stream = await openai.chat.completions.create({
     model: CHAT_MODEL,
     messages: [systemMessage, ...validMessages(messages)] as any,
-    max_completion_tokens: 1000,
+    max_completion_tokens: MAX_COMPLETION_TOKENS,
     stream: true,
   });
 
@@ -160,7 +166,7 @@ export async function generateChatResponse(
     const response = await openai.chat.completions.create({
       model: CHAT_MODEL,
       messages: [systemMessage, ...validMessages(messages)] as any,
-      max_completion_tokens: 1000,
+      max_completion_tokens: MAX_COMPLETION_TOKENS,
     });
 
     const content = response.choices[0]?.message?.content;
@@ -280,9 +286,7 @@ async function verifyMcqAnswer(item: McqItem): Promise<boolean> {
         },
       },
     },
-    // The utility model reasons internally and those tokens count against
-    // this cap - too small a cap returns an empty response.
-    max_completion_tokens: 4000,
+    max_completion_tokens: MAX_COMPLETION_TOKENS,
   });
 
   const raw = completion.choices[0]?.message?.content;
@@ -334,7 +338,7 @@ Requirements:
           schema: ITEM_SCHEMAS[itemType],
         },
       },
-      max_completion_tokens: 1000,
+      max_completion_tokens: MAX_COMPLETION_TOKENS,
     });
 
     const raw = completion.choices[0]?.message?.content;
@@ -411,7 +415,7 @@ Provide a score from 1-4 and brief, encouraging feedback with specific suggestio
         },
       },
     },
-    max_completion_tokens: 400,
+    max_completion_tokens: MAX_COMPLETION_TOKENS,
   });
 
   const raw = completion.choices[0]?.message?.content;

@@ -9,6 +9,7 @@ import {
   generateAssessmentItem,
   scoreConstructedResponse,
   CHAT_MODEL,
+  MAX_COMPLETION_TOKENS,
 } from "./services/openai";
 import { moderateText, KID_FRIENDLY_REDIRECT } from "./services/moderation";
 import { checkRateLimit } from "./rateLimit";
@@ -457,7 +458,7 @@ Format your response as a complete question that I can ask directly to the stude
           { role: "system", content: systemPrompt },
           { role: "user", content: `Generate a ${topic} quiz question for me!` }
         ],
-        max_completion_tokens: 300,
+        max_completion_tokens: MAX_COMPLETION_TOKENS,
       });
 
       const question = completion.choices[0]?.message?.content || 
