@@ -12,6 +12,7 @@ import {
   MAX_COMPLETION_TOKENS,
 } from "./services/openai";
 import { moderateText, KID_FRIENDLY_REDIRECT } from "./services/moderation";
+import { countVisuals } from "@shared/visuals";
 import { checkRateLimit } from "./rateLimit";
 import OpenAI from "openai";
 import { insertChatSchema, insertMessageSchema, insertUserSchema } from "@shared/schema";
@@ -372,6 +373,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         })}\n\n`);
         res.end();
         return;
+      }
+
+      // Pictures are validated again in the browser; this count is only so
+      // that malformed specs from the model get noticed in the logs.
+      const visuals = countVisuals(aiResponseContent);
+      if (visuals.invalid > 0) {
+        console.warn(`visuals chat=${chatId} valid=${visuals.valid} invalid=${visuals.invalid}`);
+      } else if (visuals.valid > 0) {
+        console.log(`visuals chat=${chatId} valid=${visuals.valid} invalid=0`);
       }
 
       // Moderate the output before persisting it
