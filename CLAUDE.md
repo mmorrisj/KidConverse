@@ -78,7 +78,7 @@ Schema changes require `npm run db:push` against the running database.
 - **State Management**: TanStack Query for server state + localStorage for user sessions
 - **UI Components**: Shadcn/UI built on Radix UI primitives
 - **Main Components**:
-  - `UserSelector`: User account selection/switching
+  - `UserSelector`: User account selection/switching; asks "Are you <name>?" before opening an account. `lib/idle.ts` asks again after 30 minutes without taps or typing (`IDLE_LIMIT_MS`). Both are reminders, not locks
   - `pages/edit-profile.tsx` (`/profile`): edit name, grade, age and parent email via `PATCH /api/users/:id`; email is fixed. When `PARENT_PIN` is set the server requires it for every edit and for registration (`server/parentPin.ts`, 5 wrong tries locks that profile, or sign-up, for 15 minutes)
   - `ChatSidebar`: Chat history and management
   - `ChatMessages`: Message display with streaming support

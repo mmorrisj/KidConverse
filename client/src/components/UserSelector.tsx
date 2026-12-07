@@ -1,15 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import { IdentityCheckDialog } from "@/components/IdentityCheckDialog";
 import { Card, CardContent } from "@/components/ui/card";
 import { User, UserPlus } from "lucide-react";
 import type { User as UserType } from "@shared/schema";
@@ -97,28 +88,16 @@ export function UserSelector({ onUserSelect, onNewUser }: UserSelectorProps) {
         </div>
       </div>
 
-      <AlertDialog open={pending !== null} onOpenChange={(open) => !open && setPending(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle className="text-2xl">
-              {pending && `${avatarFor(pending)} Are you ${pending.name}?`}
-            </AlertDialogTitle>
-            <AlertDialogDescription className="text-base">
-              Only open your own StudyBuddy. Your chats and practice are saved under your name.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>No, go back</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => {
-                if (pending) onUserSelect(pending);
-              }}
-            >
-              Yes, that's me!
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <IdentityCheckDialog
+        open={pending !== null}
+        title={pending ? `${avatarFor(pending)} Are you ${pending.name}?` : ""}
+        yesLabel="Yes, that's me!"
+        noLabel="No, go back"
+        onYes={() => {
+          if (pending) onUserSelect(pending);
+        }}
+        onNo={() => setPending(null)}
+      />
     </div>
   );
 }
