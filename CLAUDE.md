@@ -22,7 +22,7 @@ npm run db:push      # Push schema changes to database (Drizzle)
 ```
 
 ### SOL Standards Seed Data
-`SOL/standards-2026.json` holds the current Virginia SOL standards for grades 3-7 (2023 Mathematics, 2024 English, 2018 Science; grade-7 science is Life Science "LS.x"). Seed or re-seed with:
+`SOL/standards-2026.json` holds the current Virginia SOL standards for grades 3-8 (2023 Mathematics, 2024 English, 2018 Science; grade-7 science is Life Science "LS.x", grade-8 science is Physical Science "PS.x"). Standard ids were checked against the VDOE per-grade Word documents (Internet Archive copies, Dec 2026). Math descriptions are the official statements verbatim. Grade 8 English and science descriptions are the official text joined into one line; grades 3-7 English and science descriptions are condensed summaries of the official sub-points. Seed or re-seed with:
 ```bash
 DATABASE_URL=postgresql://user:password@localhost:5439/studybuddy npx tsx server/seed-sol-standards.ts
 ```
