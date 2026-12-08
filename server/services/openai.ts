@@ -469,11 +469,12 @@ export function filterUserInput(input: string): {
   isValid: boolean;
   reason?: string;
 } {
-  if (input.trim().length < 3) {
+  // Only empty messages are rejected: the tutor asks questions, so a
+  // one-character reply like "4" or "b" is a normal student turn.
+  if (input.trim().length === 0) {
     return {
       isValid: false,
-      reason:
-        "Please ask me a complete question about your homework or something you'd like to learn!",
+      reason: "Type a question or an answer and I'll help!",
     };
   }
 
