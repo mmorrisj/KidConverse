@@ -76,11 +76,11 @@ Schema changes require `npm run db:push` against the running database.
 ### Frontend Architecture
 - **Routing**: Uses `wouter` for client-side routing
 - **State Management**: TanStack Query for server state + localStorage for user sessions
-- **UI Components**: Shadcn/UI built on Radix UI primitives
+- **UI Components**: Shadcn/UI built on Radix UI primitives; icons from `lucide-react`. Theme colours are the CSS variables at the top of `client/src/index.css`. The student picker deliberately uses its own warmer colours and the Nunito font
 - **Main Components**:
   - `UserSelector`: User account selection/switching; asks "Are you <name>?" before opening an account. `lib/idle.ts` asks again after 30 minutes without taps or typing (`IDLE_LIMIT_MS`). Both are reminders, not locks
   - `pages/edit-profile.tsx` (`/profile`): edit name, grade and parent email via `PATCH /api/users/:id`; email is fixed. When `PARENT_PIN` is set the server requires it for every edit and for registration (`server/parentPin.ts`, 5 wrong tries locks that profile, or sign-up, for 15 minutes)
-  - `ChatSidebar`: Chat history and management
+  - `AppShell`: sidebar (brand, New chat, Chat / SOL practice links, recent chats, profile link, Switch User) around the chat, SOL practice and profile pages; a slide-over below the `lg` width
   - `ChatMessages`: Message display with streaming support
   - `MessageInput`: Message composition with image upload
 

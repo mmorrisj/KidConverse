@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { IdentityCheckDialog } from "@/components/IdentityCheckDialog";
-import { Card, CardContent } from "@/components/ui/card";
-import { User, UserPlus } from "lucide-react";
+import { UserPlus } from "lucide-react";
 import type { User as UserType } from "@shared/schema";
 
 interface UserSelectorProps {
@@ -30,61 +29,53 @@ export function UserSelector({ onUserSelect, onNewUser }: UserSelectorProps) {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-chat-bg flex items-center justify-center">
-        <div className="text-center">
-          <div className="w-12 h-12 border-4 border-study-blue border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading students...</p>
-        </div>
+      <div className="flex h-dvh items-center justify-center bg-[#FFF7EC]">
+        <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#6C4DF4] border-t-transparent" aria-label="Loading students" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-chat-bg p-6 flex items-center">
-      <div className="max-w-4xl mx-auto w-full">
-        <div className="text-center mb-10">
-          <h1 className="text-4xl font-bold text-study-blue mb-2">
-            Who's learning today? 🤖
-          </h1>
-          <p className="text-gray-600 text-lg">Tap your picture to start!</p>
+    <div className="flex h-dvh overflow-y-auto bg-[#FFF7EC] px-5 py-10 font-display text-[#2B2140]">
+      <div className="m-auto w-full max-w-3xl">
+        <div className="mb-10 text-center">
+          <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">Who's learning today?</h1>
+          <p className="mt-2 text-lg font-semibold text-[#7A6F8F]">Tap your picture to start.</p>
         </div>
 
-        <div className="flex flex-wrap justify-center gap-6 mb-10">
+        <div className="mb-10 flex flex-wrap justify-center gap-5 sm:gap-6">
           {users && users.length > 0 ? (
             users.map((user) => (
               <button
                 key={user.id}
                 onClick={() => setPending(user)}
-                className="group w-40 rounded-3xl border-4 border-transparent bg-white p-6 text-center shadow-md transition-all hover:-translate-y-1 hover:border-study-blue hover:shadow-xl focus:outline-none focus-visible:border-study-blue"
+                className="w-36 rounded-[28px] bg-white px-4 pb-5 pt-6 text-center shadow-[0_6px_0_#EADFCB] transition-all hover:-translate-y-0.5 hover:shadow-[0_8px_0_#EADFCB] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#6C4DF4]/40 active:translate-y-1 active:shadow-[0_2px_0_#EADFCB] sm:w-44"
               >
-                <div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-full bg-study-blue/10 text-5xl transition-transform group-hover:scale-110">
+                <div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-full bg-[#FFEFD2] text-5xl sm:h-24 sm:w-24 sm:text-6xl">
                   {avatarFor(user)}
                 </div>
-                <div className="text-xl font-bold text-gray-800">{user.name}</div>
-                <div className="text-sm text-gray-500">
+                <div className="truncate text-xl font-extrabold">{user.name}</div>
+                <div className="text-sm font-semibold text-[#7A6F8F]">
                   {user.grade === "K" ? "Kindergarten" : `Grade ${user.grade}`}
                 </div>
               </button>
             ))
           ) : (
-            <div className="text-center text-gray-500 py-12">
-              <User className="w-16 h-16 mx-auto mb-4 text-gray-300" />
-              <p className="text-lg">No students yet</p>
-              <p className="text-sm">Add the first profile to get started!</p>
+            <div className="py-8 text-center text-[#7A6F8F]">
+              <p className="text-xl font-bold">No students yet</p>
+              <p className="font-semibold">Add the first profile to get started.</p>
             </div>
           )}
         </div>
 
         <div className="text-center">
-          <Card
-            className="inline-block cursor-pointer border-2 border-dashed border-gray-300 transition-shadow hover:border-study-blue hover:shadow-lg"
+          <button
             onClick={onNewUser}
+            className="inline-flex min-h-[52px] items-center gap-2 rounded-full bg-[#6C4DF4] px-7 text-lg font-extrabold text-white shadow-[0_5px_0_#4B30C9] transition-all hover:brightness-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#6C4DF4]/40 active:translate-y-1 active:shadow-[0_1px_0_#4B30C9]"
           >
-            <CardContent className="flex items-center gap-3 p-5">
-              <UserPlus className="h-8 w-8 text-study-blue" />
-              <span className="text-lg font-semibold text-gray-700">Add New Student</span>
-            </CardContent>
-          </Card>
+            <UserPlus className="h-5 w-5" />
+            Add new student
+          </button>
         </div>
       </div>
 

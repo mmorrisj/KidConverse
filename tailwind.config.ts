@@ -61,13 +61,6 @@ export default {
           border: "var(--sidebar-border)",
           ring: "var(--sidebar-ring)",
         },
-        // StudyBuddy custom colors
-        'study-blue': "var(--study-blue)",
-        'study-green': "var(--study-green)",
-        'study-orange': "var(--study-orange)",
-        'chat-bg': "var(--chat-bg)",
-        'user-msg': "var(--user-msg)",
-        'ai-msg': "var(--ai-msg)",
       },
       fontFamily: {
         sans: ["var(--font-sans)"],

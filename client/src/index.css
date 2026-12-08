@@ -41,13 +41,11 @@
   --font-mono: Menlo, monospace;
   --radius: 0.75rem;
 
-  /* Old colour names, kept until every screen is restyled. */
-  --study-blue: #3B5BDB;
-  --study-green: #2B8A3E;
-  --study-orange: #E67700;
-  --chat-bg: #FAFAF8;
-  --user-msg: #EFEEE9;
-  --ai-msg: #FFFFFF;
+  /* Colours for the math pictures the tutor draws. */
+  --visual-blue: #3B5BDB;
+  --visual-green: #2B8A3E;
+  --visual-orange: #E67700;
+
 }
 
 /* iOS Safari viewport fixes for better mobile experience */
@@ -180,52 +178,7 @@ html, body {
   }
 }
 
-/* Custom utility classes for StudyBuddy colors */
 @layer utilities {
-  .bg-study-blue {
-    background-color: var(--study-blue);
-  }
-  
-  .bg-study-green {
-    background-color: var(--study-green);
-  }
-  
-  .bg-study-orange {
-    background-color: var(--study-orange);
-  }
-  
-  .bg-chat-bg {
-    background-color: var(--chat-bg);
-  }
-  
-  .bg-user-msg {
-    background-color: var(--user-msg);
-  }
-  
-  .bg-ai-msg {
-    background-color: var(--ai-msg);
-  }
-  
-  .text-study-blue {
-    color: var(--study-blue);
-  }
-  
-  .text-study-green {
-    color: var(--study-green);
-  }
-  
-  .text-study-orange {
-    color: var(--study-orange);
-  }
-  
-  .border-study-blue {
-    border-color: var(--study-blue);
-  }
-  
-  .border-study-green {
-    border-color: var(--study-green);
-  }
-
   /* Rich message content styles */
   .rich-message-content h1,
   .rich-message-content h2,
