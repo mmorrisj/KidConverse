@@ -7,7 +7,7 @@ import ChatMessages from "./ChatMessages";
 
 const user = { id: "u1", name: "Sam Lee", grade: "6" } as User;
 
-function html(props: { chatId: string | null; messages?: Partial<Message>[]; streamingContent?: string; isStreaming?: boolean }) {
+function html(props: { chatId: string | null; messages?: Partial<Message>[]; streamingContent?: string; isStreaming?: boolean; pendingMessage?: { content: string; hasImage: boolean } | null }) {
   const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } });
   if (props.chatId) client.setQueryData(["/api/chats", props.chatId, "messages"], props.messages ?? []);
   return renderToStaticMarkup(
@@ -17,6 +17,7 @@ function html(props: { chatId: string | null; messages?: Partial<Message>[]; str
         currentUser={user}
         streamingContent={props.streamingContent}
         isStreaming={props.isStreaming}
+        pendingMessage={props.pendingMessage}
       />
     </QueryClientProvider>,
   );
@@ -41,5 +42,22 @@ describe("ChatMessages", () => {
 
   it("does not jump back to the greeting when a reply has just finished", () => {
     expect(html({ chatId: "c1", isStreaming: false })).not.toContain("Hi Sam.");
+  });
+
+  it("shows the student's message as soon as it is sent, before a chat exists", () => {
+    const sent = html({ chatId: null, pendingMessage: { content: "What is a prime number?", hasImage: false } });
+    expect(sent).toContain("What is a prime number?");
+    expect(sent).toContain("StudyBuddy is thinking");
+    expect(sent).not.toContain("Hi Sam.");
+  });
+
+  it("shows the sent message after the earlier ones in an open chat", () => {
+    const sent = html({
+      chatId: "c1",
+      messages: [{ id: "m1", role: "user", content: "first question", createdAt: new Date() }],
+      pendingMessage: { content: "second question", hasImage: true },
+    });
+    expect(sent.indexOf("first question")).toBeLessThan(sent.indexOf("second question"));
+    expect(sent).toContain("Photo attached");
   });
 });

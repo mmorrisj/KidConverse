@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { AppShell } from "@/components/AppShell";
-import ChatMessages from "../components/chat/ChatMessages";
+import ChatMessages, { type PendingMessage } from "../components/chat/ChatMessages";
 import MessageInput from "../components/chat/MessageInput";
 import type { Chat, User } from "@shared/schema";
 
@@ -14,6 +14,7 @@ export default function ChatPage({ currentUser, onLogout }: ChatPageProps) {
   const [selectedChatId, setSelectedChatId] = useState<string | null>(null);
   const [streamingContent, setStreamingContent] = useState<string>('');
   const [isStreaming, setIsStreaming] = useState<boolean>(false);
+  const [pendingMessage, setPendingMessage] = useState<PendingMessage | null>(null);
 
   const { data: chats = [], refetch: refetchChats } = useQuery<Chat[]>({
     queryKey: ['/api/chats', currentUser.id],
@@ -57,6 +58,7 @@ export default function ChatPage({ currentUser, onLogout }: ChatPageProps) {
           currentUser={currentUser}
           streamingContent={streamingContent}
           isStreaming={isStreaming}
+          pendingMessage={pendingMessage}
         />
       </div>
       <div className="shrink-0">
@@ -64,6 +66,7 @@ export default function ChatPage({ currentUser, onLogout }: ChatPageProps) {
           chatId={selectedChatId}
           currentUser={currentUser}
           onChatCreated={handleChatCreated}
+          onPendingMessage={setPendingMessage}
           onStreamingUpdate={(content, streaming) => {
             setStreamingContent(content);
             setIsStreaming(streaming);

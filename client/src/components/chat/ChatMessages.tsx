@@ -8,6 +8,13 @@ interface ChatMessagesProps {
   currentUser: User;
   streamingContent?: string;
   isStreaming?: boolean;
+  /** A message the student has just sent that the server has not confirmed yet. */
+  pendingMessage?: PendingMessage | null;
+}
+
+export interface PendingMessage {
+  content: string;
+  hasImage: boolean;
 }
 
 const time = (date: Date | string) =>
@@ -40,7 +47,8 @@ export default function ChatMessages({
   chatId,
   currentUser,
   streamingContent = '', 
-  isStreaming = false 
+  isStreaming = false,
+  pendingMessage = null,
 }: ChatMessagesProps) {
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -55,11 +63,11 @@ export default function ChatMessages({
 
   useEffect(() => {
     scrollToBottom(streamingContent ? "smooth" : "instant");
-  }, [messages, streamingContent]);
+  }, [messages, streamingContent, pendingMessage]);
 
-  if (!chatId) return <Greeting name={currentUser.name} />;
+  if (!chatId && !pendingMessage) return <Greeting name={currentUser.name} />;
 
-  if (isLoading) {
+  if (isLoading && !pendingMessage) {
     return (
       <div className="flex h-full items-center justify-center">
         <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" aria-label="Loading messages" />
@@ -94,6 +102,15 @@ export default function ChatMessages({
           ),
         )}
 
+        {pendingMessage && (
+          <div className="flex justify-end">
+            <div className="max-w-[80%] rounded-2xl rounded-br-md bg-secondary px-4 py-2.5">
+              {pendingMessage.hasImage && <p className="text-sm text-muted-foreground">Photo attached</p>}
+              <p className="whitespace-pre-wrap break-words text-[15.5px] leading-7">{pendingMessage.content}</p>
+            </div>
+          </div>
+        )}
+
         {isStreaming && streamingContent && (
           <div className="flex gap-3">
             <TutorMark />
@@ -103,7 +120,7 @@ export default function ChatMessages({
           </div>
         )}
 
-        {isStreaming && !streamingContent && (
+        {(isStreaming || pendingMessage) && !streamingContent && (
           <div className="flex items-center gap-3 text-muted-foreground" role="status">
             <TutorMark />
             <span className="flex gap-1" aria-hidden>

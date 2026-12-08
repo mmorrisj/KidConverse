@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import type { Chat, User } from "@shared/schema";
+import type { Chat, Message, User } from "@shared/schema";
 import { ObjectUploader } from "../ObjectUploader";
 import QuizSelector from "../QuizSelector";
 import type { UploadResult } from "@uppy/core";
@@ -23,9 +23,11 @@ interface MessageInputProps {
   currentUser: User;
   onChatCreated?: (chat: Chat) => void;
   onStreamingUpdate?: (content: string, isStreaming: boolean) => void; // Added callback for streaming updates
+  /** Called with the message as soon as it is sent, and with null once the server has it or the send failed. */
+  onPendingMessage?: (message: { content: string; hasImage: boolean } | null) => void;
 }
 
-export default function MessageInput({ chatId, currentUser, onChatCreated, onStreamingUpdate }: MessageInputProps) {
+export default function MessageInput({ chatId, currentUser, onChatCreated, onStreamingUpdate, onPendingMessage }: MessageInputProps) {
   const [message, setMessage] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [uploadedImageUrl, setUploadedImageUrl] = useState<string | null>(null);
@@ -196,10 +198,23 @@ export default function MessageInput({ chatId, currentUser, onChatCreated, onStr
     const messageContent = message.trim();
     if (!messageContent && !uploadedImageUrl) return; // Allow sending just an image
 
+    // Show the message in the chat and empty the box straight away.
+    onPendingMessage?.({ content: messageContent, hasImage: !!uploadedImageUrl });
+    setMessage("");
+    if (textareaRef.current) textareaRef.current.style.height = '44px';
+
     if (!chatId) {
       // Create new chat first
       const title = messageContent.length > 50 ? messageContent.substring(0, 47) + "..." : messageContent;
-      const newChat = await createChatMutation.mutateAsync(title);
+      let newChat: Chat;
+      try {
+        newChat = await createChatMutation.mutateAsync(title);
+      } catch {
+        // The mutation's onError has told the student; give the words back to try again.
+        onPendingMessage?.(null);
+        setMessage(messageContent);
+        return;
+      }
 
       // Send message to new chat
       // Use the direct sendMessage function for streaming
@@ -209,8 +224,6 @@ export default function MessageInput({ chatId, currentUser, onChatCreated, onStr
       // Use the direct sendMessage function for streaming
       await sendMessage(messageContent, undefined, uploadedImageUrl || undefined, chatId);
     }
-    // Clear message and image after attempting to send
-    setMessage("");
     setUploadedImageUrl(null);
   };
 
@@ -262,6 +275,7 @@ export default function MessageInput({ chatId, currentUser, onChatCreated, onStr
     const activeChatId = targetChatId || chatId;
     if (!messageContent.trim() && !imageUrl) return; // Allow sending just an image
 
+    let serverHasMessage = false;
     try {
       setIsLoading(true);
       setError(""); // Clear previous errors
@@ -317,7 +331,17 @@ export default function MessageInput({ chatId, currentUser, onChatCreated, onStr
               try {
                 const data = JSON.parse(line.slice(6));
 
-                if (data.type === 'aiChunk') {
+                if (data.type === 'userMessage') {
+                  // The server has saved it: swap the pending copy for the real one.
+                  // Stop any older fetch of this chat from landing after, and wiping, the new message.
+                  await queryClient.cancelQueries({ queryKey: ['/api/chats', currentChatId, 'messages'] });
+                  queryClient.setQueryData<Message[]>(
+                    ['/api/chats', currentChatId, 'messages'],
+                    (old = []) => (old.some((m) => m.id === data.message.id) ? old : [...old, data.message]),
+                  );
+                  serverHasMessage = true;
+                  onPendingMessage?.(null);
+                } else if (data.type === 'aiChunk') {
                   streamingContent += data.chunk;
                   onStreamingUpdate?.(streamingContent, true);
                 } else if (data.type === 'error') {
@@ -356,10 +380,11 @@ export default function MessageInput({ chatId, currentUser, onChatCreated, onStr
         variant: "destructive",
       });
       onStreamingUpdate?.('', false); // Ensure streaming is marked as false on error
+      // Nothing was saved if the pending copy is still showing, so give the words back.
+      if (!serverHasMessage) setMessage(messageContent);
     } finally {
       setIsLoading(false);
-      // Clear form fields after a successful or failed send attempt
-      setMessage("");
+      onPendingMessage?.(null);
       setImageFile(null);
       setUploadedImageUrl(null); // Also clear the uploaded image URL
       setImagePreview(null);
