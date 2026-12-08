@@ -6,7 +6,7 @@ import { z } from "zod";
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   name: text("name").notNull(),
-  email: text("email").notNull().unique(),
+  email: text("email").unique(), // optional; kids don't need their own address
   parentEmail: text("parent_email"), // daily summaries and safety alerts go here when set
   grade: text("grade").notNull(),
   createdAt: timestamp("created_at").notNull().default(sql`now()`),
@@ -36,6 +36,7 @@ export const insertUserSchema = createInsertSchema(users).omit({
   createdAt: true,
 }).extend({
   grade: z.enum(["K", "1", "2", "3", "4", "5", "6", "7", "8"]),
+  email: z.string().email().optional().or(z.literal("")).transform(v => v || null).nullable(),
   parentEmail: z.string().email().optional().or(z.literal("")).transform(v => v || null).nullable(),
 });
 
