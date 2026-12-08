@@ -57,7 +57,7 @@ async function main() {
     counts.set(key, (counts.get(key) ?? 0) + 1);
   }
   console.log(`Seeded ${standards.length} standards:`);
-  for (const [key, count] of [...counts.entries()].sort()) {
+  for (const [key, count] of Array.from(counts.entries()).sort()) {
     console.log(`  ${key}: ${count}`);
   }
 
