@@ -48,6 +48,9 @@ describe("AppShell", () => {
     expect(host.textContent).toContain("page body");
     expect(byText(host, "Chat")[0].getAttribute("href")).toBe("/");
     expect(byText(host, "SOL practice")[0].getAttribute("href")).toBe("/sol-assessment");
+    const game = byText(host, "Math Blast")[0];
+    expect(game.getAttribute("href")).toBe("https://mmorrisj.github.io/MathBlast/");
+    expect(game.getAttribute("target")).toBe("_blank");
     const profile = host.querySelector('a[href="/profile"]')!;
     expect(profile.textContent).toContain("Sam");
     expect(profile.textContent).toContain("Grade 6");
