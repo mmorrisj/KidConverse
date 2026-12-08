@@ -88,19 +88,19 @@ export default function QuizSelector({ currentUser, onQuizSelect }: QuizSelector
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button 
-          variant="outline" 
-          className="bg-study-green/10 border-study-green/30 hover:bg-study-green/20 text-study-green font-medium"
+        <Button
+          variant="ghost"
+          className="h-11 rounded-full px-3 font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
         >
-          <Brain className="w-4 h-4 mr-2" />
+          <Brain className="mr-1.5 h-5 w-5" />
           Pop Quiz
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-2xl">
+      <DialogContent className="max-h-[90dvh] max-w-2xl overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center space-x-2">
-            <Brain className="w-5 h-5 text-study-green" />
-            <span>Choose Your Quiz Topic</span>
+            <Brain className="h-5 w-5 text-primary" />
+            <span>Pick a quiz topic</span>
           </DialogTitle>
         </DialogHeader>
         
@@ -112,7 +112,7 @@ export default function QuizSelector({ currentUser, onQuizSelect }: QuizSelector
             return (
               <Card 
                 key={topic.id}
-                className="cursor-pointer hover:shadow-lg transition-all duration-200 border-2 hover:border-gray-300"
+                className="cursor-pointer shadow-none transition-colors hover:border-foreground/30"
                 onClick={() => !isGenerating && generateQuizQuestion(topic.id, topic.name)}
               >
                 <CardHeader className="pb-3">
@@ -124,7 +124,7 @@ export default function QuizSelector({ currentUser, onQuizSelect }: QuizSelector
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="pt-0">
-                  <p className="text-gray-600 text-sm mb-3">{topic.description}</p>
+                  <p className="text-muted-foreground text-sm mb-3">{topic.description}</p>
                   <Button 
                     className="w-full" 
                     variant={isGenerating ? "secondary" : "default"}
@@ -145,19 +145,9 @@ export default function QuizSelector({ currentUser, onQuizSelect }: QuizSelector
           })}
         </div>
         
-        <div className="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
-          <div className="flex items-start space-x-3">
-            <div className="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-              <span className="text-white text-xs font-bold">i</span>
-            </div>
-            <div>
-              <h4 className="font-medium text-blue-900 mb-1">Personalized for You</h4>
-              <p className="text-blue-700 text-sm">
-                Quiz questions are tailored for grade {currentUser.grade} students and will help reinforce your learning!
-              </p>
-            </div>
-          </div>
-        </div>
+        <p className="mt-4 text-sm text-muted-foreground">
+          Questions are written for grade {currentUser.grade}.
+        </p>
       </DialogContent>
     </Dialog>
   );

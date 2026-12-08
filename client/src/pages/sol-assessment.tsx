@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { Navigation } from "@/components/Navigation";
+import { AppShell } from "@/components/AppShell";
 import type { User, SolStandard, AssessmentItem, AssessmentAttempt } from "@shared/schema";
 
 interface SOLAssessmentProps {
@@ -400,15 +400,13 @@ export default function SOLAssessment({ currentUser, onLogout }: SOLAssessmentPr
   };
 
   return (
-    <div className="flex flex-col h-screen">
-      <Navigation currentUser={currentUser} onLogout={onLogout || (() => {})} />
-      <div className="flex-1 overflow-auto">
-        <div className="container mx-auto px-4 py-8">
-      <div className="max-w-4xl mx-auto">
+    <AppShell currentUser={currentUser} onLogout={onLogout || (() => {})} title="SOL practice">
+      <div className="flex-1 overflow-y-auto">
+        <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-study-blue mb-2">SOL Assessment</h1>
-          <p className="text-gray-600">
-            Practice with Virginia Standards of Learning aligned questions for {currentUser.name} (Grade {currentUser.grade})
+          <h1 className="mb-1 text-2xl font-semibold tracking-tight">SOL practice</h1>
+          <p className="text-muted-foreground">
+            Virginia Standards of Learning questions for {currentUser.name}, grade {currentUser.grade}.
           </p>
         </div>
 
@@ -578,8 +576,7 @@ export default function SOLAssessment({ currentUser, onLogout }: SOLAssessmentPr
           </Card>
         )}
         </div>
-        </div>
       </div>
-    </div>
+    </AppShell>
   );
 }

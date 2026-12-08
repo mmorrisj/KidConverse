@@ -8,7 +8,7 @@ import type { Chat, User } from "@shared/schema";
 import { ObjectUploader } from "../ObjectUploader";
 import QuizSelector from "../QuizSelector";
 import type { UploadResult } from "@uppy/core";
-import { Mic, MicOff, Send, Upload } from "lucide-react";
+import { ArrowUp, Camera, Image as ImageIcon, Mic, MicOff, ShieldCheck, X } from "lucide-react";
 
 // Extend the Window interface to include speech recognition
 declare global {
@@ -378,124 +378,98 @@ export default function MessageInput({ chatId, currentUser, onChatCreated, onStr
 
   const isSubmitting = createChatMutation.isPending || isLoading; // Use isLoading from the sendMessage function
 
+  const toolButton =
+    "flex h-11 w-11 items-center justify-center rounded-full bg-transparent p-0 text-muted-foreground shadow-none transition-colors hover:bg-muted hover:text-foreground";
+
   return (
-    <div className="bg-white border-t border-gray-200 px-3 py-3 sm:p-4 flex-shrink-0">
-      <div className="max-w-4xl mx-auto">
-        {/* Typing Indicator */}
-        {isTyping && ( // This isTyping might need to be managed based on the sendMessage's isLoading state
-          <div className="mb-4 flex items-center space-x-2 text-sm text-gray-500">
-            <div className="flex space-x-1">
-              <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
-              <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
-              <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
-            </div>
-            <span>StudyBuddy is thinking...</span>
+    <div className="px-3 pb-3 pt-1 sm:px-6 sm:pb-4">
+      <div className="mx-auto w-full max-w-[720px]">
+        {isTyping && (
+          <div className="mb-2 flex items-center gap-2 px-1 text-sm text-muted-foreground" role="status">
+            <span className="flex gap-1">
+              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-muted-foreground/60" />
+              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-muted-foreground/60" style={{ animationDelay: "0.1s" }} />
+              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-muted-foreground/60" style={{ animationDelay: "0.2s" }} />
+            </span>
+            StudyBuddy is thinking...
           </div>
         )}
 
-        {/* Image Preview */}
-        {uploadedImageUrl && (
-          <div className="mb-4 p-3 bg-gray-50 rounded-lg border">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-2">
-                <i className="fas fa-image text-study-blue"></i>
-                <span className="text-sm text-gray-700">Homework photo attached</span>
-              </div>
+        <div className="rounded-2xl border border-border bg-card shadow-[0_2px_12px_rgba(28,28,26,0.06)] transition-colors focus-within:border-foreground/30">
+          {uploadedImageUrl && (
+            <div className="mx-3 mt-3 flex items-center justify-between rounded-lg bg-muted px-3 py-2 text-sm">
+              <span className="flex items-center gap-2">
+                <ImageIcon className="h-4 w-4 text-primary" />
+                Homework photo attached
+              </span>
               <button
+                type="button"
                 onClick={removeImage}
-                className="text-gray-500 hover:text-red-500 transition-colors"
+                aria-label="Remove photo"
+                className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:bg-background hover:text-destructive"
               >
-                <i className="fas fa-times"></i>
+                <X className="h-4 w-4" />
               </button>
             </div>
-          </div>
-        )}
+          )}
 
-        <div className="flex items-end gap-2 sm:gap-3">
-          <div className="flex-1 min-w-0">
-            <Textarea
-              ref={textareaRef}
-              value={message}
-              onChange={handleMessageChange}
-              onKeyPress={handleKeyPress}
-              placeholder={uploadedImageUrl ? "Ask me to check your work..." : isListening ? "Listening... Speak your question" : "Ask me anything about your homework..."}
-              className="resize-none border border-gray-300 rounded-xl px-3 py-2 sm:px-4 sm:py-3 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-study-blue focus:border-transparent placeholder-gray-500 min-h-[44px] sm:min-h-[52px] max-h-[120px] overflow-y-auto transition-all duration-200"
-              rows={1}
-              disabled={isSubmitting}
-              style={{ height: '44px' }}
-              onInput={autoResizeTextarea}
-            />
-          </div>
+          <Textarea
+            ref={textareaRef}
+            value={message}
+            onChange={handleMessageChange}
+            onKeyPress={handleKeyPress}
+            placeholder={uploadedImageUrl ? "Ask me to check your work..." : isListening ? "Listening... Speak your question" : "Ask about your homework..."}
+            aria-label="Message"
+            className="max-h-[120px] min-h-[44px] resize-none overflow-y-auto border-0 bg-transparent px-4 pb-1 pt-3 shadow-none placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0"
+            rows={1}
+            disabled={isSubmitting}
+            style={{ height: '44px' }}
+            onInput={autoResizeTextarea}
+          />
 
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            {/* Voice Input Button */}
-            {speechSupported && (
-              <Button
-                onClick={toggleSpeechRecognition}
-                disabled={isSubmitting}
-                className={`p-2 sm:p-3 rounded-xl transition-colors duration-200 flex items-center justify-center min-w-[44px] sm:min-w-[52px] h-[44px] sm:h-[52px] ${
-                  isListening
-                    ? 'bg-red-500 hover:bg-red-600 text-white'
-                    : 'bg-gray-100 hover:bg-gray-200 text-gray-600'
-                }`}
-                title={isListening ? "Stop listening" : "Start voice input"}
-              >
-                {isListening ? <MicOff className="w-4 h-4 sm:w-5 sm:h-5" /> : <Mic className="w-4 h-4 sm:w-5 sm:h-5" />}
-              </Button>
-            )}
-
-            <QuizSelector
-              currentUser={currentUser}
-              onQuizSelect={handleQuizSelect}
-            />
-
+          <div className="flex items-center gap-1 px-2 pb-2">
             <ObjectUploader
               maxNumberOfFiles={1}
               maxFileSize={10485760}
               onGetUploadParameters={handleImageUpload}
               onComplete={handleUploadComplete}
-              buttonClassName="bg-gray-100 hover:bg-gray-200 text-gray-600 p-2 sm:p-3 rounded-xl transition-colors duration-200 flex items-center justify-center min-w-[44px] sm:min-w-[52px] h-[44px] sm:h-[52px]"
+              buttonClassName={toolButton}
             >
-              <i className="fas fa-camera text-base sm:text-lg"></i>
+              <Camera className="h-5 w-5" aria-label="Add a homework photo" />
             </ObjectUploader>
+
+            {speechSupported && (
+              <Button
+                onClick={toggleSpeechRecognition}
+                disabled={isSubmitting}
+                className={isListening ? `${toolButton} bg-destructive text-destructive-foreground hover:bg-destructive hover:text-destructive-foreground` : toolButton}
+                title={isListening ? "Stop listening" : "Start voice input"}
+              >
+                {isListening ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
+              </Button>
+            )}
+
+            <QuizSelector currentUser={currentUser} onQuizSelect={handleQuizSelect} />
 
             <Button
               onClick={handleSubmit}
               disabled={!message.trim() && !uploadedImageUrl || isSubmitting}
-              className="bg-study-blue hover:bg-blue-600 disabled:bg-gray-300 disabled:cursor-not-allowed text-white p-2 sm:p-3 rounded-xl transition-colors duration-200 flex items-center justify-center min-w-[44px] sm:min-w-[52px] h-[44px] sm:h-[52px]"
+              aria-label="Send"
+              className="ml-auto h-11 w-11 rounded-full p-0 disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
             >
               {isSubmitting ? (
-                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
               ) : (
-                <Send className="w-4 h-4 sm:w-5 sm:h-5" />
+                <ArrowUp className="h-5 w-5" />
               )}
             </Button>
           </div>
         </div>
 
-        {/* Input Footer */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mt-2 sm:mt-3 text-xs text-gray-500">
-          <div className="flex items-center flex-wrap gap-x-3 gap-y-1">
-            <div className="flex items-center space-x-1">
-              <i className="fas fa-shield-alt text-green-600"></i>
-              <span className="hidden sm:inline">Safe & Monitored</span>
-              <span className="sm:hidden">Safe</span>
-            </div>
-            <div className="flex items-center space-x-1">
-              <i className="fas fa-graduation-cap text-study-blue"></i>
-              <span className="hidden sm:inline">Educational Use Only</span>
-              <span className="sm:hidden">Educational</span>
-            </div>
-            {speechSupported && (
-              <div className="flex items-center space-x-1">
-                <Mic className="w-3 h-3 text-study-blue" />
-                <span className="hidden sm:inline">Voice Input Available</span>
-                <span className="sm:hidden">Voice</span>
-              </div>
-            )}
-          </div>
-          <span className="hidden sm:block text-right">Press Enter to send, Shift+Enter for new line</span>
-        </div>
+        <p className="mt-2 flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
+          <ShieldCheck className="h-3.5 w-3.5" />
+          Safe &amp; monitored
+        </p>
       </div>
     </div>
   );

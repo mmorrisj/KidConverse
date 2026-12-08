@@ -368,3 +368,24 @@ html, body {
   font-style: italic;
   opacity: 0.75;
 }
+
+/* Tutor replies sit straight on the page, so trim the outer gaps and keep
+   wide content (tables, code, pictures) scrolling inside the column. */
+.rich-message-content > :first-child {
+  margin-top: 0;
+}
+
+.rich-message-content > :last-child {
+  margin-bottom: 0;
+}
+
+.rich-message-content table {
+  display: block;
+  overflow-x: auto;
+}
+
+.visual-block,
+.rich-message-content .katex-display {
+  max-width: 100%;
+  overflow-x: auto;
+}

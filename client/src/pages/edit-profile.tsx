@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest } from '@/lib/queryClient';
 import { gradeOptions } from '@/lib/grades';
-import { Navigation } from '@/components/Navigation';
+import { AppShell } from '@/components/AppShell';
 import { ParentPinField, useParentPin } from '@/components/ParentPinField';
 
 interface EditProfileProps {
@@ -63,12 +63,11 @@ export default function EditProfile({ currentUser, onSaved, onLogout }: EditProf
   };
 
   return (
-    <div className="min-h-screen bg-chat-bg">
-      <Navigation currentUser={currentUser} onLogout={onLogout} />
-      <div className="flex justify-center p-4">
-        <div className="w-full max-w-md bg-white rounded-2xl shadow-lg p-8 mt-4">
-          <h1 className="text-2xl font-bold text-gray-900 mb-1">Edit Profile</h1>
-          <p className="text-gray-600 mb-6">Update this when you move up a grade.</p>
+    <AppShell currentUser={currentUser} onLogout={onLogout} title="Edit Profile">
+      <div className="flex flex-1 justify-center overflow-y-auto px-4 py-8 sm:py-12">
+        <div className="h-fit w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">
+          <h1 className="mb-1 text-xl font-semibold tracking-tight">Edit Profile</h1>
+          <p className="mb-6 text-sm text-muted-foreground">Update this when you move up a grade.</p>
 
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
@@ -139,7 +138,7 @@ export default function EditProfile({ currentUser, onSaved, onLogout }: EditProf
                 </Button>
                 <Button
                   type="submit"
-                  className="flex-1 bg-study-blue hover:bg-blue-600 text-white"
+                  className="flex-1"
                   disabled={saveMutation.isPending || parentPin.loading}
                 >
                   {saveMutation.isPending ? 'Saving...' : 'Save'}
@@ -149,6 +148,6 @@ export default function EditProfile({ currentUser, onSaved, onLogout }: EditProf
           </Form>
         </div>
       </div>
-    </div>
+    </AppShell>
   );
 }
