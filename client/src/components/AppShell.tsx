@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { ClipboardCheck, Layers, LogOut, Menu, MessageCircle, Plus, X } from "lucide-react";
+import { ClipboardCheck, ExternalLink, Gamepad2, Layers, LogOut, Menu, MessageCircle, Plus, X } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import type { Chat, User } from "@shared/schema";
@@ -110,6 +110,17 @@ function SidebarBody({
           <Layers className="h-4 w-4 shrink-0" />
           Flashcards
         </Link>
+        <a
+          href="https://mmorrisj.github.io/MathBlast/"
+          target="_blank"
+          rel="noreferrer"
+          className={row}
+          onClick={onNavigate}
+        >
+          <Gamepad2 className="h-4 w-4 shrink-0" />
+          Math Blast
+          <ExternalLink aria-hidden className="ml-auto h-3.5 w-3.5 text-muted-foreground" />
+        </a>
       </nav>
 
       <div className="mt-4 min-h-0 flex-1 overflow-y-auto px-3 pb-3">
