@@ -108,4 +108,17 @@ describe("AppShell", () => {
     click(byText(drawer()!, "Volcanoes")[0]);
     expect(drawer()).toBeNull();
   });
+
+  it("has a close button in the slide-over menu, and none in the fixed sidebar", async () => {
+    render();
+    expect(host.querySelector('button[aria-label="Close menu"]')).toBeNull();
+    click(host.querySelector('button[aria-label="Open menu"]')!);
+    click(drawer()!.querySelector('button[aria-label="Close menu"]')!);
+    expect(drawer()).toBeNull();
+    // Focus goes back to the button that opened the menu, a moment after it closes.
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    });
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Open menu");
+  });
 });
