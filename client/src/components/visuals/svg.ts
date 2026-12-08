@@ -2,9 +2,9 @@ import type { CSSProperties } from "react";
 
 // Shared look for every picture: scales to the chat bubble, inherits the text
 // colour for lines and labels, and uses the theme colours for emphasis.
-export const BLUE = "var(--study-blue)";
-export const GREEN = "var(--study-green)";
-export const ORANGE = "var(--study-orange)";
+export const BLUE = "var(--visual-blue)";
+export const GREEN = "var(--visual-green)";
+export const ORANGE = "var(--visual-orange)";
 
 export function svgStyle(maxWidth: number): CSSProperties {
   return { maxWidth, height: "auto", display: "block" };

@@ -52,7 +52,7 @@ export default {
           "5": "var(--chart-5)",
         },
         sidebar: {
-          DEFAULT: "var(--sidebar-background)",
+          DEFAULT: "var(--sidebar)",
           foreground: "var(--sidebar-foreground)",
           primary: "var(--sidebar-primary)",
           "primary-foreground": "var(--sidebar-primary-foreground)",
@@ -61,16 +61,10 @@ export default {
           border: "var(--sidebar-border)",
           ring: "var(--sidebar-ring)",
         },
-        // StudyBuddy custom colors
-        'study-blue': "var(--study-blue)",
-        'study-green': "var(--study-green)",
-        'study-orange': "var(--study-orange)",
-        'chat-bg': "var(--chat-bg)",
-        'user-msg': "var(--user-msg)",
-        'ai-msg': "var(--ai-msg)",
       },
       fontFamily: {
         sans: ["var(--font-sans)"],
+        display: ["Nunito", "var(--font-sans)"],
         serif: ["var(--font-serif)"],
         mono: ["var(--font-mono)"],
       },

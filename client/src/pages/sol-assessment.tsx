@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { Navigation } from "@/components/Navigation";
+import { AppShell } from "@/components/AppShell";
 import type { User, SolStandard, AssessmentItem, AssessmentAttempt } from "@shared/schema";
 
 interface SOLAssessmentProps {
@@ -282,7 +282,7 @@ export default function SOLAssessment({ currentUser, onLogout }: SOLAssessmentPr
         <CardHeader>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <CardTitle className="text-lg">Assessment Question</CardTitle>
+              <CardTitle className="text-lg">Question</CardTitle>
               {numberOfQuestions > 1 && (
                 <Badge variant="secondary">
                   {currentQuestionIndex + 1} of {numberOfQuestions}
@@ -298,23 +298,29 @@ export default function SOLAssessment({ currentUser, onLogout }: SOLAssessmentPr
         </CardHeader>
         <CardContent>
           <div className="mb-4">
-            <p className="text-sm text-gray-600 mb-2">Standard: {currentItem.solId}</p>
+            <p className="mb-2 text-sm text-muted-foreground">Standard: {currentItem.solId}</p>
             <p className="text-base leading-relaxed">{currentItem.stem}</p>
           </div>
 
           {!showResults && (
             <div className="space-y-4">
               {currentItem.itemType === "MCQ" && (
-                <RadioGroup value={userResponse} onValueChange={setUserResponse}>
+                <RadioGroup value={userResponse} onValueChange={setUserResponse} className="gap-2">
                   {payload.options?.map((option: string, index: number) => {
                     const optionLetter = String.fromCharCode(65 + index); // A, B, C, D
                     return (
-                      <div key={optionLetter} className="flex items-center space-x-2">
+                      <Label
+                        key={optionLetter}
+                        htmlFor={optionLetter}
+                        className={`flex min-h-[48px] cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 text-[15px] font-normal leading-snug transition-colors ${
+                          userResponse === optionLetter
+                            ? "border-primary bg-accent"
+                            : "border-border hover:border-[#9C988C]"
+                        }`}
+                      >
                         <RadioGroupItem value={optionLetter} id={optionLetter} />
-                        <Label htmlFor={optionLetter} className="flex-1 cursor-pointer">
-                          {option}
-                        </Label>
-                      </div>
+                        <span className="flex-1">{option}</span>
+                      </Label>
                     );
                   })}
                 </RadioGroup>
@@ -331,7 +337,7 @@ export default function SOLAssessment({ currentUser, onLogout }: SOLAssessmentPr
                     className="mt-1"
                   />
                   {(payload as FIBPayload).units && (
-                    <p className="text-sm text-gray-500 mt-1">
+                    <p className="mt-1 text-sm text-muted-foreground">
                       Include units: {(payload as FIBPayload).units}
                     </p>
                   )}
@@ -362,7 +368,7 @@ export default function SOLAssessment({ currentUser, onLogout }: SOLAssessmentPr
           )}
 
           {showResults && attemptResult && (
-            <div className="space-y-4 p-4 bg-gray-50 rounded-lg">
+            <div className="space-y-4 rounded-xl bg-muted p-4">
               <div className="flex items-center justify-between">
                 <h4 className="font-semibold">Results</h4>
                 <Badge variant={attemptResult.is_correct ? "default" : "secondary"}>
@@ -376,7 +382,7 @@ export default function SOLAssessment({ currentUser, onLogout }: SOLAssessmentPr
               </div>
 
               {attemptResult.feedback && (
-                <div className="p-3 bg-blue-50 rounded border-l-4 border-blue-500">
+                <div className="rounded-lg border-l-4 border-primary bg-card p-3">
                   <p className="text-sm">{attemptResult.feedback}</p>
                 </div>
               )}
@@ -400,25 +406,23 @@ export default function SOLAssessment({ currentUser, onLogout }: SOLAssessmentPr
   };
 
   return (
-    <div className="flex flex-col h-screen">
-      <Navigation currentUser={currentUser} onLogout={onLogout || (() => {})} />
-      <div className="flex-1 overflow-auto">
-        <div className="container mx-auto px-4 py-8">
-      <div className="max-w-4xl mx-auto">
+    <AppShell currentUser={currentUser} onLogout={onLogout || (() => {})} title="SOL practice">
+      <div className="flex-1 overflow-y-auto">
+        <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-study-blue mb-2">SOL Assessment</h1>
-          <p className="text-gray-600">
-            Practice with Virginia Standards of Learning aligned questions for {currentUser.name} (Grade {currentUser.grade})
+          <h1 className="mb-1 text-2xl font-semibold tracking-tight">SOL practice</h1>
+          <p className="text-muted-foreground">
+            Virginia Standards of Learning questions for {currentUser.name}, grade {currentUser.grade}.
           </p>
         </div>
 
         {!currentItem && reviewQueue.length > 0 && (
-          <Card className="mb-6 border-amber-300 bg-amber-50">
+          <Card className="mb-6 border-[#EBD9A7] bg-[#FDF6E3]">
             <CardHeader>
-              <CardTitle>🔁 Practice What You Missed</CardTitle>
+              <CardTitle className="text-lg">Practice what you missed</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-gray-700 mb-4">
+              <p className="mb-4 text-foreground">
                 You have {reviewQueue.length} question{reviewQueue.length > 1 ? 's' : ''} from
                 before ready for another try. Coming back to tricky questions is one of the
                 best ways to make learning stick!
@@ -433,7 +437,7 @@ export default function SOLAssessment({ currentUser, onLogout }: SOLAssessmentPr
         {!currentItem && (
           <Card className="mb-6">
             <CardHeader>
-              <CardTitle>Generate Assessment Question</CardTitle>
+              <CardTitle className="text-lg">Pick a question</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -538,28 +542,28 @@ export default function SOLAssessment({ currentUser, onLogout }: SOLAssessmentPr
         {!currentItem && completedAttempts.length > 1 && (
           <Card className="mb-6">
             <CardHeader>
-              <CardTitle>Assessment Summary</CardTitle>
+              <CardTitle className="text-lg">How you did</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-                  <div className="text-center p-4 bg-blue-50 rounded-lg">
-                    <div className="text-2xl font-bold text-blue-600">
+                  <div className="rounded-xl bg-muted p-4 text-center">
+                    <div className="text-2xl font-semibold">
                       {completedAttempts.filter(a => a.is_correct).length}
                     </div>
-                    <div className="text-sm text-blue-600">Correct</div>
+                    <div className="text-sm text-muted-foreground">Correct</div>
                   </div>
-                  <div className="text-center p-4 bg-gray-50 rounded-lg">
-                    <div className="text-2xl font-bold text-gray-600">
+                  <div className="rounded-xl bg-muted p-4 text-center">
+                    <div className="text-2xl font-semibold">
                       {completedAttempts.length}
                     </div>
-                    <div className="text-sm text-gray-600">Total</div>
+                    <div className="text-sm text-muted-foreground">Total</div>
                   </div>
-                  <div className="text-center p-4 bg-green-50 rounded-lg">
-                    <div className="text-2xl font-bold text-green-600">
+                  <div className="rounded-xl bg-accent p-4 text-center">
+                    <div className="text-2xl font-semibold text-primary">
                       {Math.round((completedAttempts.filter(a => a.is_correct).length / completedAttempts.length) * 100)}%
                     </div>
-                    <div className="text-sm text-green-600">Score</div>
+                    <div className="text-sm text-primary">Score</div>
                   </div>
                 </div>
                 
@@ -578,8 +582,7 @@ export default function SOLAssessment({ currentUser, onLogout }: SOLAssessmentPr
           </Card>
         )}
         </div>
-        </div>
       </div>
-    </div>
+    </AppShell>
   );
 }

@@ -89,7 +89,7 @@ const SECTIONS: { title: string; specs: unknown[] }[] = [
 
 function Bubble({ children }: { children: React.ReactNode }) {
   return (
-    <div className="bg-ai-msg border border-green-200 rounded-2xl rounded-tl-md p-3 sm:p-4 max-w-[85%] sm:max-w-3xl text-gray-800 mb-4">
+    <div className="mb-4 max-w-[720px] text-[15.5px] leading-7">
       {children}
     </div>
   );
@@ -97,7 +97,7 @@ function Bubble({ children }: { children: React.ReactNode }) {
 
 export default function VisualsGallery() {
   return (
-    <div className="min-h-screen bg-chat-bg p-4 sm:p-8">
+    <div className="h-dvh overflow-y-auto bg-background p-4 sm:p-8">
       <h1 className="text-2xl font-bold mb-6">Chat pictures gallery</h1>
       {SECTIONS.map((section) => (
         <section key={section.title} className="mb-8">
