@@ -4,6 +4,7 @@ import { AppShell } from "@/components/AppShell";
 import ChatMessages, { type PendingMessage } from "../components/chat/ChatMessages";
 import MessageInput from "../components/chat/MessageInput";
 import type { Chat, User } from "@shared/schema";
+import { usePacedStream } from "@/hooks/use-paced-stream";
 
 interface ChatPageProps {
   currentUser: User;
@@ -12,8 +13,7 @@ interface ChatPageProps {
 
 export default function ChatPage({ currentUser, onLogout }: ChatPageProps) {
   const [selectedChatId, setSelectedChatId] = useState<string | null>(null);
-  const [streamingContent, setStreamingContent] = useState<string>('');
-  const [isStreaming, setIsStreaming] = useState<boolean>(false);
+  const { displayed: streamingContent, isStreaming, update: onStreamingUpdate, reset: resetStream } = usePacedStream();
   const [pendingMessage, setPendingMessage] = useState<PendingMessage | null>(null);
 
   const { data: chats = [], refetch: refetchChats } = useQuery<Chat[]>({
@@ -33,8 +33,7 @@ export default function ChatPage({ currentUser, onLogout }: ChatPageProps) {
 
   const handleSelectChat = (chatId: string) => {
     setSelectedChatId(chatId);
-    setIsStreaming(false);
-    setStreamingContent('');
+    resetStream();
   };
 
   const handleChatCreated = (chat: Chat) => {
@@ -67,10 +66,7 @@ export default function ChatPage({ currentUser, onLogout }: ChatPageProps) {
           currentUser={currentUser}
           onChatCreated={handleChatCreated}
           onPendingMessage={setPendingMessage}
-          onStreamingUpdate={(content, streaming) => {
-            setStreamingContent(content);
-            setIsStreaming(streaming);
-          }}
+          onStreamingUpdate={onStreamingUpdate}
         />
       </div>
     </AppShell>

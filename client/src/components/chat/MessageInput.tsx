@@ -22,7 +22,9 @@ interface MessageInputProps {
   chatId: string | null;
   currentUser: User;
   onChatCreated?: (chat: Chat) => void;
-  onStreamingUpdate?: (content: string, isStreaming: boolean) => void; // Added callback for streaming updates
+  // Streaming callback. Returning a promise from the end-of-stream call lets the
+  // page finish its paced reveal before we refetch the persisted messages.
+  onStreamingUpdate?: (content: string, isStreaming: boolean) => void | Promise<void>;
   /** Called with the message as soon as it is sent, and with null once the server has it or the send failed. */
   onPendingMessage?: (message: { content: string; hasImage: boolean } | null) => void;
 }
@@ -318,13 +320,15 @@ export default function MessageInput({ chatId, currentUser, onChatCreated, onStr
       if (reader) {
         onStreamingUpdate?.('', true); // Start streaming
         let streamingContent = '';
+        let buffered = ''; // partial SSE line carried across reads
 
         while (true) {
           const { done, value } = await reader.read();
           if (done) break;
 
-          const chunk = decoder.decode(value);
-          const lines = chunk.split('\n');
+          buffered += decoder.decode(value, { stream: true });
+          const lines = buffered.split('\n');
+          buffered = lines.pop() ?? ''; // last element is incomplete (or '')
 
           for (const line of lines) {
             if (line.startsWith('data: ')) {
@@ -354,7 +358,7 @@ export default function MessageInput({ chatId, currentUser, onChatCreated, onStr
                     queryKey: ['/api/chats', currentChatId, 'messages']
                   });
                 } else if (data.type === 'complete') {
-                  onStreamingUpdate?.('', false); // End streaming
+                  await onStreamingUpdate?.('', false); // wait for the paced reveal to finish
                   // Invalidate and refetch queries when complete
                   await queryClient.invalidateQueries({
                     queryKey: ['/api/chats', currentChatId, 'messages']
