@@ -1,4 +1,4 @@
-import { type User, type InsertUser, type UpdateUser, type Chat, type InsertChat, type Message, type InsertMessage, type SolStandard, type AssessmentItem, type AssessmentAttempt, type InsertSolStandard, type InsertAssessmentItem, type InsertAssessmentAttempt } from "@shared/schema";
+import { type User, type InsertUser, type UpdateUser, type Chat, type InsertChat, type Message, type InsertMessage, type SolStandard, type AssessmentItem, type AssessmentAttempt, type InsertSolStandard, type InsertAssessmentItem, type InsertAssessmentAttempt, type FlashcardDeck, type InsertFlashcardDeck, type Flashcard, type InsertFlashcard, type FlashcardProgress, type InsertFlashcardProgress } from "@shared/schema";
 import { randomUUID } from "crypto";
 
 export interface IStorage {
@@ -33,6 +33,16 @@ export interface IStorage {
   createAssessmentAttempt(attempt: InsertAssessmentAttempt): Promise<AssessmentAttempt>;
   getAssessmentAttemptsByUser(userId: string): Promise<AssessmentAttempt[]>;
   getMasteryByUser(userId: string): Promise<Record<string, { ewma: number; count: number; lastAttempt: string }>>;
+
+  // Flashcards methods
+  getFlashcardDecks(): Promise<FlashcardDeck[]>;
+  createFlashcardDeck(deck: InsertFlashcardDeck): Promise<FlashcardDeck>;
+  getFlashcards(deckId?: string): Promise<Flashcard[]>;
+  getFlashcard(id: string): Promise<Flashcard | undefined>;
+  createFlashcard(card: InsertFlashcard): Promise<Flashcard>;
+  getFlashcardProgress(userId: string, cardId: string): Promise<FlashcardProgress | undefined>;
+  getFlashcardProgressByUser(userId: string): Promise<FlashcardProgress[]>;
+  upsertFlashcardProgress(progress: InsertFlashcardProgress): Promise<FlashcardProgress>;
 }
 
 export class MemStorage implements IStorage {
@@ -42,6 +52,9 @@ export class MemStorage implements IStorage {
   private solStandards: Map<string, SolStandard>;
   private assessmentItems: Map<string, AssessmentItem>;
   private assessmentAttempts: Map<string, AssessmentAttempt>;
+  private flashcardDecks: Map<string, FlashcardDeck>;
+  private flashcards: Map<string, Flashcard>;
+  private flashcardProgress: Map<string, FlashcardProgress>; // key: `${userId}:${cardId}`
 
   constructor() {
     this.users = new Map();
@@ -50,7 +63,11 @@ export class MemStorage implements IStorage {
     this.solStandards = new Map();
     this.assessmentItems = new Map();
     this.assessmentAttempts = new Map();
+    this.flashcardDecks = new Map();
+    this.flashcards = new Map();
+    this.flashcardProgress = new Map();
     this.initializeSolStandards();
+    this.initializeFlashcards();
   }
 
   async getUser(id: string): Promise<User | undefined> {
@@ -189,6 +206,86 @@ export class MemStorage implements IStorage {
     } catch (error) {
       console.warn('Failed to load SOL standards:', error);
     }
+  }
+
+  // Load the built-in flashcard decks (the same file the database seed uses).
+  private async initializeFlashcards(): Promise<void> {
+    try {
+      const fs = await import('fs/promises');
+      const path = await import('path');
+      const file = path.join(process.cwd(), 'data', 'flashcard-decks.json');
+      const decks: Array<{ deck: InsertFlashcardDeck; cards: InsertFlashcard[] }> =
+        JSON.parse(await fs.readFile(file, 'utf-8'));
+
+      for (const { deck, cards } of decks) {
+        await this.createFlashcardDeck(deck);
+        for (const card of cards) {
+          await this.createFlashcard(card);
+        }
+      }
+    } catch (error) {
+      console.warn('Failed to load flashcard decks:', error);
+    }
+  }
+
+  // Flashcards methods
+  async getFlashcardDecks(): Promise<FlashcardDeck[]> {
+    return Array.from(this.flashcardDecks.values()).sort((a, b) => a.title.localeCompare(b.title));
+  }
+
+  async createFlashcardDeck(deck: InsertFlashcardDeck): Promise<FlashcardDeck> {
+    const newDeck: FlashcardDeck = {
+      ...deck,
+      emoji: deck.emoji ?? "🗂️",
+      createdAt: new Date(),
+    };
+    this.flashcardDecks.set(newDeck.id, newDeck);
+    return newDeck;
+  }
+
+  async getFlashcards(deckId?: string): Promise<Flashcard[]> {
+    let cards = Array.from(this.flashcards.values());
+    if (deckId) cards = cards.filter((c) => c.deckId === deckId);
+    return cards.sort((a, b) => a.sortOrder - b.sortOrder);
+  }
+
+  async getFlashcard(id: string): Promise<Flashcard | undefined> {
+    return this.flashcards.get(id);
+  }
+
+  async createFlashcard(card: InsertFlashcard): Promise<Flashcard> {
+    const newCard: Flashcard = {
+      ...card,
+      hint: card.hint ?? null,
+      sortOrder: card.sortOrder ?? 0,
+    };
+    this.flashcards.set(newCard.id, newCard);
+    return newCard;
+  }
+
+  async getFlashcardProgress(userId: string, cardId: string): Promise<FlashcardProgress | undefined> {
+    return this.flashcardProgress.get(`${userId}:${cardId}`);
+  }
+
+  async getFlashcardProgressByUser(userId: string): Promise<FlashcardProgress[]> {
+    return Array.from(this.flashcardProgress.values()).filter((p) => p.userId === userId);
+  }
+
+  async upsertFlashcardProgress(progress: InsertFlashcardProgress): Promise<FlashcardProgress> {
+    const key = `${progress.userId}:${progress.cardId}`;
+    const existing = this.flashcardProgress.get(key);
+    const row: FlashcardProgress = {
+      id: existing?.id ?? randomUUID(),
+      userId: progress.userId,
+      cardId: progress.cardId,
+      box: progress.box ?? 1,
+      dueAt: progress.dueAt ?? new Date(),
+      lastResult: progress.lastResult ?? null,
+      reviewCount: progress.reviewCount ?? 0,
+      updatedAt: new Date(),
+    };
+    this.flashcardProgress.set(key, row);
+    return row;
   }
 
   // SOL Standards methods
@@ -522,8 +619,94 @@ export class DatabaseStorage implements IStorage {
 
     return masteryData;
   }
+
+  // Flashcards methods
+  async getFlashcardDecks(): Promise<FlashcardDeck[]> {
+    const { db } = await import("./db");
+    const { asc } = await import("drizzle-orm");
+    const { flashcardDecks } = await import("@shared/schema");
+
+    return await db.select().from(flashcardDecks).orderBy(asc(flashcardDecks.title));
+  }
+
+  async createFlashcardDeck(deck: InsertFlashcardDeck): Promise<FlashcardDeck> {
+    const { db } = await import("./db");
+    const { flashcardDecks } = await import("@shared/schema");
+
+    const [row] = await db.insert(flashcardDecks).values(deck).returning();
+    return row;
+  }
+
+  async getFlashcards(deckId?: string): Promise<Flashcard[]> {
+    const { db } = await import("./db");
+    const { asc, eq } = await import("drizzle-orm");
+    const { flashcards } = await import("@shared/schema");
+
+    const base = db.select().from(flashcards);
+    return deckId
+      ? await base.where(eq(flashcards.deckId, deckId)).orderBy(asc(flashcards.sortOrder))
+      : await base.orderBy(asc(flashcards.sortOrder));
+  }
+
+  async getFlashcard(id: string): Promise<Flashcard | undefined> {
+    const { db } = await import("./db");
+    const { eq } = await import("drizzle-orm");
+    const { flashcards } = await import("@shared/schema");
+
+    const [card] = await db.select().from(flashcards).where(eq(flashcards.id, id));
+    return card || undefined;
+  }
+
+  async createFlashcard(card: InsertFlashcard): Promise<Flashcard> {
+    const { db } = await import("./db");
+    const { flashcards } = await import("@shared/schema");
+
+    const [row] = await db.insert(flashcards).values(card).returning();
+    return row;
+  }
+
+  async getFlashcardProgress(userId: string, cardId: string): Promise<FlashcardProgress | undefined> {
+    const { db } = await import("./db");
+    const { and, eq } = await import("drizzle-orm");
+    const { flashcardProgress } = await import("@shared/schema");
+
+    const [row] = await db
+      .select()
+      .from(flashcardProgress)
+      .where(and(eq(flashcardProgress.userId, userId), eq(flashcardProgress.cardId, cardId)));
+    return row || undefined;
+  }
+
+  async getFlashcardProgressByUser(userId: string): Promise<FlashcardProgress[]> {
+    const { db } = await import("./db");
+    const { eq } = await import("drizzle-orm");
+    const { flashcardProgress } = await import("@shared/schema");
+
+    return await db.select().from(flashcardProgress).where(eq(flashcardProgress.userId, userId));
+  }
+
+  async upsertFlashcardProgress(progress: InsertFlashcardProgress): Promise<FlashcardProgress> {
+    const { db } = await import("./db");
+    const { flashcardProgress } = await import("@shared/schema");
+
+    const [row] = await db
+      .insert(flashcardProgress)
+      .values({ ...progress, updatedAt: new Date() })
+      .onConflictDoUpdate({
+        target: [flashcardProgress.userId, flashcardProgress.cardId],
+        set: {
+          box: progress.box,
+          dueAt: progress.dueAt,
+          lastResult: progress.lastResult,
+          reviewCount: progress.reviewCount,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
+    return row;
+  }
 }
 
-export const storage = process.env.DATABASE_URL 
-  ? new DatabaseStorage() 
+export const storage = process.env.DATABASE_URL
+  ? new DatabaseStorage()
   : new MemStorage();

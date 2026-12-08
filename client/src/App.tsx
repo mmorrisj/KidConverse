@@ -7,6 +7,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import ChatPage from "@/pages/chat";
 import Register from "@/pages/register";
 import SOLAssessmentPage from "@/pages/sol-assessment";
+import FlashcardsPage from "@/pages/flashcards";
 import EditProfile from "@/pages/edit-profile";
 import NotFound from "@/pages/not-found";
 import VisualsGallery from "@/pages/visuals-gallery";
@@ -120,6 +121,13 @@ function Router() {
             onUserSelect={handleUserSelect}
             onNewUser={() => setShowRegister(true)}
           />
+        )}
+      </Route>
+      <Route path="/flashcards">
+        {currentUser ? (
+          <FlashcardsPage currentUser={currentUser} onLogout={handleLogout} />
+        ) : (
+          <Redirect to="/" />
         )}
       </Route>
       <Route path="/profile">
