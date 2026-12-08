@@ -17,8 +17,23 @@ export interface PendingMessage {
   hasImage: boolean;
 }
 
-const time = (date: Date | string) =>
-  new Date(date).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+/** "3:05 PM" for today's messages, "Mar 9, 9:30 AM" for older ones. */
+function sentAt(date: Date | string): string {
+  const sent = new Date(date);
+  const clock = sent.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  if (sent.toDateString() === new Date().toDateString()) return clock;
+  const sameYear = sent.getFullYear() === new Date().getFullYear();
+  const day = sent.toLocaleDateString([], { month: "short", day: "numeric", year: sameYear ? undefined : "numeric" });
+  return `${day}, ${clock}`;
+}
+
+function SentTime({ date, className = "" }: { date: Date | string; className?: string }) {
+  return (
+    <time dateTime={new Date(date).toISOString()} className={`mt-1 block text-xs text-muted-foreground ${className}`}>
+      {sentAt(date)}
+    </time>
+  );
+}
 
 /** The tutor's mark, shown beside each of its replies. */
 function TutorMark() {
@@ -80,7 +95,7 @@ export default function ChatMessages({
       <div className="mx-auto w-full max-w-[720px] space-y-6 px-4 py-6 sm:px-6 sm:py-8">
         {messages.map((message) =>
           message.role === "user" ? (
-            <div key={message.id} className="flex justify-end" title={time(message.createdAt)}>
+            <div key={message.id} className="flex flex-col items-end">
               <div className="max-w-[80%] rounded-2xl rounded-br-md bg-secondary px-4 py-2.5">
                 {message.imageUrl && (
                   <img
@@ -91,12 +106,14 @@ export default function ChatMessages({
                 )}
                 <p className="whitespace-pre-wrap break-words text-[15.5px] leading-7">{message.content}</p>
               </div>
+              <SentTime date={message.createdAt} className="pr-1" />
             </div>
           ) : (
-            <div key={message.id} className="flex gap-3" title={time(message.createdAt)}>
+            <div key={message.id} className="flex gap-3">
               <TutorMark />
               <div className="min-w-0 flex-1">
                 <MessageContent content={message.content} className="text-[15.5px] leading-7" />
+                <SentTime date={message.createdAt} />
               </div>
             </div>
           ),
