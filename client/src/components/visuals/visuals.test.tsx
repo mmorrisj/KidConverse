@@ -6,6 +6,7 @@ import AreaModel from "./AreaModel";
 import PlaceValueChart from "./PlaceValueChart";
 import TapeDiagram from "./TapeDiagram";
 import CoordinateGrid from "./CoordinateGrid";
+import LongDivision, { divisionSteps } from "./LongDivision";
 import { VisualBlock, VisualInvalid, VisualPending } from "./VisualBlock";
 
 const count = (html: string, needle: string) => html.split(needle).length - 1;
@@ -180,5 +181,60 @@ describe("review fixes", () => {
     const firstUnitX = Number(attrs(html, /data-unit="true"[^>]*\sx="([^"]+)"/g)[0]);
     expect(firstUnitX).toBeGreaterThanOrEqual(12 * 8.5);
     expect(w - (firstUnitX + 12 * 25)).toBeGreaterThanOrEqual(11 * 8);
+  });
+});
+
+describe("divisionSteps", () => {
+  it("84 ÷ 4: two cycles ending clean", () => {
+    expect(divisionSteps(84, 4)).toEqual([
+      { col: 0, quotientDigit: 2, product: 8, before: 8, after: 0 },
+      { col: 1, quotientDigit: 1, product: 4, before: 4, after: 0 },
+    ]);
+  });
+  it("126 ÷ 3: first quotient digit lands on the second column", () => {
+    const steps = divisionSteps(126, 3);
+    expect(steps.map((s) => [s.col, s.quotientDigit])).toEqual([[1, 4], [2, 2]]);
+  });
+  it("50 ÷ 7: carries a remainder", () => {
+    const steps = divisionSteps(50, 7);
+    expect(steps[steps.length - 1].after).toBe(1);
+    expect(steps.map((s) => s.quotientDigit).join("")).toBe("7");
+  });
+  it("7425 ÷ 6: a zero inside the quotient is kept", () => {
+    expect(divisionSteps(7425, 6).map((s) => s.quotientDigit).join("")).toBe("1237");
+    expect(divisionSteps(6300, 6).map((s) => s.quotientDigit).join("")).toBe("1050");
+  });
+});
+
+describe("LongDivision", () => {
+  it("84 ÷ 4 shows both quotient digits and a green zero remainder", () => {
+    const html = renderToStaticMarkup(<LongDivision spec={{ type: "long_division", dividend: 84, divisor: 4 }} />);
+    expect(count(html, 'data-quotient="true"')).toBe(2);
+    expect(count(html, 'data-dividend="true"')).toBe(2);
+    expect(count(html, 'data-remainder="true"')).toBe(1);
+    expect(count(html, 'data-bracket="true"')).toBe(1);
+  });
+  it("throughStep 0 draws only the setup", () => {
+    const html = renderToStaticMarkup(
+      <LongDivision spec={{ type: "long_division", dividend: 84, divisor: 4, throughStep: 0 }} />,
+    );
+    expect(count(html, 'data-quotient="true"')).toBe(0);
+    expect(count(html, 'data-work-row="true"')).toBe(0);
+    expect(count(html, 'data-dividend="true"')).toBe(2);
+  });
+  it("throughStep 1 stops before the bring-down", () => {
+    const html = renderToStaticMarkup(
+      <LongDivision spec={{ type: "long_division", dividend: 84, divisor: 4, throughStep: 1 }} />,
+    );
+    expect(count(html, 'data-quotient="true"')).toBe(1);
+    expect(count(html, 'data-work-row="true"')).toBe(1); // the subtraction only
+    expect(count(html, 'data-remainder="true"')).toBe(0);
+  });
+  it("a throughStep past the end behaves like the full picture", () => {
+    const full = renderToStaticMarkup(<LongDivision spec={{ type: "long_division", dividend: 126, divisor: 3 }} />);
+    const clamped = renderToStaticMarkup(
+      <LongDivision spec={{ type: "long_division", dividend: 126, divisor: 3, throughStep: 5 }} />,
+    );
+    expect(clamped).toBe(full);
   });
 });

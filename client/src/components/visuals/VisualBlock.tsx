@@ -5,6 +5,7 @@ import AreaModel from "./AreaModel";
 import PlaceValueChart from "./PlaceValueChart";
 import TapeDiagram from "./TapeDiagram";
 import CoordinateGrid from "./CoordinateGrid";
+import LongDivision from "./LongDivision";
 
 function Picture({ spec }: { spec: VisualSpec }) {
   switch (spec.type) {
@@ -20,6 +21,8 @@ function Picture({ spec }: { spec: VisualSpec }) {
       return <TapeDiagram spec={spec} />;
     case "coordinate_grid":
       return <CoordinateGrid spec={spec} />;
+    case "long_division":
+      return <LongDivision spec={spec} />;
   }
 }
 

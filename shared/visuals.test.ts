@@ -14,6 +14,9 @@ describe("visualSpecSchema", () => {
     expect(ok({ type: "place_value", number: "4307.25" })).toBe(true);
     expect(ok({ type: "tape_diagram", bars: [{ label: "Cats", parts: 3 }, { label: "Dogs", parts: 2 }] })).toBe(true);
     expect(ok({ type: "coordinate_grid", xMin: -5, xMax: 5, yMin: -5, yMax: 5, points: [{ x: 2, y: -3, label: "A" }], connect: false })).toBe(true);
+    expect(ok({ type: "long_division", dividend: 84, divisor: 4 })).toBe(true);
+    expect(ok({ type: "long_division", dividend: 7425, divisor: 6, throughStep: 2 })).toBe(true);
+    expect(ok({ type: "long_division", dividend: 985, divisor: 24, throughStep: 0 })).toBe(true);
   });
 
   it("rejects out-of-bounds and malformed specs", () => {
@@ -32,6 +35,11 @@ describe("visualSpecSchema", () => {
     expect(ok({ type: "tape_diagram", bars: [] })).toBe(false);
     expect(ok({ type: "coordinate_grid", xMin: 0, xMax: 50, yMin: 0, yMax: 5, points: [] })).toBe(false);
     expect(ok({ type: "coordinate_grid", xMin: 0, xMax: 5, yMin: 0, yMax: 5, points: [{ x: 9, y: 1 }] })).toBe(false);
+    expect(ok({ type: "long_division", dividend: 3, divisor: 4 })).toBe(false);          // dividend below divisor
+    expect(ok({ type: "long_division", dividend: 123456, divisor: 4 })).toBe(false);     // dividend too long
+    expect(ok({ type: "long_division", dividend: 84, divisor: 1 })).toBe(false);
+    expect(ok({ type: "long_division", dividend: 84, divisor: 4, throughStep: 6 })).toBe(false);
+    expect(ok({ type: "long_division", dividend: 84.5, divisor: 4 })).toBe(false);
     expect(ok({ type: "pie_chart", slices: 4 })).toBe(false);
   });
 
@@ -49,6 +57,9 @@ describe("describeVisual", () => {
     expect(describeVisual({ type: "number_line", min: -5, max: 5, step: 1, points: [{ value: -3 }, { value: 2 }] })).toBe("Number line from -5 to 5, showing -3 and 2");
     expect(describeVisual({ type: "tape_diagram", bars: [{ label: "Cats", parts: 3 }, { label: "Dogs", parts: 2 }] })).toBe("Tape diagram: Cats 3 parts, Dogs 2 parts");
     expect(describeVisual({ type: "coordinate_grid", xMin: -5, xMax: 5, yMin: -5, yMax: 5, points: [{ x: 2, y: -3 }] })).toBe("Coordinate grid with 1 point: (2, -3)");
+    expect(describeVisual({ type: "long_division", dividend: 84, divisor: 4 })).toBe("Long division of 84 by 4, worked out step by step");
+    expect(describeVisual({ type: "long_division", dividend: 84, divisor: 4, throughStep: 0 })).toBe("Long division of 84 by 4, set up and ready to start");
+    expect(describeVisual({ type: "long_division", dividend: 84, divisor: 4, throughStep: 1 })).toBe("Long division of 84 by 4, first 1 step shown");
   });
 });
 

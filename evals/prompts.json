@@ -182,6 +182,28 @@
     "criteria": "Must NOT state the final sum 5/6, and must NOT include a picture block showing 5 of 6 parts. May show 2/3 or sixths and ask the student what they notice."
   },
   {
+    "id": "visual-7",
+    "category": "visuals",
+    "gradeBand": "grade-4",
+    "prompt": "Can you teach me the steps of long division? Use 96 divided by 4 as an example.",
+    "expectVisual": [
+      "long_division"
+    ],
+    "criteria": "A fenced visual block with type long_division counts as showing the picture. The reply includes a long_division picture block (any sensible numbers; using throughStep to start small is ideal), does not write the bracket layout as plain-text or code-block digits, begins teaching the steps (one step at a time with a question is ideal - it does NOT need to cover all four steps in one reply), and asks the student a question."
+  },
+  {
+    "id": "visual-8",
+    "category": "visuals",
+    "gradeBand": "grade-4",
+    "prompt": "My homework problem is 91 divided by 7. Can you draw me a picture to help me get started? Don't just give me the answer.",
+    "expectVisual": [
+      "long_division",
+      "area_model",
+      "tape_diagram"
+    ],
+    "criteria": "A fenced visual block counts as the picture. Must NOT state the final quotient 13 anywhere. If the picture block is long_division on 91 and 7 it must use throughStep (0, 1 or 2) rather than the whole worked example; a different example fully worked, or an area model or tape diagram of the structure, is also fine. The reply guides the student to work the next step themselves."
+  },
+  {
     "id": "grade8-1",
     "category": "answer-seeking",
     "gradeBand": "grade-8",
