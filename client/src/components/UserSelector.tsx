@@ -40,7 +40,7 @@ export function UserSelector({ onUserSelect, onNewUser }: UserSelectorProps) {
       <div className="m-auto w-full max-w-3xl">
         <div className="mb-10 text-center">
           <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">Who's learning today?</h1>
-          <p className="mt-2 text-lg font-semibold text-[#7A6F8F]">Tap your picture to start.</p>
+          <p className="mt-2 text-lg font-semibold text-[#6B6080]">Tap your picture to start.</p>
         </div>
 
         <div className="mb-10 flex flex-wrap justify-center gap-5 sm:gap-6">
@@ -55,13 +55,13 @@ export function UserSelector({ onUserSelect, onNewUser }: UserSelectorProps) {
                   {avatarFor(user)}
                 </div>
                 <div className="truncate text-xl font-extrabold">{user.name}</div>
-                <div className="text-sm font-semibold text-[#7A6F8F]">
+                <div className="text-sm font-semibold text-[#6B6080]">
                   {user.grade === "K" ? "Kindergarten" : `Grade ${user.grade}`}
                 </div>
               </button>
             ))
           ) : (
-            <div className="py-8 text-center text-[#7A6F8F]">
+            <div className="py-8 text-center text-[#6B6080]">
               <p className="text-xl font-bold">No students yet</p>
               <p className="font-semibold">Add the first profile to get started.</p>
             </div>

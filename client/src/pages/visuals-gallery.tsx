@@ -97,7 +97,7 @@ function Bubble({ children }: { children: React.ReactNode }) {
 
 export default function VisualsGallery() {
   return (
-    <div className="min-h-screen bg-background p-4 sm:p-8">
+    <div className="h-dvh overflow-y-auto bg-background p-4 sm:p-8">
       <h1 className="text-2xl font-bold mb-6">Chat pictures gallery</h1>
       {SECTIONS.map((section) => (
         <section key={section.title} className="mb-8">

@@ -315,7 +315,7 @@ export default function SOLAssessment({ currentUser, onLogout }: SOLAssessmentPr
                         className={`flex min-h-[48px] cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 text-[15px] font-normal leading-snug transition-colors ${
                           userResponse === optionLetter
                             ? "border-primary bg-accent"
-                            : "border-border hover:border-foreground/30"
+                            : "border-border hover:border-[#9C988C]"
                         }`}
                       >
                         <RadioGroupItem value={optionLetter} id={optionLetter} />
@@ -422,7 +422,7 @@ export default function SOLAssessment({ currentUser, onLogout }: SOLAssessmentPr
               <CardTitle className="text-lg">Practice what you missed</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="mb-4 text-foreground/80">
+              <p className="mb-4 text-foreground">
                 You have {reviewQueue.length} question{reviewQueue.length > 1 ? 's' : ''} from
                 before ready for another try. Coming back to tricky questions is one of the
                 best ways to make learning stick!

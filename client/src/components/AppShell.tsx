@@ -20,7 +20,7 @@ interface AppShellProps {
 }
 
 const row =
-  "flex min-h-[44px] w-full items-center gap-2.5 rounded-lg px-3 text-left text-[15px] text-foreground/80 transition-colors hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:min-h-[38px] lg:text-sm";
+  "flex min-h-[44px] w-full items-center gap-2.5 rounded-lg px-3 text-left text-[15px] text-foreground transition-colors hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:min-h-[38px] lg:text-sm";
 const rowActive = "bg-sidebar-accent font-medium text-foreground";
 
 export function Brand() {
@@ -51,7 +51,7 @@ function SidebarBody({
       New chat
     </>
   );
-  const newChatClass = cn(row, "border border-border bg-card font-medium text-foreground hover:bg-card hover:border-foreground/30");
+  const newChatClass = cn(row, "border border-border bg-card font-medium text-foreground hover:bg-card hover:border-[#9C988C]");
 
   return (
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
@@ -135,12 +135,12 @@ function SidebarBody({
           </span>
           <span className="min-w-0 flex-1">
             <span className="block truncate font-medium text-foreground">{currentUser.name}</span>
-            <span className="block text-xs text-muted-foreground">
+            <span className="block text-xs text-[#5F5E59]">
               {currentUser.grade === "K" ? "Kindergarten" : `Grade ${currentUser.grade}`}
             </span>
           </span>
         </Link>
-        <button type="button" className={cn(row, "text-muted-foreground")} onClick={onLogout}>
+        <button type="button" className={cn(row, "text-[#5F5E59]")} onClick={onLogout}>
           <LogOut className="h-4 w-4 shrink-0" />
           Switch User
         </button>

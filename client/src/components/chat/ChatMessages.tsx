@@ -67,8 +67,6 @@ export default function ChatMessages({
     );
   }
 
-  if (messages.length === 0 && !isStreaming) return <Greeting name={currentUser.name} />;
-
   return (
     <div className="h-full overflow-y-auto scroll-smooth">
       <div className="mx-auto w-full max-w-[720px] space-y-6 px-4 py-6 sm:px-6 sm:py-8">
@@ -102,6 +100,18 @@ export default function ChatMessages({
             <div className="min-w-0 flex-1">
               <MessageContent streaming content={streamingContent} className="text-[15.5px] leading-7" />
             </div>
+          </div>
+        )}
+
+        {isStreaming && !streamingContent && (
+          <div className="flex items-center gap-3 text-muted-foreground" role="status">
+            <TutorMark />
+            <span className="flex gap-1" aria-hidden>
+              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-muted-foreground" />
+              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-muted-foreground" style={{ animationDelay: "0.1s" }} />
+              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-muted-foreground" style={{ animationDelay: "0.2s" }} />
+            </span>
+            <span className="text-sm">StudyBuddy is thinking...</span>
           </div>
         )}
 

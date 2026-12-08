@@ -27,7 +27,6 @@ interface MessageInputProps {
 
 export default function MessageInput({ chatId, currentUser, onChatCreated, onStreamingUpdate }: MessageInputProps) {
   const [message, setMessage] = useState("");
-  const [isTyping, setIsTyping] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [uploadedImageUrl, setUploadedImageUrl] = useState<string | null>(null);
   const queryClient = useQueryClient();
@@ -384,18 +383,7 @@ export default function MessageInput({ chatId, currentUser, onChatCreated, onStr
   return (
     <div className="px-3 pb-3 pt-1 sm:px-6 sm:pb-4">
       <div className="mx-auto w-full max-w-[720px]">
-        {isTyping && (
-          <div className="mb-2 flex items-center gap-2 px-1 text-sm text-muted-foreground" role="status">
-            <span className="flex gap-1">
-              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-muted-foreground/60" />
-              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-muted-foreground/60" style={{ animationDelay: "0.1s" }} />
-              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-muted-foreground/60" style={{ animationDelay: "0.2s" }} />
-            </span>
-            StudyBuddy is thinking...
-          </div>
-        )}
-
-        <div className="rounded-2xl border border-border bg-card shadow-[0_2px_12px_rgba(28,28,26,0.06)] transition-colors focus-within:border-foreground/30">
+        <div className="rounded-2xl border border-border bg-card shadow-[0_2px_12px_rgba(28,28,26,0.06)] transition-colors focus-within:border-[#9C988C]">
           {uploadedImageUrl && (
             <div className="mx-3 mt-3 flex items-center justify-between rounded-lg bg-muted px-3 py-2 text-sm">
               <span className="flex items-center gap-2">
@@ -435,7 +423,7 @@ export default function MessageInput({ chatId, currentUser, onChatCreated, onStr
               onComplete={handleUploadComplete}
               buttonClassName={toolButton}
             >
-              <Camera className="h-5 w-5" aria-label="Add a homework photo" />
+              <Camera className="!h-5 !w-5" aria-label="Add a homework photo" />
             </ObjectUploader>
 
             {speechSupported && (
@@ -445,7 +433,7 @@ export default function MessageInput({ chatId, currentUser, onChatCreated, onStr
                 className={isListening ? `${toolButton} bg-destructive text-destructive-foreground hover:bg-destructive hover:text-destructive-foreground` : toolButton}
                 title={isListening ? "Stop listening" : "Start voice input"}
               >
-                {isListening ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
+                {isListening ? <MicOff className="!h-5 !w-5" /> : <Mic className="!h-5 !w-5" />}
               </Button>
             )}
 
@@ -460,7 +448,7 @@ export default function MessageInput({ chatId, currentUser, onChatCreated, onStr
               {isSubmitting ? (
                 <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
               ) : (
-                <ArrowUp className="h-5 w-5" />
+                <ArrowUp className="!h-5 !w-5" />
               )}
             </Button>
           </div>

@@ -341,4 +341,5 @@ html, body {
 .rich-message-content .katex-display {
   max-width: 100%;
   overflow-x: auto;
+  overflow-y: hidden;
 }

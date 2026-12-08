@@ -92,7 +92,7 @@ export default function QuizSelector({ currentUser, onQuizSelect }: QuizSelector
           variant="ghost"
           className="h-11 rounded-full px-3 font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
         >
-          <Brain className="mr-1.5 h-5 w-5" />
+          <Brain className="mr-1.5 !h-5 !w-5" />
           Pop Quiz
         </Button>
       </DialogTrigger>
@@ -112,7 +112,7 @@ export default function QuizSelector({ currentUser, onQuizSelect }: QuizSelector
             return (
               <Card 
                 key={topic.id}
-                className="cursor-pointer shadow-none transition-colors hover:border-foreground/30"
+                className="cursor-pointer shadow-none transition-colors hover:border-[#9C988C]"
                 onClick={() => !isGenerating && generateQuizQuestion(topic.id, topic.name)}
               >
                 <CardHeader className="pb-3">
