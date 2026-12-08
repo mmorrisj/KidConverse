@@ -63,6 +63,16 @@ const tapeDiagramSchema = z.object({
   total: z.string().min(1).max(12).optional(),
 });
 
+const longDivisionSchema = z.object({
+  type: z.literal("long_division"),
+  dividend: z.number().int().min(1).max(99999),
+  divisor: z.number().int().min(2).max(99),
+  // How many divide-multiply-subtract cycles to show. 0 draws just the
+  // bracket; omitted shows the whole worked example. The drawing computes
+  // every digit itself, so the spec never carries an answer.
+  throughStep: z.number().int().min(0).max(5).optional(),
+});
+
 // Keeps axis labels to at most four characters.
 const gridBound = z.number().int().min(-100).max(100);
 
@@ -91,6 +101,7 @@ export const visualSpecSchema = z
     placeValueSchema,
     tapeDiagramSchema,
     coordinateGridSchema,
+    longDivisionSchema,
   ])
   .superRefine((spec, ctx) => {
     const fail = (message: string) => ctx.addIssue({ code: z.ZodIssueCode.custom, message });
@@ -133,6 +144,10 @@ export const visualSpecSchema = z
       }
     }
 
+    if (spec.type === "long_division") {
+      if (spec.dividend < spec.divisor) fail("dividend must be at least the divisor");
+    }
+
     if (spec.type === "coordinate_grid") {
       if (spec.xMin >= spec.xMax || spec.yMin >= spec.yMax) return fail("min must be below max");
       if (spec.xMax - spec.xMin > MAX_GRID_SPAN || spec.yMax - spec.yMin > MAX_GRID_SPAN) {
@@ -155,6 +170,7 @@ export type AreaModelSpec = Extract<VisualSpec, { type: "area_model" }>;
 export type PlaceValueSpec = Extract<VisualSpec, { type: "place_value" }>;
 export type TapeDiagramSpec = Extract<VisualSpec, { type: "tape_diagram" }>;
 export type CoordinateGridSpec = Extract<VisualSpec, { type: "coordinate_grid" }>;
+export type LongDivisionSpec = Extract<VisualSpec, { type: "long_division" }>;
 
 const DENOMINATOR_WORDS: Record<number, string> = {
   2: "halves",
@@ -205,6 +221,12 @@ export function describeVisual(spec: VisualSpec): string {
       const list = spec.points.map((p) => `(${p.x}, ${p.y})`).join(", ");
       return `Coordinate grid with ${n} ${n === 1 ? "point" : "points"}: ${list}`;
     }
+    case "long_division": {
+      const main = `Long division of ${spec.dividend} by ${spec.divisor}`;
+      if (spec.throughStep === undefined) return `${main}, worked out step by step`;
+      if (spec.throughStep === 0) return `${main}, set up and ready to start`;
+      return `${main}, first ${spec.throughStep} ${spec.throughStep === 1 ? "step" : "steps"} shown`;
+    }
   }
 }
 
@@ -226,6 +248,7 @@ const VISUAL_TYPES = [
   "place_value",
   "tape_diagram",
   "coordinate_grid",
+  "long_division",
 ];
 const VISUAL_FENCE = "```visual";
 // Tolerates what models actually write: indentation, text before the fence,

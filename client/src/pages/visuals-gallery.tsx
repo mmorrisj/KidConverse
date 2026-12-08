@@ -85,6 +85,18 @@ const SECTIONS: { title: string; specs: unknown[] }[] = [
       { type: "coordinate_grid", xMin: 2, xMax: 8, yMin: 3, yMax: 9, points: [{ x: 4, y: 5 }] },
     ],
   },
+  {
+    title: "Long division",
+    specs: [
+      { type: "long_division", dividend: 84, divisor: 4 },
+      { type: "long_division", dividend: 84, divisor: 4, throughStep: 0 },
+      { type: "long_division", dividend: 84, divisor: 4, throughStep: 1 },
+      { type: "long_division", dividend: 126, divisor: 3 },
+      { type: "long_division", dividend: 7425, divisor: 6 },
+      { type: "long_division", dividend: 985, divisor: 24 },
+      { type: "long_division", dividend: 50, divisor: 7 },
+    ],
+  },
 ];
 
 function Bubble({ children }: { children: React.ReactNode }) {
