@@ -49,13 +49,49 @@ interface CRPayload {
   }>;
 }
 
+const SUBJECTS = [
+  { value: "mathematics", label: "Math" },
+  { value: "science", label: "Science" },
+  { value: "english", label: "English" },
+  { value: "history", label: "History" },
+  { value: "health", label: "Health & PE" },
+];
+
+interface MasteryEntry {
+  ewma: number;
+  count: number;
+  lastAttempt: string;
+}
+
+// How a topic card labels the student's progress on that standard.
+function masteryBadge(entry?: MasteryEntry): { label: string; className: string } {
+  if (!entry || entry.count === 0) {
+    return { label: "New", className: "bg-muted text-muted-foreground" };
+  }
+  if (entry.ewma >= 0.8) {
+    return { label: "Strong", className: "bg-accent text-primary" };
+  }
+  return { label: "Practicing", className: "border border-[#EBD9A7] bg-[#FDF6E3] text-[#8A6D1A]" };
+}
+
+function groupByStrand(standards: SolStandard[]): Array<[string, SolStandard[]]> {
+  const map = new Map<string, SolStandard[]>();
+  for (const standard of standards) {
+    const list = map.get(standard.strand) ?? [];
+    list.push(standard);
+    map.set(standard.strand, list);
+  }
+  return Array.from(map.entries());
+}
+
 export default function SOLAssessment({ currentUser, onLogout }: SOLAssessmentProps) {
   const { toast } = useToast();
   const [selectedSubject, setSelectedSubject] = useState<string>("");
   const [selectedStandard, setSelectedStandard] = useState<string>("");
   const [selectedItemType, setSelectedItemType] = useState<ItemType>("MCQ");
   const [selectedDifficulty, setSelectedDifficulty] = useState<string>("medium");
-  const [numberOfQuestions, setNumberOfQuestions] = useState<number>(1);
+  const [numberOfQuestions, setNumberOfQuestions] = useState<number>(5);
+  const [showOptions, setShowOptions] = useState(false);
   const [currentItem, setCurrentItem] = useState<AssessmentItem | null>(null);
   const [userResponse, setUserResponse] = useState<string>("");
   const [showResults, setShowResults] = useState(false);
@@ -79,7 +115,16 @@ export default function SOLAssessment({ currentUser, onLogout }: SOLAssessmentPr
       }
       return response.json();
     },
-    enabled: !!selectedSubject,
+  });
+
+  // Per-standard progress for the topic cards (EWMA of recent attempt scores)
+  const { data: mastery = {} } = useQuery<Record<string, MasteryEntry>>({
+    queryKey: ["/api/sol/mastery", currentUser.id],
+    queryFn: async () => {
+      const response = await fetch(`/api/sol/mastery/${currentUser.id}`);
+      if (!response.ok) throw new Error("Failed to fetch mastery data");
+      return response.json();
+    },
   });
 
   // Spaced repetition: previously missed questions that are due for another try
@@ -174,24 +219,10 @@ export default function SOLAssessment({ currentUser, onLogout }: SOLAssessmentPr
     },
   });
 
-  const handleGenerateItem = () => {
-    console.log("Generate button clicked", { 
-      selectedStandard, 
-      selectedSubject, 
-      standardsLength: standards.length,
-      selectedItemType,
-      selectedDifficulty,
-      numberOfQuestions
-    });
-    
-    if (!selectedStandard) {
-      toast({
-        title: "Error",
-        description: "Please select a standard first",
-        variant: "destructive",
-      });
-      return;
-    }
+  // Tapping a topic card starts a question set right away with the current options.
+  const handlePickTopic = (standardId: string) => {
+    if (generateItemMutation.isPending) return;
+    setSelectedStandard(standardId);
 
     // Reset state for new question set
     setQuestionQueue([]);
@@ -203,7 +234,7 @@ export default function SOLAssessment({ currentUser, onLogout }: SOLAssessmentPr
 
     // Generate first question
     generateItemMutation.mutate({
-      standardId: selectedStandard,
+      standardId,
       itemType: selectedItemType,
       difficulty: selectedDifficulty,
     });
@@ -298,7 +329,9 @@ export default function SOLAssessment({ currentUser, onLogout }: SOLAssessmentPr
         </CardHeader>
         <CardContent>
           <div className="mb-4">
-            <p className="mb-2 text-sm text-muted-foreground">Standard: {currentItem.solId}</p>
+            <p className="mb-2 text-sm text-muted-foreground">
+              {standards.find((s) => s.id === currentItem.solId)?.description ?? `Standard ${currentItem.solId}`}
+            </p>
             <p className="text-base leading-relaxed">{currentItem.stem}</p>
           </div>
 
@@ -437,102 +470,131 @@ export default function SOLAssessment({ currentUser, onLogout }: SOLAssessmentPr
         {!currentItem && (
           <Card className="mb-6">
             <CardHeader>
-              <CardTitle className="text-lg">Pick a question</CardTitle>
+              <div className="flex items-center justify-between gap-2">
+                <CardTitle className="text-lg">Pick a topic to practice</CardTitle>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowOptions((v) => !v)}
+                  aria-expanded={showOptions}
+                >
+                  Options {showOptions ? "▴" : "▾"}
+                </Button>
+              </div>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <Label>Subject</Label>
-                  <Select value={selectedSubject} onValueChange={setSelectedSubject}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Choose subject" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="mathematics">Mathematics</SelectItem>
-                      <SelectItem value="science">Science</SelectItem>
-                      <SelectItem value="english">English Language Arts</SelectItem>
-                      <SelectItem value="history">History & Social Science</SelectItem>
-                      <SelectItem value="health">Health & Physical Education</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div>
-                  <Label>Question Type</Label>
-                  <Select value={selectedItemType} onValueChange={(value) => setSelectedItemType(value as ItemType)}>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="MCQ">Multiple Choice</SelectItem>
-                      <SelectItem value="FIB">Fill in the Blank</SelectItem>
-                      <SelectItem value="CR">Constructed Response</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-
-              {selectedSubject && (
-                <div>
-                  <Label>Standard ({standards.length} available)</Label>
-                  <Select value={selectedStandard} onValueChange={setSelectedStandard}>
-                    <SelectTrigger>
-                      <SelectValue placeholder={standards.length > 0 ? "Choose a standard" : "Loading standards..."} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {standards.length > 0 ? (
-                        standards.map((standard) => (
-                          <SelectItem key={standard.id} value={standard.id}>
-                            {standard.id}: {standard.description.substring(0, 60)}...
-                          </SelectItem>
-                        ))
-                      ) : (
-                        <SelectItem value="no-standards" disabled>No standards available for Grade {currentUser.grade}</SelectItem>
-                      )}
-                    </SelectContent>
-                  </Select>
+              {showOptions && (
+                <div className="grid grid-cols-1 gap-4 rounded-xl bg-muted p-4 sm:grid-cols-3">
+                  <div>
+                    <Label>Question Type</Label>
+                    <Select value={selectedItemType} onValueChange={(value) => setSelectedItemType(value as ItemType)}>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="MCQ">Multiple Choice</SelectItem>
+                        <SelectItem value="FIB">Fill in the Blank</SelectItem>
+                        <SelectItem value="CR">Written Answer</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label>Difficulty</Label>
+                    <Select value={selectedDifficulty} onValueChange={setSelectedDifficulty}>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="easy">Easy</SelectItem>
+                        <SelectItem value="medium">Medium</SelectItem>
+                        <SelectItem value="hard">Hard</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label>Questions</Label>
+                    <Select value={numberOfQuestions.toString()} onValueChange={(value) => setNumberOfQuestions(parseInt(value))}>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="1">1 Question</SelectItem>
+                        <SelectItem value="2">2 Questions</SelectItem>
+                        <SelectItem value="3">3 Questions</SelectItem>
+                        <SelectItem value="5">5 Questions</SelectItem>
+                        <SelectItem value="10">10 Questions</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </div>
               )}
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <Label>Difficulty</Label>
-                  <Select value={selectedDifficulty} onValueChange={setSelectedDifficulty}>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="easy">Easy</SelectItem>
-                      <SelectItem value="medium">Medium</SelectItem>
-                      <SelectItem value="hard">Hard</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div>
-                  <Label>Number of Questions</Label>
-                  <Select value={numberOfQuestions.toString()} onValueChange={(value) => setNumberOfQuestions(parseInt(value))}>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="1">1 Question</SelectItem>
-                      <SelectItem value="2">2 Questions</SelectItem>
-                      <SelectItem value="3">3 Questions</SelectItem>
-                      <SelectItem value="5">5 Questions</SelectItem>
-                      <SelectItem value="10">10 Questions</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
+              <div className="flex flex-wrap gap-2" role="group" aria-label="Subject">
+                {SUBJECTS.map((subject) => {
+                  const active = selectedSubject === subject.value;
+                  return (
+                    <button
+                      type="button"
+                      key={subject.value}
+                      onClick={() => {
+                        setSelectedSubject(subject.value);
+                        setSelectedStandard("");
+                      }}
+                      aria-pressed={active}
+                      className={`rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
+                        active
+                          ? "border-primary bg-accent text-primary"
+                          : "border-border hover:bg-muted"
+                      }`}
+                    >
+                      {subject.label}
+                    </button>
+                  );
+                })}
               </div>
 
-              <Button
-                onClick={handleGenerateItem}
-                disabled={!selectedStandard || generateItemMutation.isPending}
-                className="w-full"
-              >
-                {generateItemMutation.isPending ? "Generating Question..." : "Generate Question"}
-              </Button>
+              {!selectedSubject && (
+                <p className="text-sm text-muted-foreground">
+                  Choose a subject to see your topics. The tag on each card shows how you're doing.
+                </p>
+              )}
+
+              {selectedSubject && standards.length === 0 && (
+                <p className="rounded-xl border border-border px-4 py-3 text-sm text-muted-foreground">
+                  No topics available for Grade {currentUser.grade} yet.
+                </p>
+              )}
+
+              {selectedSubject &&
+                groupByStrand(standards).map(([strand, strandStandards]) => (
+                  <div key={strand}>
+                    <h3 className="mb-2 mt-2 text-sm font-semibold text-muted-foreground">{strand}</h3>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      {strandStandards.map((standard) => {
+                        const badge = masteryBadge(mastery[standard.id]);
+                        const isGenerating =
+                          generateItemMutation.isPending && selectedStandard === standard.id;
+                        return (
+                          <button
+                            type="button"
+                            key={standard.id}
+                            onClick={() => handlePickTopic(standard.id)}
+                            disabled={generateItemMutation.isPending}
+                            className="flex w-full flex-col gap-2 rounded-xl border border-border bg-card p-4 text-left transition-colors hover:border-primary disabled:opacity-60"
+                          >
+                            <span className="text-sm leading-snug">{standard.description}</span>
+                            <span className="flex items-center gap-2">
+                              <span className={`rounded-full px-2 py-0.5 text-xs ${badge.className}`}>
+                                {isGenerating ? "Making your question…" : badge.label}
+                              </span>
+                              <span className="text-xs text-muted-foreground">{standard.id}</span>
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
             </CardContent>
           </Card>
         )}
