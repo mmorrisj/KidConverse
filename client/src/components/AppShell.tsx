@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { ClipboardCheck, LogOut, Menu, MessageCircle, Plus } from "lucide-react";
+import { ClipboardCheck, Layers, LogOut, Menu, MessageCircle, Plus } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import type { Chat, User } from "@shared/schema";
@@ -90,6 +90,14 @@ function SidebarBody({
         >
           <ClipboardCheck className="h-4 w-4 shrink-0" />
           SOL practice
+        </Link>
+        <Link
+          href="/flashcards"
+          className={cn(row, location === "/flashcards" && rowActive)}
+          onClick={onNavigate}
+        >
+          <Layers className="h-4 w-4 shrink-0" />
+          Flashcards
         </Link>
       </nav>
 

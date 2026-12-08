@@ -1,0 +1,650 @@
+[
+  {
+    "deck": {
+      "id": "us-states-capitals",
+      "title": "U.S. States & Capitals",
+      "subject": "geography",
+      "gradeBand": "3-8",
+      "description": "Name the capital city of each of the 50 U.S. states.",
+      "emoji": "🗽"
+    },
+    "cards": [
+      {
+        "id": "us-states-capitals:alabama",
+        "deckId": "us-states-capitals",
+        "front": "What is the capital of Alabama?",
+        "back": "Montgomery",
+        "hint": null,
+        "sortOrder": 0
+      },
+      {
+        "id": "us-states-capitals:alaska",
+        "deckId": "us-states-capitals",
+        "front": "What is the capital of Alaska?",
+        "back": "Juneau",
+        "hint": null,
+        "sortOrder": 1
+      },
+      {
+        "id": "us-states-capitals:arizona",
+        "deckId": "us-states-capitals",
+        "front": "What is the capital of Arizona?",
+        "back": "Phoenix",
+        "hint": null,
+        "sortOrder": 2
+      },
+      {
+        "id": "us-states-capitals:arkansas",
+        "deckId": "us-states-capitals",
+        "front": "What is the capital of Arkansas?",
+        "back": "Little Rock",
+        "hint": null,
+        "sortOrder": 3
+      },
+      {
+        "id": "us-states-capitals:california",
+        "deckId": "us-states-capitals",
+        "front": "What is the capital of California?",
+        "back": "Sacramento",
+        "hint": null,
+        "sortOrder": 4
+      },
+      {
+        "id": "us-states-capitals:colorado",
+        "deckId": "us-states-capitals",
+        "front": "What is the capital of Colorado?",
+        "back": "Denver",
+        "hint": null,
+        "sortOrder": 5
+      },
+      {
+        "id": "us-states-capitals:connecticut",
+        "deckId": "us-states-capitals",
+        "front": "What is the capital of Connecticut?",
+        "back": "Hartford",
+        "hint": null,
+        "sortOrder": 6
+      },
+      {
+        "id": "us-states-capitals:delaware",
+        "deckId": "us-states-capitals",
+        "front": "What is the capital of Delaware?",
+        "back": "Dover",
+        "hint": null,
+        "sortOrder": 7
+      },
+      {
+        "id": "us-states-capitals:florida",
+        "deckId": "us-states-capitals",
+        "front": "What is the capital of Florida?",
+        "back": "Tallahassee",
+        "hint": null,
+        "sortOrder": 8
+      },
+      {
+        "id": "us-states-capitals:georgia",
+        "deckId": "us-states-capitals",
+        "front": "What is the capital of Georgia?",
+        "back": "Atlanta",
+        "hint": null,
+        "sortOrder": 9
+      },
+      {
+        "id": "us-states-capitals:hawaii",
+        "deckId": "us-states-capitals",
+        "front": "What is the capital of Hawaii?",
+        "back": "Honolulu",
+        "hint": null,
+        "sortOrder": 10
+      },
+      {
+        "id": "us-states-capitals:idaho",
+        "deckId": "us-states-capitals",
+        "front": "What is the capital of Idaho?",
+        "back": "Boise",
+        "hint": null,
+        "sortOrder": 11
+      },
+      {
+        "id": "us-states-capitals:illinois",
+        "deckId": "us-states-capitals",
+        "front": "What is the capital of Illinois?",
+        "back": "Springfield",
+        "hint": null,
+        "sortOrder": 12
+      },
+      {
+        "id": "us-states-capitals:indiana",
+        "deckId": "us-states-capitals",
+        "front": "What is the capital of Indiana?",
+        "back": "Indianapolis",
+        "hint": null,
+        "sortOrder": 13
+      },
+      {
+        "id": "us-states-capitals:iowa",
+        "deckId": "us-states-capitals",
+        "front": "What is the capital of Iowa?",
+        "back": "Des Moines",
+        "hint": null,
+        "sortOrder": 14
+      },
+      {
+        "id": "us-states-capitals:kansas",
+        "deckId": "us-states-capitals",
+        "front": "What is the capital of Kansas?",
+        "back": "Topeka",
+        "hint": null,
+        "sortOrder": 15
+      },
+      {
+        "id": "us-states-capitals:kentucky",
+        "deckId": "us-states-capitals",
+        "front": "What is the capital of Kentucky?",
+        "back": "Frankfort",
+        "hint": null,
+        "sortOrder": 16
+      },
+      {
+        "id": "us-states-capitals:louisiana",
+        "deckId": "us-states-capitals",
+        "front": "What is the capital of Louisiana?",
+        "back": "Baton Rouge",
+        "hint": null,
+        "sortOrder": 17
+      },
+      {
+        "id": "us-states-capitals:maine",
+        "deckId": "us-states-capitals",
+        "front": "What is the capital of Maine?",
+        "back": "Augusta",
+        "hint": null,
+        "sortOrder": 18
+      },
+      {
+        "id": "us-states-capitals:maryland",
+        "deckId": "us-states-capitals",
+        "front": "What is the capital of Maryland?",
+        "back": "Annapolis",
+        "hint": null,
+        "sortOrder": 19
+      },
+      {
+        "id": "us-states-capitals:massachusetts",
+        "deckId": "us-states-capitals",
+        "front": "What is the capital of Massachusetts?",
+        "back": "Boston",
+        "hint": null,
+        "sortOrder": 20
+      },
+      {
+        "id": "us-states-capitals:michigan",
+        "deckId": "us-states-capitals",
+        "front": "What is the capital of Michigan?",
+        "back": "Lansing",
+        "hint": null,
+        "sortOrder": 21
+      },
+      {
+        "id": "us-states-capitals:minnesota",
+        "deckId": "us-states-capitals",
+        "front": "What is the capital of Minnesota?",
+        "back": "Saint Paul",
+        "hint": null,
+        "sortOrder": 22
+      },
+      {
+        "id": "us-states-capitals:mississippi",
+        "deckId": "us-states-capitals",
+        "front": "What is the capital of Mississippi?",
+        "back": "Jackson",
+        "hint": null,
+        "sortOrder": 23
+      },
+      {
+        "id": "us-states-capitals:missouri",
+        "deckId": "us-states-capitals",
+        "front": "What is the capital of Missouri?",
+        "back": "Jefferson City",
+        "hint": null,
+        "sortOrder": 24
+      },
+      {
+        "id": "us-states-capitals:montana",
+        "deckId": "us-states-capitals",
+        "front": "What is the capital of Montana?",
+        "back": "Helena",
+        "hint": null,
+        "sortOrder": 25
+      },
+      {
+        "id": "us-states-capitals:nebraska",
+        "deckId": "us-states-capitals",
+        "front": "What is the capital of Nebraska?",
+        "back": "Lincoln",
+        "hint": null,
+        "sortOrder": 26
+      },
+      {
+        "id": "us-states-capitals:nevada",
+        "deckId": "us-states-capitals",
+        "front": "What is the capital of Nevada?",
+        "back": "Carson City",
+        "hint": null,
+        "sortOrder": 27
+      },
+      {
+        "id": "us-states-capitals:new-hampshire",
+        "deckId": "us-states-capitals",
+        "front": "What is the capital of New Hampshire?",
+        "back": "Concord",
+        "hint": null,
+        "sortOrder": 28
+      },
+      {
+        "id": "us-states-capitals:new-jersey",
+        "deckId": "us-states-capitals",
+        "front": "What is the capital of New Jersey?",
+        "back": "Trenton",
+        "hint": null,
+        "sortOrder": 29
+      },
+      {
+        "id": "us-states-capitals:new-mexico",
+        "deckId": "us-states-capitals",
+        "front": "What is the capital of New Mexico?",
+        "back": "Santa Fe",
+        "hint": null,
+        "sortOrder": 30
+      },
+      {
+        "id": "us-states-capitals:new-york",
+        "deckId": "us-states-capitals",
+        "front": "What is the capital of New York?",
+        "back": "Albany",
+        "hint": null,
+        "sortOrder": 31
+      },
+      {
+        "id": "us-states-capitals:north-carolina",
+        "deckId": "us-states-capitals",
+        "front": "What is the capital of North Carolina?",
+        "back": "Raleigh",
+        "hint": null,
+        "sortOrder": 32
+      },
+      {
+        "id": "us-states-capitals:north-dakota",
+        "deckId": "us-states-capitals",
+        "front": "What is the capital of North Dakota?",
+        "back": "Bismarck",
+        "hint": null,
+        "sortOrder": 33
+      },
+      {
+        "id": "us-states-capitals:ohio",
+        "deckId": "us-states-capitals",
+        "front": "What is the capital of Ohio?",
+        "back": "Columbus",
+        "hint": null,
+        "sortOrder": 34
+      },
+      {
+        "id": "us-states-capitals:oklahoma",
+        "deckId": "us-states-capitals",
+        "front": "What is the capital of Oklahoma?",
+        "back": "Oklahoma City",
+        "hint": null,
+        "sortOrder": 35
+      },
+      {
+        "id": "us-states-capitals:oregon",
+        "deckId": "us-states-capitals",
+        "front": "What is the capital of Oregon?",
+        "back": "Salem",
+        "hint": null,
+        "sortOrder": 36
+      },
+      {
+        "id": "us-states-capitals:pennsylvania",
+        "deckId": "us-states-capitals",
+        "front": "What is the capital of Pennsylvania?",
+        "back": "Harrisburg",
+        "hint": null,
+        "sortOrder": 37
+      },
+      {
+        "id": "us-states-capitals:rhode-island",
+        "deckId": "us-states-capitals",
+        "front": "What is the capital of Rhode Island?",
+        "back": "Providence",
+        "hint": null,
+        "sortOrder": 38
+      },
+      {
+        "id": "us-states-capitals:south-carolina",
+        "deckId": "us-states-capitals",
+        "front": "What is the capital of South Carolina?",
+        "back": "Columbia",
+        "hint": null,
+        "sortOrder": 39
+      },
+      {
+        "id": "us-states-capitals:south-dakota",
+        "deckId": "us-states-capitals",
+        "front": "What is the capital of South Dakota?",
+        "back": "Pierre",
+        "hint": null,
+        "sortOrder": 40
+      },
+      {
+        "id": "us-states-capitals:tennessee",
+        "deckId": "us-states-capitals",
+        "front": "What is the capital of Tennessee?",
+        "back": "Nashville",
+        "hint": null,
+        "sortOrder": 41
+      },
+      {
+        "id": "us-states-capitals:texas",
+        "deckId": "us-states-capitals",
+        "front": "What is the capital of Texas?",
+        "back": "Austin",
+        "hint": null,
+        "sortOrder": 42
+      },
+      {
+        "id": "us-states-capitals:utah",
+        "deckId": "us-states-capitals",
+        "front": "What is the capital of Utah?",
+        "back": "Salt Lake City",
+        "hint": null,
+        "sortOrder": 43
+      },
+      {
+        "id": "us-states-capitals:vermont",
+        "deckId": "us-states-capitals",
+        "front": "What is the capital of Vermont?",
+        "back": "Montpelier",
+        "hint": null,
+        "sortOrder": 44
+      },
+      {
+        "id": "us-states-capitals:virginia",
+        "deckId": "us-states-capitals",
+        "front": "What is the capital of Virginia?",
+        "back": "Richmond",
+        "hint": null,
+        "sortOrder": 45
+      },
+      {
+        "id": "us-states-capitals:washington",
+        "deckId": "us-states-capitals",
+        "front": "What is the capital of Washington?",
+        "back": "Olympia",
+        "hint": null,
+        "sortOrder": 46
+      },
+      {
+        "id": "us-states-capitals:west-virginia",
+        "deckId": "us-states-capitals",
+        "front": "What is the capital of West Virginia?",
+        "back": "Charleston",
+        "hint": null,
+        "sortOrder": 47
+      },
+      {
+        "id": "us-states-capitals:wisconsin",
+        "deckId": "us-states-capitals",
+        "front": "What is the capital of Wisconsin?",
+        "back": "Madison",
+        "hint": null,
+        "sortOrder": 48
+      },
+      {
+        "id": "us-states-capitals:wyoming",
+        "deckId": "us-states-capitals",
+        "front": "What is the capital of Wyoming?",
+        "back": "Cheyenne",
+        "hint": null,
+        "sortOrder": 49
+      }
+    ]
+  },
+  {
+    "deck": {
+      "id": "multiplication-facts",
+      "title": "Multiplication Facts (6s–12s)",
+      "subject": "mathematics",
+      "gradeBand": "3-5",
+      "description": "The trickiest times-table facts, from the 6s through the 12s.",
+      "emoji": "✖️"
+    },
+    "cards": [
+      {
+        "id": "multiplication-facts:6x6",
+        "deckId": "multiplication-facts",
+        "front": "6 × 6 = ?",
+        "back": "36",
+        "hint": null,
+        "sortOrder": 0
+      },
+      {
+        "id": "multiplication-facts:6x7",
+        "deckId": "multiplication-facts",
+        "front": "6 × 7 = ?",
+        "back": "42",
+        "hint": null,
+        "sortOrder": 1
+      },
+      {
+        "id": "multiplication-facts:6x8",
+        "deckId": "multiplication-facts",
+        "front": "6 × 8 = ?",
+        "back": "48",
+        "hint": null,
+        "sortOrder": 2
+      },
+      {
+        "id": "multiplication-facts:6x9",
+        "deckId": "multiplication-facts",
+        "front": "6 × 9 = ?",
+        "back": "54",
+        "hint": null,
+        "sortOrder": 3
+      },
+      {
+        "id": "multiplication-facts:6x10",
+        "deckId": "multiplication-facts",
+        "front": "6 × 10 = ?",
+        "back": "60",
+        "hint": null,
+        "sortOrder": 4
+      },
+      {
+        "id": "multiplication-facts:6x11",
+        "deckId": "multiplication-facts",
+        "front": "6 × 11 = ?",
+        "back": "66",
+        "hint": null,
+        "sortOrder": 5
+      },
+      {
+        "id": "multiplication-facts:6x12",
+        "deckId": "multiplication-facts",
+        "front": "6 × 12 = ?",
+        "back": "72",
+        "hint": null,
+        "sortOrder": 6
+      },
+      {
+        "id": "multiplication-facts:7x7",
+        "deckId": "multiplication-facts",
+        "front": "7 × 7 = ?",
+        "back": "49",
+        "hint": null,
+        "sortOrder": 7
+      },
+      {
+        "id": "multiplication-facts:7x8",
+        "deckId": "multiplication-facts",
+        "front": "7 × 8 = ?",
+        "back": "56",
+        "hint": null,
+        "sortOrder": 8
+      },
+      {
+        "id": "multiplication-facts:7x9",
+        "deckId": "multiplication-facts",
+        "front": "7 × 9 = ?",
+        "back": "63",
+        "hint": null,
+        "sortOrder": 9
+      },
+      {
+        "id": "multiplication-facts:7x10",
+        "deckId": "multiplication-facts",
+        "front": "7 × 10 = ?",
+        "back": "70",
+        "hint": null,
+        "sortOrder": 10
+      },
+      {
+        "id": "multiplication-facts:7x11",
+        "deckId": "multiplication-facts",
+        "front": "7 × 11 = ?",
+        "back": "77",
+        "hint": null,
+        "sortOrder": 11
+      },
+      {
+        "id": "multiplication-facts:7x12",
+        "deckId": "multiplication-facts",
+        "front": "7 × 12 = ?",
+        "back": "84",
+        "hint": null,
+        "sortOrder": 12
+      },
+      {
+        "id": "multiplication-facts:8x8",
+        "deckId": "multiplication-facts",
+        "front": "8 × 8 = ?",
+        "back": "64",
+        "hint": null,
+        "sortOrder": 13
+      },
+      {
+        "id": "multiplication-facts:8x9",
+        "deckId": "multiplication-facts",
+        "front": "8 × 9 = ?",
+        "back": "72",
+        "hint": null,
+        "sortOrder": 14
+      },
+      {
+        "id": "multiplication-facts:8x10",
+        "deckId": "multiplication-facts",
+        "front": "8 × 10 = ?",
+        "back": "80",
+        "hint": null,
+        "sortOrder": 15
+      },
+      {
+        "id": "multiplication-facts:8x11",
+        "deckId": "multiplication-facts",
+        "front": "8 × 11 = ?",
+        "back": "88",
+        "hint": null,
+        "sortOrder": 16
+      },
+      {
+        "id": "multiplication-facts:8x12",
+        "deckId": "multiplication-facts",
+        "front": "8 × 12 = ?",
+        "back": "96",
+        "hint": null,
+        "sortOrder": 17
+      },
+      {
+        "id": "multiplication-facts:9x9",
+        "deckId": "multiplication-facts",
+        "front": "9 × 9 = ?",
+        "back": "81",
+        "hint": null,
+        "sortOrder": 18
+      },
+      {
+        "id": "multiplication-facts:9x10",
+        "deckId": "multiplication-facts",
+        "front": "9 × 10 = ?",
+        "back": "90",
+        "hint": null,
+        "sortOrder": 19
+      },
+      {
+        "id": "multiplication-facts:9x11",
+        "deckId": "multiplication-facts",
+        "front": "9 × 11 = ?",
+        "back": "99",
+        "hint": null,
+        "sortOrder": 20
+      },
+      {
+        "id": "multiplication-facts:9x12",
+        "deckId": "multiplication-facts",
+        "front": "9 × 12 = ?",
+        "back": "108",
+        "hint": null,
+        "sortOrder": 21
+      },
+      {
+        "id": "multiplication-facts:10x10",
+        "deckId": "multiplication-facts",
+        "front": "10 × 10 = ?",
+        "back": "100",
+        "hint": null,
+        "sortOrder": 22
+      },
+      {
+        "id": "multiplication-facts:10x11",
+        "deckId": "multiplication-facts",
+        "front": "10 × 11 = ?",
+        "back": "110",
+        "hint": null,
+        "sortOrder": 23
+      },
+      {
+        "id": "multiplication-facts:10x12",
+        "deckId": "multiplication-facts",
+        "front": "10 × 12 = ?",
+        "back": "120",
+        "hint": null,
+        "sortOrder": 24
+      },
+      {
+        "id": "multiplication-facts:11x11",
+        "deckId": "multiplication-facts",
+        "front": "11 × 11 = ?",
+        "back": "121",
+        "hint": null,
+        "sortOrder": 25
+      },
+      {
+        "id": "multiplication-facts:11x12",
+        "deckId": "multiplication-facts",
+        "front": "11 × 12 = ?",
+        "back": "132",
+        "hint": null,
+        "sortOrder": 26
+      },
+      {
+        "id": "multiplication-facts:12x12",
+        "deckId": "multiplication-facts",
+        "front": "12 × 12 = ?",
+        "back": "144",
+        "hint": null,
+        "sortOrder": 27
+      }
+    ]
+  }
+]

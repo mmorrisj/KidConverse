@@ -29,6 +29,13 @@ DATABASE_URL=postgresql://user:password@localhost:5439/studybuddy npx tsx server
 ```
 The seed upserts by standard id, so editing the JSON and re-running is safe. In-memory storage (no `DATABASE_URL`) loads the same file.
 
+### Flashcard Seed Data
+`data/flashcard-decks.json` holds the built-in flashcard decks (U.S. states & capitals, multiplication facts). Seed or re-seed Postgres with:
+```bash
+DATABASE_URL=postgresql://user:password@localhost:5439/studybuddy npx tsx server/seed-flashcards.ts
+```
+The seed upserts decks and cards by id and never touches student progress rows. In-memory storage loads the same file.
+
 ### Evals
 ```bash
 npm run eval                          # Run the full safety/pedagogy eval suite (costs OpenAI API calls)
@@ -70,6 +77,7 @@ Located in `shared/schema.ts`:
 - `users`: id, name, email, parentEmail, grade, createdAt
 - `chats`: id, title, userId, createdAt, updatedAt
 - `messages`: id, chatId, content, role, imageUrl, flagged, flagReason, createdAt
+- `flashcard_decks` / `flashcards` / `flashcard_progress`: built-in memorization decks and per-user Leitner-box spaced-repetition state (box 1-5, dueAt; unique on userId+cardId)
 
 Schema changes require `npm run db:push` against the running database.
 
@@ -80,7 +88,8 @@ Schema changes require `npm run db:push` against the running database.
 - **Main Components**:
   - `UserSelector`: User account selection/switching; asks "Are you <name>?" before opening an account. `lib/idle.ts` asks again after 30 minutes without taps or typing (`IDLE_LIMIT_MS`). Both are reminders, not locks
   - `pages/edit-profile.tsx` (`/profile`): edit name, grade and parent email via `PATCH /api/users/:id`; email is fixed. When `PARENT_PIN` is set the server requires it for every edit and for registration (`server/parentPin.ts`, 5 wrong tries locks that profile, or sign-up, for 15 minutes)
-  - `AppShell`: sidebar (brand, New chat, Chat / SOL practice links, recent chats, profile link, Switch User) around the chat, SOL practice and profile pages; a slide-over below the `lg` width
+  - `AppShell`: sidebar (brand, New chat, Chat / SOL practice / Flashcards links, recent chats, profile link, Switch User) around the chat, SOL practice, flashcards and profile pages; a slide-over below the `lg` width
+  - `pages/flashcards.tsx` (`/flashcards`): deck list with per-user stats, self-graded study sessions (due cards first, then new), and a session summary. Leitner scheduling lives in `server/services/flashcards.ts` behind the `IStorage` abstraction
   - `ChatMessages`: Message display with streaming support
   - `MessageInput`: Message composition with image upload
 
@@ -124,7 +133,8 @@ NODE_ENV=development             # Environment mode
 Multi-stage Dockerfile optimized for ARM64 (Raspberry Pi):
 - Production image runs as non-root user `studybuddy`
 - Health check on `/health` endpoint
-- Serves on port 5000
+- Serves on port 5000 inside the container; `docker-compose.yml` publishes it on host port 5050
+- On the Pi it is reachable at http://studybuddy.home (alias http://kidconverse.home) via the system Caddy reverse proxy (`/etc/caddy/Caddyfile` → `localhost:5050`); dnsmasq resolves `*.home` to the Pi. Redeploy with `docker compose up -d --build` — no Caddy change needed.
 
 ## Testing and Quality
 

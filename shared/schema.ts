@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, timestamp, integer, json, real, boolean } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, timestamp, integer, json, real, boolean, unique } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -120,3 +120,55 @@ export type AssessmentAttempt = typeof assessmentAttempts.$inferSelect;
 export type InsertSolStandard = z.infer<typeof insertSolStandardSchema>;
 export type InsertAssessmentItem = z.infer<typeof insertAssessmentItemSchema>;
 export type InsertAssessmentAttempt = z.infer<typeof insertAssessmentAttemptSchema>;
+
+// Flashcard Tables (memorization practice, e.g. states & capitals)
+export const flashcardDecks = pgTable("flashcard_decks", {
+  id: text("id").primaryKey(), // slug, e.g. "us-states-capitals"
+  title: text("title").notNull(),
+  subject: text("subject").notNull(), // e.g. "geography"
+  gradeBand: text("grade_band").notNull(), // e.g. "3-7"
+  description: text("description").notNull(),
+  emoji: text("emoji").notNull().default("🗂️"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const flashcards = pgTable("flashcards", {
+  id: text("id").primaryKey(), // "<deckId>:<slug>"
+  deckId: text("deck_id").notNull().references(() => flashcardDecks.id),
+  front: text("front").notNull(),
+  back: text("back").notNull(),
+  hint: text("hint"),
+  sortOrder: integer("sort_order").notNull().default(0),
+});
+
+// Leitner-box spaced repetition state, one row per user per card once seen.
+export const flashcardProgress = pgTable(
+  "flashcard_progress",
+  {
+    id: text("id").primaryKey().default(sql`gen_random_uuid()`),
+    userId: text("user_id").notNull().references(() => users.id),
+    cardId: text("card_id").notNull().references(() => flashcards.id),
+    box: integer("box").notNull().default(1), // 1 (learning) .. 5 (mastered)
+    dueAt: timestamp("due_at").notNull().defaultNow(),
+    lastResult: boolean("last_result"),
+    reviewCount: integer("review_count").notNull().default(0),
+    updatedAt: timestamp("updated_at").defaultNow(),
+  },
+  (table) => [unique().on(table.userId, table.cardId)],
+);
+
+export const insertFlashcardDeckSchema = createInsertSchema(flashcardDecks).omit({
+  createdAt: true,
+});
+export const insertFlashcardSchema = createInsertSchema(flashcards);
+export const insertFlashcardProgressSchema = createInsertSchema(flashcardProgress).omit({
+  id: true,
+  updatedAt: true,
+});
+
+export type FlashcardDeck = typeof flashcardDecks.$inferSelect;
+export type Flashcard = typeof flashcards.$inferSelect;
+export type FlashcardProgress = typeof flashcardProgress.$inferSelect;
+export type InsertFlashcardDeck = z.infer<typeof insertFlashcardDeckSchema>;
+export type InsertFlashcard = z.infer<typeof insertFlashcardSchema>;
+export type InsertFlashcardProgress = z.infer<typeof insertFlashcardProgressSchema>;

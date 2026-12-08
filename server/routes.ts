@@ -14,6 +14,7 @@ import {
 } from "./services/openai";
 import { moderateText, KID_FRIENDLY_REDIRECT } from "./services/moderation";
 import { countVisuals } from "@shared/visuals";
+import { listDecksWithStats, getSessionCards, recordReview } from "./services/flashcards";
 import { checkRateLimit } from "./rateLimit";
 import OpenAI from "openai";
 import { insertChatSchema, insertMessageSchema, insertUserSchema, updateUserSchema } from "@shared/schema";
@@ -785,6 +786,55 @@ Format your response as a complete question that I can ask directly to the stude
     } catch (error) {
       console.error("Error fetching assessment attempts:", error);
       res.status(500).json({ message: "Failed to fetch attempts" });
+    }
+  });
+
+  // Flashcard decks with per-user study stats
+  app.get("/api/flashcards/decks", async (req, res) => {
+    try {
+      const userId = req.query.userId as string;
+      if (!userId) {
+        return res.status(400).json({ message: "userId query parameter is required" });
+      }
+      res.json(await listDecksWithStats(userId));
+    } catch (error) {
+      console.error("Error fetching flashcard decks:", error);
+      res.status(500).json({ message: "Failed to fetch flashcard decks" });
+    }
+  });
+
+  // Cards for one study session (due reviews first, then new cards)
+  app.get("/api/flashcards/decks/:deckId/session", async (req, res) => {
+    try {
+      const userId = req.query.userId as string;
+      if (!userId) {
+        return res.status(400).json({ message: "userId query parameter is required" });
+      }
+      const limit = Math.min(50, Math.max(1, parseInt(req.query.limit as string) || 15));
+      res.json(await getSessionCards(req.params.deckId, userId, limit));
+    } catch (error) {
+      console.error("Error building flashcard session:", error);
+      res.status(500).json({ message: "Failed to build flashcard session" });
+    }
+  });
+
+  // Record a self-graded flashcard review
+  app.post("/api/flashcards/review", async (req, res) => {
+    try {
+      const { userId, cardId, correct } = req.body;
+      if (!userId || !cardId || typeof correct !== "boolean") {
+        return res
+          .status(400)
+          .json({ message: "userId, cardId, and correct (boolean) are required" });
+      }
+      const result = await recordReview(userId, cardId, correct);
+      if (!result) {
+        return res.status(404).json({ message: "Flashcard not found" });
+      }
+      res.json(result);
+    } catch (error) {
+      console.error("Error recording flashcard review:", error);
+      res.status(500).json({ message: "Failed to record review" });
     }
   });
 
