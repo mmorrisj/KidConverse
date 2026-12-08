@@ -60,4 +60,24 @@ describe("ChatMessages", () => {
     expect(sent.indexOf("first question")).toBeLessThan(sent.indexOf("second question"));
     expect(sent).toContain("Photo attached");
   });
+
+  it("shows when each message was sent, without needing to hover", () => {
+    const today = new Date();
+    today.setHours(15, 5, 0, 0);
+    const lastYear = new Date(today.getFullYear() - 1, 2, 9, 9, 30);
+    const shown = html({
+      chatId: "c1",
+      messages: [
+        { id: "m1", role: "user", content: "old question", createdAt: lastYear },
+        { id: "m2", role: "assistant", content: "new answer", createdAt: today },
+      ],
+    });
+    const times = [...shown.matchAll(/<time[^>]*dateTime="([^"]+)"[^>]*>([^<]+)<\/time>/g)];
+    expect(times.map((t) => t[1])).toEqual([lastYear.toISOString(), today.toISOString()]);
+    // An older message says which day; one from today gives only the time.
+    expect(times[0][2]).toMatch(/9/);
+    expect(times[0][2]).toMatch(/Mar/);
+    expect(times[1][2]).not.toMatch(/[A-Za-z]{3} \d/);
+    expect(times[1][2]).toMatch(/3:05|15:05/);
+  });
 });
