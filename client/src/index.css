@@ -123,7 +123,7 @@ html, body {
 }
 
 .rich-message-content code {
-  background-color: #f3f4f6;
+  background-color: var(--secondary);
   padding: 0.125rem 0.25rem;
   border-radius: 0.25rem;
   font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
@@ -211,8 +211,8 @@ html, body {
   }
 
   .rich-message-content code {
-    background-color: #f3f4f6;
-    color: #d97706;
+    background-color: var(--secondary);
+    color: var(--foreground);
     padding: 0.2rem 0.4rem;
     border-radius: 0.25rem;
     font-size: 0.875rem;
