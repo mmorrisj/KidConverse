@@ -110,12 +110,12 @@ export default function Register({ onSuccess, onBack }: RegisterProps) {
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Email Address</FormLabel>
+                  <FormLabel>Email Address (optional)</FormLabel>
                   <FormControl>
-                    <Input type="email" placeholder="your.email@example.com" {...field} />
+                    <Input type="email" placeholder="your.email@example.com" {...field} value={field.value ?? ''} />
                   </FormControl>
                   <FormDescription>
-                    Used to keep your profile unique.
+                    You can leave this empty — most kids don't have one!
                   </FormDescription>
                   <FormMessage />
                 </FormItem>

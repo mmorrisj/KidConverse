@@ -38,6 +38,10 @@ export class GmailEmailService implements EmailService {
       // Summaries and safety alerts go to the parent when a parent email is
       // on file; the student's own address is only a fallback.
       const recipient = user.parentEmail || user.email;
+      if (!recipient) {
+        console.log(`No parent or student email on file for ${user.name}; skipping daily summary.`);
+        return false;
+      }
 
       const chats = await storage.getChats(userId);
       const today = new Date();

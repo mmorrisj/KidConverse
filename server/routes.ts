@@ -80,12 +80,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const userData = insertUserSchema.parse(req.body);
       
-      // Check if user already exists (using ORM)
-      const existingUser = await orm.User.findByEmail(userData.email);
-      if (existingUser) {
-        return res.status(400).json({ 
-          message: "A user with this email already exists. Please use a different email." 
-        });
+      // Check if user already exists (email is optional now)
+      if (userData.email) {
+        const existingUser = await orm.User.findByEmail(userData.email);
+        if (existingUser) {
+          return res.status(400).json({
+            message: "A user with this email already exists. Please use a different email."
+          });
+        }
       }
 
       const user = await orm.User.create({
