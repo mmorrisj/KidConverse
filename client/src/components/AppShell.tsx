@@ -1,6 +1,6 @@
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { ClipboardCheck, Layers, LogOut, Menu, MessageCircle, Plus } from "lucide-react";
+import { ClipboardCheck, Layers, LogOut, Menu, MessageCircle, Plus, X } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import type { Chat, User } from "@shared/schema";
@@ -34,7 +34,7 @@ export function Brand() {
   );
 }
 
-/** The sidebar's contents. `onNavigate` runs after any choice, so the slide-over can close. */
+/** The sidebar's contents. `onNavigate` runs after any choice, so the slide-over can close; `onClose` adds a close button. */
 function SidebarBody({
   currentUser,
   onLogout,
@@ -43,7 +43,8 @@ function SidebarBody({
   selectedChatId,
   onSelectChat,
   onNavigate,
-}: Omit<AppShellProps, "children" | "title"> & { onNavigate: () => void }) {
+  onClose,
+}: Omit<AppShellProps, "children" | "title"> & { onNavigate: () => void; onClose?: () => void }) {
   const [location] = useLocation();
   const newChat = (
     <>
@@ -55,8 +56,18 @@ function SidebarBody({
 
   return (
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
-      <div className="px-4 pb-3 pt-5">
+      <div className="flex items-center justify-between px-4 pb-3 pt-5">
         <Brand />
+        {onClose && (
+          <button
+            type="button"
+            aria-label="Close menu"
+            className="-my-2 -mr-2 flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground hover:bg-sidebar-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            onClick={onClose}
+          >
+            <X className="h-5 w-5" />
+          </button>
+        )}
       </div>
 
       <div className="space-y-1 px-3">
@@ -160,6 +171,7 @@ function SidebarBody({
 /** Sidebar plus page area. The sidebar is fixed on wide screens and a slide-over on narrow ones. */
 export function AppShell({ title, children, ...sidebar }: AppShellProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
 
   return (
     <div className="flex h-dvh overflow-hidden bg-background text-foreground">
@@ -168,10 +180,18 @@ export function AppShell({ title, children, ...sidebar }: AppShellProps) {
       </aside>
 
       <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-        <SheetContent side="left" className="w-[280px] max-w-[85vw] border-r-0 p-0 [&>button]:hidden">
+        <SheetContent
+          side="left"
+          className="w-[280px] max-w-[85vw] border-r-0 p-0 [&>button]:hidden"
+          onCloseAutoFocus={(event) => {
+            // Put keyboard focus back on the button that opened the menu.
+            event.preventDefault();
+            menuButton.current?.focus();
+          }}
+        >
           <SheetTitle className="sr-only">Menu</SheetTitle>
           <SheetDescription className="sr-only">Chats, practice and your profile</SheetDescription>
-          <SidebarBody {...sidebar} onNavigate={() => setMenuOpen(false)} />
+          <SidebarBody {...sidebar} onNavigate={() => setMenuOpen(false)} onClose={() => setMenuOpen(false)} />
         </SheetContent>
       </Sheet>
 
@@ -179,6 +199,7 @@ export function AppShell({ title, children, ...sidebar }: AppShellProps) {
         <header className="flex h-12 shrink-0 items-center gap-1 border-b border-border px-2 lg:hidden">
           <button
             type="button"
+            ref={menuButton}
             aria-label="Open menu"
             className="flex h-11 w-11 items-center justify-center rounded-lg hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             onClick={() => setMenuOpen(true)}
