@@ -257,12 +257,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Send a message and get AI response (streaming)
   app.post("/api/chats/:chatId/messages", async (req, res) => {
     try {
-      const { content, imageUrl } = req.body;
+      const { content, imageUrl, context } = req.body;
       const chatId = req.params.chatId;
 
       if (!content || typeof content !== 'string') {
         return res.status(400).json({ message: "Message content is required" });
       }
+
+      // Optional quiz-help context (e.g. the SOL question the student is
+      // looking at). Injected into the system prompt for this reply only,
+      // never stored as a message.
+      const quizContext =
+        typeof context === 'string' && context.trim().length > 0
+          ? context.slice(0, 2000)
+          : undefined;
 
       // Filter user input for safety
       const filterResult = filterUserInput(content);
@@ -406,7 +414,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             chunk: chunk,
             content: aiResponseContent
           })}\n\n`);
-        }, masterySummary);
+        }, masterySummary, quizContext);
       } catch (aiError) {
         console.error("AI generation failed:", aiError);
         res.write(`data: ${JSON.stringify({

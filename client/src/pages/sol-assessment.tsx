@@ -1,5 +1,7 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
+import { HelpCircle, X } from "lucide-react";
+import { MessageContent } from "@/components/MessageContent";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -72,6 +74,192 @@ function masteryBadge(entry?: MasteryEntry): { label: string; className: string 
     return { label: "Strong", className: "bg-accent text-primary" };
   }
   return { label: "Practicing", className: "border border-[#EBD9A7] bg-[#FDF6E3] text-[#8A6D1A]" };
+}
+
+interface HelpTurn {
+  role: "user" | "assistant";
+  content: string;
+}
+
+// Inline helper under a quiz question: the student can ask what they don't
+// understand or request a quick lesson. It is a real StudyBuddy chat under
+// the hood (moderated both ways, visible in Recent chats and the parent
+// summary); the question is sent as context so the tutor explains the idea
+// without giving the answer away.
+function QuestionHelp({
+  currentUser,
+  item,
+  standardDescription,
+}: {
+  currentUser: User;
+  item: AssessmentItem;
+  standardDescription?: string;
+}) {
+  const { toast } = useToast();
+  const [open, setOpen] = useState(false);
+  const [turns, setTurns] = useState<HelpTurn[]>([]);
+  const [draft, setDraft] = useState("");
+  const [streamText, setStreamText] = useState("");
+  const [isStreaming, setIsStreaming] = useState(false);
+  const chatIdRef = useRef<string | null>(null);
+
+  const topic = standardDescription ?? "a quiz question";
+
+  const send = async (text: string) => {
+    const content = text.trim();
+    if (!content || isStreaming) return;
+    setIsStreaming(true);
+    setStreamText("");
+    setTurns((prev) => [...prev, { role: "user", content }]);
+    try {
+      if (!chatIdRef.current) {
+        const title = `Quiz help: ${topic.length > 40 ? `${topic.slice(0, 37)}...` : topic}`;
+        const chatResponse = await apiRequest("POST", "/api/chats", {
+          title,
+          userId: currentUser.id,
+        });
+        if (!chatResponse.ok) throw new Error("Couldn't start the helper");
+        chatIdRef.current = (await chatResponse.json()).id;
+      }
+
+      const context = `${standardDescription ? `Topic (Virginia SOL standard): ${standardDescription}\n` : ""}Quiz question the student is looking at: ${item.stem}`;
+      const response = await fetch(`/api/chats/${chatIdRef.current}/messages`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content, context }),
+      });
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || "Failed to send");
+      }
+
+      const reader = response.body?.getReader();
+      if (!reader) throw new Error("No response stream");
+      const decoder = new TextDecoder();
+      let full = "";
+      let buffered = "";
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffered += decoder.decode(value, { stream: true });
+        const lines = buffered.split("\n");
+        buffered = lines.pop() ?? "";
+        for (const line of lines) {
+          if (!line.startsWith("data: ")) continue;
+          try {
+            const data = JSON.parse(line.slice(6));
+            if (data.type === "aiChunk") {
+              full += data.chunk;
+              setStreamText(full);
+            } else if (data.type === "error") {
+              throw new Error(data.message);
+            }
+          } catch (e) {
+            if (e instanceof SyntaxError) continue; // partial/malformed SSE line
+            throw e;
+          }
+        }
+      }
+      if (!full) throw new Error("StudyBuddy didn't answer. Please try again!");
+      setTurns((prev) => [...prev, { role: "assistant", content: full }]);
+      queryClient.invalidateQueries({ queryKey: ["/api/chats"] });
+    } catch (error) {
+      // Give the student their words back to retry.
+      setTurns((prev) => (prev[prev.length - 1]?.role === "user" ? prev.slice(0, -1) : prev));
+      setDraft(content);
+      toast({
+        title: "StudyBuddy had a hiccup",
+        description: error instanceof Error ? error.message : "Please try again!",
+        variant: "destructive",
+      });
+    } finally {
+      setStreamText("");
+      setIsStreaming(false);
+    }
+  };
+
+  if (!open) {
+    return (
+      <div className="mt-4 border-t border-border pt-3">
+        <Button variant="ghost" size="sm" onClick={() => setOpen(true)}>
+          <HelpCircle className="mr-1.5 h-4 w-4" />
+          Need help with this?
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-4 space-y-3 rounded-xl border border-border bg-muted p-3">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-sm font-medium">
+          StudyBuddy helper <span className="font-normal text-muted-foreground">— I'll explain, but the answer is yours to find!</span>
+        </p>
+        <button
+          type="button"
+          aria-label="Close helper"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-card"
+          onClick={() => setOpen(false)}
+        >
+          <X className="h-4 w-4" />
+        </button>
+      </div>
+
+      {turns.map((turn, i) =>
+        turn.role === "user" ? (
+          <p key={i} className="ml-8 rounded-xl border border-border bg-card px-3 py-2 text-sm">
+            {turn.content}
+          </p>
+        ) : (
+          <MessageContent key={i} content={turn.content} className="text-sm leading-relaxed" />
+        ),
+      )}
+
+      {isStreaming &&
+        (streamText ? (
+          <MessageContent streaming content={streamText} className="text-sm leading-relaxed" />
+        ) : (
+          <p className="animate-pulse text-sm text-muted-foreground">Thinking…</p>
+        ))}
+
+      {turns.length === 0 && !isStreaming && (
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => send("Can you give me a quick lesson about this topic? I want to understand it before I answer.")}
+        >
+          Give me a quick lesson
+        </Button>
+      )}
+
+      <div className="flex gap-2">
+        <Input
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              setDraft("");
+              send(draft);
+            }
+          }}
+          placeholder="Ask about anything you don't understand"
+          disabled={isStreaming}
+        />
+        <Button
+          size="sm"
+          className="h-10"
+          disabled={isStreaming || !draft.trim()}
+          onClick={() => {
+            setDraft("");
+            send(draft);
+          }}
+        >
+          Ask
+        </Button>
+      </div>
+    </div>
+  );
 }
 
 function groupByStrand(standards: SolStandard[]): Array<[string, SolStandard[]]> {
@@ -433,6 +621,13 @@ export default function SOLAssessment({ currentUser, onLogout }: SOLAssessmentPr
               </div>
             </div>
           )}
+
+          <QuestionHelp
+            key={currentItem.id}
+            currentUser={currentUser}
+            item={currentItem}
+            standardDescription={standards.find((s) => s.id === currentItem.solId)?.description}
+          />
         </CardContent>
       </Card>
     );
