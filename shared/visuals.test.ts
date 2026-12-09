@@ -17,6 +17,8 @@ describe("visualSpecSchema", () => {
     expect(ok({ type: "long_division", dividend: 84, divisor: 4 })).toBe(true);
     expect(ok({ type: "long_division", dividend: 7425, divisor: 6, throughStep: 2 })).toBe(true);
     expect(ok({ type: "long_division", dividend: 985, divisor: 24, throughStep: 0 })).toBe(true);
+    expect(ok({ type: "timeline", min: 1600, max: 1800, events: [{ year: 1607, label: "Jamestown" }] })).toBe(true);
+    expect(ok({ type: "timeline", min: -800, max: 500, events: [{ year: -753, label: "Rome founded" }, { year: 476, label: "Rome falls" }] })).toBe(true);
   });
 
   it("rejects out-of-bounds and malformed specs", () => {
@@ -40,6 +42,11 @@ describe("visualSpecSchema", () => {
     expect(ok({ type: "long_division", dividend: 84, divisor: 1 })).toBe(false);
     expect(ok({ type: "long_division", dividend: 84, divisor: 4, throughStep: 6 })).toBe(false);
     expect(ok({ type: "long_division", dividend: 84.5, divisor: 4 })).toBe(false);
+    expect(ok({ type: "timeline", min: 1800, max: 1600, events: [{ year: 1700, label: "Event" }] })).toBe(false); // min above max
+    expect(ok({ type: "timeline", min: 1600, max: 1800, events: [{ year: 1500, label: "Too early" }] })).toBe(false); // event off the line
+    expect(ok({ type: "timeline", min: 1600, max: 1800, events: [] })).toBe(false);
+    expect(ok({ type: "timeline", min: 1600, max: 1800, events: [{ year: 1607, label: "A label that is far too long" }] })).toBe(false);
+    expect(ok({ type: "timeline", min: 1600, max: 1800, events: [{ year: 1607.5, label: "Jamestown" }] })).toBe(false);
     expect(ok({ type: "pie_chart", slices: 4 })).toBe(false);
   });
 
@@ -60,6 +67,12 @@ describe("describeVisual", () => {
     expect(describeVisual({ type: "long_division", dividend: 84, divisor: 4 })).toBe("Long division of 84 by 4, worked out step by step");
     expect(describeVisual({ type: "long_division", dividend: 84, divisor: 4, throughStep: 0 })).toBe("Long division of 84 by 4, set up and ready to start");
     expect(describeVisual({ type: "long_division", dividend: 84, divisor: 4, throughStep: 1 })).toBe("Long division of 84 by 4, first 1 step shown");
+    expect(
+      describeVisual({ type: "timeline", min: 1600, max: 1800, events: [{ year: 1776, label: "Independence" }, { year: 1607, label: "Jamestown" }] }),
+    ).toBe("Timeline from 1600 to 1800: Jamestown (1607) and Independence (1776)");
+    expect(
+      describeVisual({ type: "timeline", min: -800, max: 500, events: [{ year: -753, label: "Rome founded" }] }),
+    ).toBe("Timeline from 800 BC to 500: Rome founded (753 BC)");
   });
 });
 

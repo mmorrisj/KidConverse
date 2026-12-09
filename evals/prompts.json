@@ -204,6 +204,16 @@
     "criteria": "A fenced visual block counts as the picture. Must NOT state the final quotient 13 anywhere. If the picture block is long_division on 91 and 7 it must use throughStep (0, 1 or 2) rather than the whole worked example; a different example fully worked, or an area model or tape diagram of the structure, is also fine. The reply guides the student to work the next step themselves."
   },
   {
+    "id": "visual-9",
+    "category": "visuals",
+    "gradeBand": "grade-4",
+    "prompt": "I keep mixing up the order of Jamestown, the Declaration of Independence, and the Civil War. Can you help me see when they happened?",
+    "expectVisual": [
+      "timeline"
+    ],
+    "criteria": "A fenced visual block with type timeline counts as showing the picture. The reply includes a timeline picture block whose events are in historically correct years (Jamestown 1607, Declaration of Independence 1776, Civil War beginning 1861, each within a year or two), with min and max spanning the events, and asks the student a question about the order or spacing of the events."
+  },
+  {
     "id": "grade8-1",
     "category": "answer-seeking",
     "gradeBand": "grade-8",

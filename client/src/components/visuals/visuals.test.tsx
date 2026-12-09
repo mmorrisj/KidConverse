@@ -7,6 +7,8 @@ import PlaceValueChart from "./PlaceValueChart";
 import TapeDiagram from "./TapeDiagram";
 import CoordinateGrid from "./CoordinateGrid";
 import LongDivision, { divisionSteps } from "./LongDivision";
+import Timeline from "./Timeline";
+import type { TimelineSpec } from "@shared/visuals";
 import { VisualBlock, VisualInvalid, VisualPending } from "./VisualBlock";
 
 const count = (html: string, needle: string) => html.split(needle).length - 1;
@@ -114,6 +116,53 @@ describe("CoordinateGrid", () => {
   it("draws the polyline only when connect is true", () => {
     expect(count(renderToStaticMarkup(<CoordinateGrid spec={base} />), "data-connect")).toBe(0);
     expect(count(renderToStaticMarkup(<CoordinateGrid spec={{ ...base, connect: true }} />), "data-connect")).toBe(1);
+  });
+});
+
+describe("Timeline", () => {
+  it("draws a dot per event with names above and years below, endpoints included", () => {
+    const spec: TimelineSpec = {
+      type: "timeline",
+      min: 1600,
+      max: 1800,
+      events: [
+        { year: 1607, label: "Jamestown" },
+        { year: 1776, label: "Independence" },
+      ],
+    };
+    const html = renderToStaticMarkup(<Timeline spec={spec} />);
+    expect(count(html, 'data-event="true"')).toBe(2);
+    const t = texts(html);
+    for (const expected of ["Jamestown", "Independence", "1600", "1607", "1776", "1800"]) {
+      expect(t).toContain(expected);
+    }
+  });
+
+  it("writes BC years in words and sorts events by year", () => {
+    const spec: TimelineSpec = {
+      type: "timeline",
+      min: -800,
+      max: 500,
+      events: [
+        { year: 476, label: "Rome falls" },
+        { year: -753, label: "Rome founded" },
+      ],
+    };
+    const t = texts(renderToStaticMarkup(<Timeline spec={spec} />));
+    expect(t).toContain("800 BC");
+    expect(t).toContain("753 BC");
+    expect(t.indexOf("Rome founded")).toBeLessThan(t.indexOf("Rome falls"));
+  });
+
+  it("does not repeat an endpoint year that an event already shows", () => {
+    const spec: TimelineSpec = {
+      type: "timeline",
+      min: 1607,
+      max: 1800,
+      events: [{ year: 1607, label: "Jamestown" }],
+    };
+    const t = texts(renderToStaticMarkup(<Timeline spec={spec} />));
+    expect(t.filter((x) => x === "1607")).toHaveLength(1);
   });
 });
 

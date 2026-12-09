@@ -97,6 +97,39 @@ const SECTIONS: { title: string; specs: unknown[] }[] = [
       { type: "long_division", dividend: 50, divisor: 7 },
     ],
   },
+  {
+    title: "Timeline",
+    specs: [
+      {
+        type: "timeline", min: 1600, max: 1800,
+        events: [
+          { year: 1607, label: "Jamestown" },
+          { year: 1620, label: "Plymouth" },
+          { year: 1776, label: "Independence" },
+        ],
+      },
+      {
+        type: "timeline", min: -800, max: 500,
+        events: [
+          { year: -753, label: "Rome founded" },
+          { year: -44, label: "Caesar dies" },
+          { year: 476, label: "Rome falls" },
+        ],
+      },
+      {
+        type: "timeline", min: 1760, max: 1790,
+        events: [
+          { year: 1765, label: "Stamp Act" },
+          { year: 1770, label: "Boston Massacre" },
+          { year: 1773, label: "Tea Party" },
+          { year: 1775, label: "Lexington" },
+          { year: 1776, label: "Declaration" },
+          { year: 1783, label: "Treaty of Paris" },
+        ],
+      },
+      { type: "timeline", min: 1900, max: 2000, events: [{ year: 1969, label: "Moon landing" }] },
+    ],
+  },
 ];
 
 function Bubble({ children }: { children: React.ReactNode }) {
