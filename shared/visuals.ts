@@ -87,6 +87,23 @@ const timelineSchema = z.object({
     .max(6),
 });
 
+const stageLabel = z.string().min(1).max(16);
+const diagramTitle = z.string().min(1).max(24).optional();
+
+// Stages that repeat in a loop (water cycle, life cycles, rock cycle).
+const cycleDiagramSchema = z.object({
+  type: z.literal("cycle_diagram"),
+  title: diagramTitle,
+  stages: z.array(stageLabel).min(3).max(8),
+});
+
+// A one-way sequence (food chain, energy flow, cause and effect).
+const flowChainSchema = z.object({
+  type: z.literal("flow_chain"),
+  title: diagramTitle,
+  items: z.array(stageLabel).min(2).max(6),
+});
+
 // Keeps axis labels to at most four characters.
 const gridBound = z.number().int().min(-100).max(100);
 
@@ -117,6 +134,8 @@ export const visualSpecSchema = z
     coordinateGridSchema,
     longDivisionSchema,
     timelineSchema,
+    cycleDiagramSchema,
+    flowChainSchema,
   ])
   .superRefine((spec, ctx) => {
     const fail = (message: string) => ctx.addIssue({ code: z.ZodIssueCode.custom, message });
@@ -194,6 +213,8 @@ export type TapeDiagramSpec = Extract<VisualSpec, { type: "tape_diagram" }>;
 export type CoordinateGridSpec = Extract<VisualSpec, { type: "coordinate_grid" }>;
 export type LongDivisionSpec = Extract<VisualSpec, { type: "long_division" }>;
 export type TimelineSpec = Extract<VisualSpec, { type: "timeline" }>;
+export type CycleDiagramSpec = Extract<VisualSpec, { type: "cycle_diagram" }>;
+export type FlowChainSpec = Extract<VisualSpec, { type: "flow_chain" }>;
 
 export function formatYear(year: number): string {
   return year < 0 ? `${-year} BC` : String(year);
@@ -259,6 +280,10 @@ export function describeVisual(spec: VisualSpec): string {
       const list = joinList(events.map((e) => `${e.label} (${formatYear(e.year)})`));
       return `Timeline from ${formatYear(spec.min)} to ${formatYear(spec.max)}: ${list}`;
     }
+    case "cycle_diagram":
+      return `Cycle${spec.title ? ` (${spec.title})` : ""} with ${spec.stages.length} stages: ${spec.stages.join(", then ")}, and back around`;
+    case "flow_chain":
+      return `Chain${spec.title ? ` (${spec.title})` : ""}: ${spec.items.join(", then ")}`;
   }
 }
 
@@ -282,6 +307,8 @@ const VISUAL_TYPES = [
   "coordinate_grid",
   "long_division",
   "timeline",
+  "cycle_diagram",
+  "flow_chain",
 ];
 const VISUAL_FENCE = "```visual";
 // Tolerates what models actually write: indentation, text before the fence,

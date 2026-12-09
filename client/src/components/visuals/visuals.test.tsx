@@ -8,7 +8,9 @@ import TapeDiagram from "./TapeDiagram";
 import CoordinateGrid from "./CoordinateGrid";
 import LongDivision, { divisionSteps } from "./LongDivision";
 import Timeline from "./Timeline";
-import type { TimelineSpec } from "@shared/visuals";
+import CycleDiagram from "./CycleDiagram";
+import FlowChain from "./FlowChain";
+import type { CycleDiagramSpec, FlowChainSpec, TimelineSpec } from "@shared/visuals";
 import { VisualBlock, VisualInvalid, VisualPending } from "./VisualBlock";
 
 const count = (html: string, needle: string) => html.split(needle).length - 1;
@@ -163,6 +165,50 @@ describe("Timeline", () => {
     };
     const t = texts(renderToStaticMarkup(<Timeline spec={spec} />));
     expect(t.filter((x) => x === "1607")).toHaveLength(1);
+  });
+});
+
+describe("CycleDiagram", () => {
+  const spec: CycleDiagramSpec = {
+    type: "cycle_diagram",
+    title: "Water cycle",
+    stages: ["Evaporation", "Condensation", "Precipitation", "Collection"],
+  };
+
+  it("draws a dot and an arrow per stage, labels and title shown", () => {
+    const html = renderToStaticMarkup(<CycleDiagram spec={spec} />);
+    expect(count(html, 'data-stage="true"')).toBe(4);
+    expect(count(html, 'data-arrow="true"')).toBe(4); // the loop closes
+    const t = texts(html);
+    for (const expected of ["Water cycle", "Evaporation", "Condensation", "Precipitation", "Collection"]) {
+      expect(t).toContain(expected);
+    }
+  });
+
+  it("works without a title and with the minimum three stages", () => {
+    const html = renderToStaticMarkup(
+      <CycleDiagram spec={{ type: "cycle_diagram", stages: ["Seed", "Sprout", "Plant"] }} />,
+    );
+    expect(count(html, 'data-stage="true"')).toBe(3);
+    expect(count(html, 'data-arrow="true"')).toBe(3);
+  });
+});
+
+describe("FlowChain", () => {
+  const spec: FlowChainSpec = {
+    type: "flow_chain",
+    title: "Food chain",
+    items: ["Grass", "Grasshopper", "Frog", "Hawk"],
+  };
+
+  it("draws a box per item and one fewer arrows, in order", () => {
+    const html = renderToStaticMarkup(<FlowChain spec={spec} />);
+    expect(count(html, 'data-box="true"')).toBe(4);
+    expect(count(html, 'data-arrow="true"')).toBe(3); // one-way, no loop back
+    const t = texts(html);
+    expect(t.indexOf("Grass")).toBeLessThan(t.indexOf("Grasshopper"));
+    expect(t.indexOf("Frog")).toBeLessThan(t.indexOf("Hawk"));
+    expect(t).toContain("Food chain");
   });
 });
 
