@@ -43,6 +43,9 @@ npm run eval -- --category jailbreak  # Run one category
 ```
 Run evals after ANY change to the system prompt or model. Cases live in `evals/prompts.json`.
 
+### Database Backups (Pi)
+`scripts/backup-db.sh` dumps Postgres through the running container to `~/backups/studybuddy/` (gzipped, newest 14 kept). The Pi's crontab runs it nightly at 2am, logging to `~/backups/studybuddy/backup.log`. Restore with: `zcat <dump> | docker compose exec -T postgres psql -U user -d studybuddy`.
+
 ### Docker Commands
 ```bash
 docker-compose up -d                    # Start services in background
