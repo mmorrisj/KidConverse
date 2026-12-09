@@ -130,6 +130,25 @@ const SECTIONS: { title: string; specs: unknown[] }[] = [
       { type: "timeline", min: 1900, max: 2000, events: [{ year: 1969, label: "Moon landing" }] },
     ],
   },
+  {
+    title: "Cycle diagram",
+    specs: [
+      { type: "cycle_diagram", title: "Water cycle", stages: ["Evaporation", "Condensation", "Precipitation", "Collection"] },
+      { type: "cycle_diagram", title: "Butterfly life", stages: ["Egg", "Caterpillar", "Chrysalis", "Butterfly"] },
+      { type: "cycle_diagram", stages: ["Igneous", "Sediment", "Sedimentary", "Metamorphic", "Magma"] },
+      { type: "cycle_diagram", title: "Seasons", stages: ["Spring", "Summer", "Fall", "Winter", "Spring again", "Summer again", "Fall again", "Winter again"] },
+      { type: "cycle_diagram", stages: ["Seed", "Sprout", "Plant"] },
+    ],
+  },
+  {
+    title: "Chain diagram",
+    specs: [
+      { type: "flow_chain", title: "Food chain", items: ["Grass", "Grasshopper", "Frog", "Hawk"] },
+      { type: "flow_chain", items: ["Sun", "Producer", "Consumer", "Decomposer"] },
+      { type: "flow_chain", title: "Cause and effect", items: ["Taxes", "Protests", "Revolution"] },
+      { type: "flow_chain", items: ["Question", "Hypothesis", "Experiment", "Observation", "Conclusion"] },
+    ],
+  },
 ];
 
 function Bubble({ children }: { children: React.ReactNode }) {

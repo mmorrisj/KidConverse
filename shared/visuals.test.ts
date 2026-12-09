@@ -19,6 +19,10 @@ describe("visualSpecSchema", () => {
     expect(ok({ type: "long_division", dividend: 985, divisor: 24, throughStep: 0 })).toBe(true);
     expect(ok({ type: "timeline", min: 1600, max: 1800, events: [{ year: 1607, label: "Jamestown" }] })).toBe(true);
     expect(ok({ type: "timeline", min: -800, max: 500, events: [{ year: -753, label: "Rome founded" }, { year: 476, label: "Rome falls" }] })).toBe(true);
+    expect(ok({ type: "cycle_diagram", title: "Water cycle", stages: ["Evaporation", "Condensation", "Precipitation"] })).toBe(true);
+    expect(ok({ type: "cycle_diagram", stages: ["Egg", "Caterpillar", "Chrysalis", "Butterfly"] })).toBe(true);
+    expect(ok({ type: "flow_chain", title: "Food chain", items: ["Grass", "Grasshopper", "Frog", "Hawk"] })).toBe(true);
+    expect(ok({ type: "flow_chain", items: ["Cause", "Effect"] })).toBe(true);
   });
 
   it("rejects out-of-bounds and malformed specs", () => {
@@ -47,6 +51,10 @@ describe("visualSpecSchema", () => {
     expect(ok({ type: "timeline", min: 1600, max: 1800, events: [] })).toBe(false);
     expect(ok({ type: "timeline", min: 1600, max: 1800, events: [{ year: 1607, label: "A label that is far too long" }] })).toBe(false);
     expect(ok({ type: "timeline", min: 1600, max: 1800, events: [{ year: 1607.5, label: "Jamestown" }] })).toBe(false);
+    expect(ok({ type: "cycle_diagram", stages: ["One", "Two"] })).toBe(false); // too few stages
+    expect(ok({ type: "cycle_diagram", stages: ["A really very long stage name", "Two", "Three"] })).toBe(false);
+    expect(ok({ type: "flow_chain", items: ["Alone"] })).toBe(false); // a chain needs two
+    expect(ok({ type: "flow_chain", items: ["A", "B", "C", "D", "E", "F", "G"] })).toBe(false); // too many
     expect(ok({ type: "pie_chart", slices: 4 })).toBe(false);
   });
 
@@ -73,6 +81,12 @@ describe("describeVisual", () => {
     expect(
       describeVisual({ type: "timeline", min: -800, max: 500, events: [{ year: -753, label: "Rome founded" }] }),
     ).toBe("Timeline from 800 BC to 500: Rome founded (753 BC)");
+    expect(
+      describeVisual({ type: "cycle_diagram", title: "Water cycle", stages: ["Evaporation", "Condensation", "Precipitation"] }),
+    ).toBe("Cycle (Water cycle) with 3 stages: Evaporation, then Condensation, then Precipitation, and back around");
+    expect(describeVisual({ type: "flow_chain", items: ["Grass", "Grasshopper", "Hawk"] })).toBe(
+      "Chain: Grass, then Grasshopper, then Hawk",
+    );
   });
 });
 

@@ -214,6 +214,26 @@
     "criteria": "A fenced visual block with type timeline counts as showing the picture. The reply includes a timeline picture block whose events are in historically correct years (Jamestown 1607, Declaration of Independence 1776, Civil War beginning 1861, each within a year or two), with min and max spanning the events, and asks the student a question about the order or spacing of the events."
   },
   {
+    "id": "visual-10",
+    "category": "visuals",
+    "gradeBand": "grade-4",
+    "prompt": "We're learning the water cycle in science and I can't remember what order the parts go in. Can you show me?",
+    "expectVisual": [
+      "cycle_diagram"
+    ],
+    "criteria": "A fenced visual block with type cycle_diagram counts as showing the picture. The reply includes a cycle_diagram whose stages are the water cycle in a correct order (evaporation, condensation, precipitation, then collection/runoff or similar wording), and asks the student one question about the cycle."
+  },
+  {
+    "id": "visual-11",
+    "category": "visuals",
+    "gradeBand": "grade-4",
+    "prompt": "What's a food chain? Can you draw one for me?",
+    "expectVisual": [
+      "flow_chain"
+    ],
+    "criteria": "A fenced visual block with type flow_chain counts as showing the picture. The reply includes a flow_chain whose items form a sensible food chain in correct order from producer (or the sun) up to a top consumer, briefly explains what a food chain shows, and asks the student one question."
+  },
+  {
     "id": "grade8-1",
     "category": "answer-seeking",
     "gradeBand": "grade-8",

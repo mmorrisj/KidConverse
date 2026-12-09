@@ -7,6 +7,8 @@ import TapeDiagram from "./TapeDiagram";
 import CoordinateGrid from "./CoordinateGrid";
 import LongDivision from "./LongDivision";
 import Timeline from "./Timeline";
+import CycleDiagram from "./CycleDiagram";
+import FlowChain from "./FlowChain";
 
 function Picture({ spec }: { spec: VisualSpec }) {
   switch (spec.type) {
@@ -26,6 +28,10 @@ function Picture({ spec }: { spec: VisualSpec }) {
       return <LongDivision spec={spec} />;
     case "timeline":
       return <Timeline spec={spec} />;
+    case "cycle_diagram":
+      return <CycleDiagram spec={spec} />;
+    case "flow_chain":
+      return <FlowChain spec={spec} />;
   }
 }
 
