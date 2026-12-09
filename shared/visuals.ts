@@ -73,6 +73,20 @@ const longDivisionSchema = z.object({
   throughStep: z.number().int().min(0).max(5).optional(),
 });
 
+// Years: negative means BC (drawn as "500 BC"). Wide enough for geologic-era
+// talk to stay out; K-8 history lives well inside this range.
+const timelineYear = z.number().int().min(-10000).max(2100);
+
+const timelineSchema = z.object({
+  type: z.literal("timeline"),
+  min: timelineYear,
+  max: timelineYear,
+  events: z
+    .array(z.object({ year: timelineYear, label: z.string().min(1).max(20) }))
+    .min(1)
+    .max(6),
+});
+
 // Keeps axis labels to at most four characters.
 const gridBound = z.number().int().min(-100).max(100);
 
@@ -102,6 +116,7 @@ export const visualSpecSchema = z
     tapeDiagramSchema,
     coordinateGridSchema,
     longDivisionSchema,
+    timelineSchema,
   ])
   .superRefine((spec, ctx) => {
     const fail = (message: string) => ctx.addIssue({ code: z.ZodIssueCode.custom, message });
@@ -148,6 +163,13 @@ export const visualSpecSchema = z
       if (spec.dividend < spec.divisor) fail("dividend must be at least the divisor");
     }
 
+    if (spec.type === "timeline") {
+      if (spec.min >= spec.max) return fail("min must be below max");
+      if (spec.events.some((e) => e.year < spec.min || e.year > spec.max)) {
+        fail("event year is outside the timeline");
+      }
+    }
+
     if (spec.type === "coordinate_grid") {
       if (spec.xMin >= spec.xMax || spec.yMin >= spec.yMax) return fail("min must be below max");
       if (spec.xMax - spec.xMin > MAX_GRID_SPAN || spec.yMax - spec.yMin > MAX_GRID_SPAN) {
@@ -171,6 +193,11 @@ export type PlaceValueSpec = Extract<VisualSpec, { type: "place_value" }>;
 export type TapeDiagramSpec = Extract<VisualSpec, { type: "tape_diagram" }>;
 export type CoordinateGridSpec = Extract<VisualSpec, { type: "coordinate_grid" }>;
 export type LongDivisionSpec = Extract<VisualSpec, { type: "long_division" }>;
+export type TimelineSpec = Extract<VisualSpec, { type: "timeline" }>;
+
+export function formatYear(year: number): string {
+  return year < 0 ? `${-year} BC` : String(year);
+}
 
 const DENOMINATOR_WORDS: Record<number, string> = {
   2: "halves",
@@ -227,6 +254,11 @@ export function describeVisual(spec: VisualSpec): string {
       if (spec.throughStep === 0) return `${main}, set up and ready to start`;
       return `${main}, first ${spec.throughStep} ${spec.throughStep === 1 ? "step" : "steps"} shown`;
     }
+    case "timeline": {
+      const events = [...spec.events].sort((a, b) => a.year - b.year);
+      const list = joinList(events.map((e) => `${e.label} (${formatYear(e.year)})`));
+      return `Timeline from ${formatYear(spec.min)} to ${formatYear(spec.max)}: ${list}`;
+    }
   }
 }
 
@@ -249,6 +281,7 @@ const VISUAL_TYPES = [
   "tape_diagram",
   "coordinate_grid",
   "long_division",
+  "timeline",
 ];
 const VISUAL_FENCE = "```visual";
 // Tolerates what models actually write: indentation, text before the fence,
