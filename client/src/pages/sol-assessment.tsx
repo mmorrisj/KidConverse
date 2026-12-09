@@ -56,7 +56,6 @@ const SUBJECTS = [
   { value: "science", label: "Science" },
   { value: "english", label: "English" },
   { value: "history", label: "History" },
-  { value: "health", label: "Health & PE" },
 ];
 
 interface MasteryEntry {

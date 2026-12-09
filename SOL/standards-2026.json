@@ -1818,5 +1818,509 @@
     "grade": "8",
     "strand": "Physical Science",
     "description": "The student will investigate and understand that there are basic principles of electricity and magnetism. Key ideas include an imbalance of charge generates static electricity; materials have different conductive properties; electric circuits transfer energy; magnetic fields cause the magnetic effects of certain materials; electric current and magnetic fields are related; and many technologies use electricity and magnetism."
+  },
+  {
+    "id": "HSS.3.1",
+    "subject": "history",
+    "grade": "3",
+    "strand": "Civics",
+    "description": "The student will define citizenship and explain the rights and responsibilities of United States citizenship."
+  },
+  {
+    "id": "HSS.3.2",
+    "subject": "history",
+    "grade": "3",
+    "strand": "Geography",
+    "description": "The student will locate and describe major geographic features of Africa, Antarctica, Asia, Australia, Europe, North America, and South America."
+  },
+  {
+    "id": "HSS.3.3",
+    "subject": "history",
+    "grade": "3",
+    "strand": "Geography",
+    "description": "The student will describe major geographic features of ancient societies on a world map."
+  },
+  {
+    "id": "HSS.3.4",
+    "subject": "history",
+    "grade": "3",
+    "strand": "History",
+    "description": "The student will describe the geographic, political, economic, and social structures and innovations of ancient Egypt."
+  },
+  {
+    "id": "HSS.3.5",
+    "subject": "history",
+    "grade": "3",
+    "strand": "History",
+    "description": "The student will describe the geographic, political, economic, and social structures and innovations of ancient China."
+  },
+  {
+    "id": "HSS.3.6",
+    "subject": "history",
+    "grade": "3",
+    "strand": "History",
+    "description": "The student will describe the geographic, political, economic, and social structures and innovations of ancient Greece."
+  },
+  {
+    "id": "HSS.3.7",
+    "subject": "history",
+    "grade": "3",
+    "strand": "History",
+    "description": "The student will describe the geographic, political, economic, and social structures and innovations of ancient Rome."
+  },
+  {
+    "id": "HSS.3.8",
+    "subject": "history",
+    "grade": "3",
+    "strand": "History",
+    "description": "The student will describe the geographic, political, economic, and social structures and innovations of the ancient empire of Mali."
+  },
+  {
+    "id": "HSS.3.9",
+    "subject": "history",
+    "grade": "3",
+    "strand": "History",
+    "description": "The student will explain the basic structure of the United States government."
+  },
+  {
+    "id": "HSS.3.10",
+    "subject": "history",
+    "grade": "3",
+    "strand": "Economics",
+    "description": "The student will explain basic economic principles."
+  },
+  {
+    "id": "VS.1",
+    "subject": "history",
+    "grade": "4",
+    "strand": "Virginia Studies",
+    "description": "The student will explain the relationship between physical geography and the lives of Virginia’s peoples, past and present."
+  },
+  {
+    "id": "VS.2",
+    "subject": "history",
+    "grade": "4",
+    "strand": "Virginia Studies",
+    "description": "The student will describe the Indigenous nations of Virginia past and present."
+  },
+  {
+    "id": "VS.3",
+    "subject": "history",
+    "grade": "4",
+    "strand": "Virginia Studies",
+    "description": "The student will explain the causes and effects of events associated with the first permanent English settlement in North America."
+  },
+  {
+    "id": "VS.4",
+    "subject": "history",
+    "grade": "4",
+    "strand": "Virginia Studies",
+    "description": "The student will understand life in the Virginia colony."
+  },
+  {
+    "id": "VS.5",
+    "subject": "history",
+    "grade": "4",
+    "strand": "Virginia Studies",
+    "description": "The student will explain Virginia and Virginians’ role during the American Revolution."
+  },
+  {
+    "id": "VS.6",
+    "subject": "history",
+    "grade": "4",
+    "strand": "Virginia Studies",
+    "description": "The student will explain the establishment and growth of the new American nation with emphasis on the role of Virginians and events in Virginia during the 18th and 19th centuries."
+  },
+  {
+    "id": "VS.7",
+    "subject": "history",
+    "grade": "4",
+    "strand": "Virginia Studies",
+    "description": "The student will understand the key people, events, and issues of the Civil War and Virginia’s role."
+  },
+  {
+    "id": "VS.8",
+    "subject": "history",
+    "grade": "4",
+    "strand": "Virginia Studies",
+    "description": "The student will explain the reconstruction of Virginia following the Civil War."
+  },
+  {
+    "id": "VS.9",
+    "subject": "history",
+    "grade": "4",
+    "strand": "Virginia Studies",
+    "description": "The student will understand the ways in which Virginia became interconnected and diverse."
+  },
+  {
+    "id": "VS.10",
+    "subject": "history",
+    "grade": "4",
+    "strand": "Virginia Studies",
+    "description": "The student will understand the role Virginians played in American history during World War I and World War II."
+  },
+  {
+    "id": "VS.11",
+    "subject": "history",
+    "grade": "4",
+    "strand": "Virginia Studies",
+    "description": "The student will understand the Civil Rights Movement in Virginia."
+  },
+  {
+    "id": "VS.12",
+    "subject": "history",
+    "grade": "4",
+    "strand": "Virginia Studies",
+    "description": "The student will use history and social science skills to recognize why Virginia is known as the “Mother of Presidents.”."
+  },
+  {
+    "id": "VS.13",
+    "subject": "history",
+    "grade": "4",
+    "strand": "Virginia Studies",
+    "description": "The student will explain Virginia’s role in the global economy in the 21st century."
+  },
+  {
+    "id": "USI.1",
+    "subject": "history",
+    "grade": "5",
+    "strand": "United States History to 1865",
+    "description": "The student will understand the geography of North America."
+  },
+  {
+    "id": "USI.2",
+    "subject": "history",
+    "grade": "5",
+    "strand": "United States History to 1865",
+    "description": "The student will describe how early cultures developed throughout North America."
+  },
+  {
+    "id": "USI.3",
+    "subject": "history",
+    "grade": "5",
+    "strand": "United States History to 1865",
+    "description": "The student will explain European exploration and colonization in North America."
+  },
+  {
+    "id": "USI.4",
+    "subject": "history",
+    "grade": "5",
+    "strand": "United States History to 1865",
+    "description": "The student will understand how the Western Hemisphere impacted West Africa."
+  },
+  {
+    "id": "USI.5",
+    "subject": "history",
+    "grade": "5",
+    "strand": "United States History to 1865",
+    "description": "The student will explain the social, political, religious, economic, and geographic factors that shaped colonial America."
+  },
+  {
+    "id": "USI.6",
+    "subject": "history",
+    "grade": "5",
+    "strand": "United States History to 1865",
+    "description": "The student will explain the American Revolution."
+  },
+  {
+    "id": "USI.7",
+    "subject": "history",
+    "grade": "5",
+    "strand": "United States History to 1865",
+    "description": "The student will describe the challenges faced by the new nation."
+  },
+  {
+    "id": "USI.8",
+    "subject": "history",
+    "grade": "5",
+    "strand": "United States History to 1865",
+    "description": "The student will explain westward expansion and reform in America from 1801 to 1861."
+  },
+  {
+    "id": "USI.9",
+    "subject": "history",
+    "grade": "5",
+    "strand": "United States History to 1865",
+    "description": "The student will understand the cause, major events, and effects of the Civil War."
+  },
+  {
+    "id": "USII.1",
+    "subject": "history",
+    "grade": "6",
+    "strand": "United States History: 1865 to the Present",
+    "description": "The student will examine westward expansion after the mid-19th century."
+  },
+  {
+    "id": "USII.2",
+    "subject": "history",
+    "grade": "6",
+    "strand": "United States History: 1865 to the Present",
+    "description": "The student will understand the ongoing effects of Reconstruction on American life after the mid-19th century."
+  },
+  {
+    "id": "USII.3",
+    "subject": "history",
+    "grade": "6",
+    "strand": "United States History: 1865 to the Present",
+    "description": "The student will understand how industrialization changed life in rural and urban America after the Civil War."
+  },
+  {
+    "id": "USII.4",
+    "subject": "history",
+    "grade": "6",
+    "strand": "United States History: 1865 to the Present",
+    "description": "The student will explain the changing role of the United States from the late 19th century through World War I."
+  },
+  {
+    "id": "USII.5",
+    "subject": "history",
+    "grade": "6",
+    "strand": "United States History: 1865 to the Present",
+    "description": "The student will understand the social, political, economic, and technological changes of the early 20th century."
+  },
+  {
+    "id": "USII.6",
+    "subject": "history",
+    "grade": "6",
+    "strand": "United States History: 1865 to the Present",
+    "description": "The student will understand the major causes and events of World War II and the effects of America’s role."
+  },
+  {
+    "id": "USII.7",
+    "subject": "history",
+    "grade": "6",
+    "strand": "United States History: 1865 to the Present",
+    "description": "The student will understand the transformation of U.S. foreign policy between the end of World War II and the new millennium."
+  },
+  {
+    "id": "USII.8",
+    "subject": "history",
+    "grade": "6",
+    "strand": "United States History: 1865 to the Present",
+    "description": "The student will analyze the key changing patterns of society during the second half of the 20th and early 21st centuries."
+  },
+  {
+    "id": "USII.9",
+    "subject": "history",
+    "grade": "6",
+    "strand": "United States History: 1865 to the Present",
+    "description": "The student will apply history and social science skills."
+  },
+  {
+    "id": "CE.1",
+    "subject": "history",
+    "grade": "7",
+    "strand": "Civics and Economics",
+    "description": "The student will explain the foundations of the American constitutional democracy."
+  },
+  {
+    "id": "CE.2",
+    "subject": "history",
+    "grade": "7",
+    "strand": "Civics and Economics",
+    "description": "The student will analyze how American constitutional government functions at the national level."
+  },
+  {
+    "id": "CE.3",
+    "subject": "history",
+    "grade": "7",
+    "strand": "Civics and Economics",
+    "description": "The student will analyze how constitutional government functions at the state level."
+  },
+  {
+    "id": "CE.4",
+    "subject": "history",
+    "grade": "7",
+    "strand": "Civics and Economics",
+    "description": "The student will analyze American constitutional government at the local level."
+  },
+  {
+    "id": "CE.5",
+    "subject": "history",
+    "grade": "7",
+    "strand": "Civics and Economics",
+    "description": "The student will explain the judicial systems established by the Constitution of Virginia and the Constitution of the United States."
+  },
+  {
+    "id": "CE.6",
+    "subject": "history",
+    "grade": "7",
+    "strand": "Civics and Economics",
+    "description": "The student will define citizenship."
+  },
+  {
+    "id": "CE.7",
+    "subject": "history",
+    "grade": "7",
+    "strand": "Civics and Economics",
+    "description": "The student will apply history and social science skills that exhibit effective and respectful participation in civic life including, but not limited to civility, trustworthiness and honesty, courtesy, respect for the rights of others, personal responsibility, military service, self-reliance, hard work, respect for the law, patriotism, and service in one’s community. The Political Process."
+  },
+  {
+    "id": "CE.8",
+    "subject": "history",
+    "grade": "7",
+    "strand": "Civics and Economics",
+    "description": "The student will examine the political process at the local, state, and national levels of government."
+  },
+  {
+    "id": "CE.9",
+    "subject": "history",
+    "grade": "7",
+    "strand": "Civics and Economics",
+    "description": "The student will explain the role of the media and social media as well as its influence on local, state, and national levels of government."
+  },
+  {
+    "id": "CE.10",
+    "subject": "history",
+    "grade": "7",
+    "strand": "Civics and Economics",
+    "description": "The student will analyze the role of public participation in American civic life."
+  },
+  {
+    "id": "CE.11",
+    "subject": "history",
+    "grade": "7",
+    "strand": "Civics and Economics",
+    "description": "The student will analyze how economic decisions are made in the marketplace and in daily life."
+  },
+  {
+    "id": "CE.12",
+    "subject": "history",
+    "grade": "7",
+    "strand": "Civics and Economics",
+    "description": "The student will describe the United States economy."
+  },
+  {
+    "id": "CE.13",
+    "subject": "history",
+    "grade": "7",
+    "strand": "Civics and Economics",
+    "description": "The student will analyze the role of government in the United States economy."
+  },
+  {
+    "id": "CE.14",
+    "subject": "history",
+    "grade": "7",
+    "strand": "Civics and Economics",
+    "description": "The student will explain career opportunities and understand the fundamentals of personal finance."
+  },
+  {
+    "id": "WG.1",
+    "subject": "history",
+    "grade": "8",
+    "strand": "World Geography",
+    "description": "The student will explain how geographic information and geospatial tools are used to make decisions."
+  },
+  {
+    "id": "WG.2",
+    "subject": "history",
+    "grade": "8",
+    "strand": "World Geography",
+    "description": "The student will evaluate the significance of natural, human, and capital resources."
+  },
+  {
+    "id": "WG.3",
+    "subject": "history",
+    "grade": "8",
+    "strand": "World Geography",
+    "description": "The student will analyze the characteristics of the regions of the United States and Canada."
+  },
+  {
+    "id": "WG.4",
+    "subject": "history",
+    "grade": "8",
+    "strand": "World Geography",
+    "description": "The student will analyze the characteristics of the regions of Latin America and the Caribbean."
+  },
+  {
+    "id": "WG.5",
+    "subject": "history",
+    "grade": "8",
+    "strand": "World Geography",
+    "description": "The student will analyze the characteristics of the regions of Europe."
+  },
+  {
+    "id": "WG.6",
+    "subject": "history",
+    "grade": "8",
+    "strand": "World Geography",
+    "description": "The student will analyze the characteristics of the regions of Russia and Central Asia."
+  },
+  {
+    "id": "WG.7",
+    "subject": "history",
+    "grade": "8",
+    "strand": "World Geography",
+    "description": "The student will analyze the characteristics of the regions of sub-Saharan Africa."
+  },
+  {
+    "id": "WG.8",
+    "subject": "history",
+    "grade": "8",
+    "strand": "World Geography",
+    "description": "The student will analyze the characteristics of the regions of North Africa and Southwest Asia."
+  },
+  {
+    "id": "WG.9",
+    "subject": "history",
+    "grade": "8",
+    "strand": "World Geography",
+    "description": "The student will analyze the characteristics of the regions of South Asia and Southeast Asia."
+  },
+  {
+    "id": "WG.10",
+    "subject": "history",
+    "grade": "8",
+    "strand": "World Geography",
+    "description": "The student will analyze the characteristics of the East Asian region."
+  },
+  {
+    "id": "WG.11",
+    "subject": "history",
+    "grade": "8",
+    "strand": "World Geography",
+    "description": "The student will analyze the characteristics of the Australian and Pacific Islands regions."
+  },
+  {
+    "id": "WG.12",
+    "subject": "history",
+    "grade": "8",
+    "strand": "World Geography",
+    "description": "The student will apply social science skills to understand the distribution, growth rates, and characteristics of human population."
+  },
+  {
+    "id": "WG.13",
+    "subject": "history",
+    "grade": "8",
+    "strand": "World Geography",
+    "description": "The student will understand population and migration."
+  },
+  {
+    "id": "WG.14",
+    "subject": "history",
+    "grade": "8",
+    "strand": "World Geography",
+    "description": "The student will determine cultural patterns and interactions across time and place."
+  },
+  {
+    "id": "WG.15",
+    "subject": "history",
+    "grade": "8",
+    "strand": "World Geography",
+    "description": "The student will analyze the patterns of rural and urban migration and development."
+  },
+  {
+    "id": "WG.16",
+    "subject": "history",
+    "grade": "8",
+    "strand": "World Geography",
+    "description": "The student will understand the impact of the growing interdependence of the world."
+  },
+  {
+    "id": "WG.17",
+    "subject": "history",
+    "grade": "8",
+    "strand": "World Geography",
+    "description": "The student will analyze strategic geographic features and resources."
   }
 ]
