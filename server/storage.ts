@@ -28,6 +28,7 @@ export interface IStorage {
   // Assessment Items methods
   createAssessmentItem(item: InsertAssessmentItem): Promise<AssessmentItem>;
   getAssessmentItem(id: string): Promise<AssessmentItem | undefined>;
+  getAssessmentItemsBySol(solId: string): Promise<AssessmentItem[]>;
   
   // Assessment Attempts methods
   createAssessmentAttempt(attempt: InsertAssessmentAttempt): Promise<AssessmentAttempt>;
@@ -333,6 +334,10 @@ export class MemStorage implements IStorage {
     return this.assessmentItems.get(id);
   }
 
+  async getAssessmentItemsBySol(solId: string): Promise<AssessmentItem[]> {
+    return Array.from(this.assessmentItems.values()).filter((item) => item.solId === solId);
+  }
+
   // Assessment Attempts methods
   async createAssessmentAttempt(attempt: InsertAssessmentAttempt): Promise<AssessmentAttempt> {
     const newAttempt: AssessmentAttempt = {
@@ -568,6 +573,14 @@ export class DatabaseStorage implements IStorage {
     
     const [item] = await db.select().from(assessmentItems).where(eq(assessmentItems.id, id));
     return item || undefined;
+  }
+
+  async getAssessmentItemsBySol(solId: string): Promise<AssessmentItem[]> {
+    const { db } = await import("./db");
+    const { eq } = await import("drizzle-orm");
+    const { assessmentItems } = await import("@shared/schema");
+
+    return db.select().from(assessmentItems).where(eq(assessmentItems.solId, solId));
   }
 
   // Assessment Attempts methods
