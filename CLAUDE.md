@@ -92,6 +92,7 @@ Schema changes require `npm run db:push` against the running database.
   - `UserSelector`: User account selection/switching; asks "Are you <name>?" before opening an account. `lib/idle.ts` asks again after 30 minutes without taps or typing (`IDLE_LIMIT_MS`). Both are reminders, not locks
   - `pages/edit-profile.tsx` (`/profile`): edit name, grade and parent email via `PATCH /api/users/:id`; email is fixed. When `PARENT_PIN` is set the server requires it for every edit and for registration (`server/parentPin.ts`, 5 wrong tries locks that profile, or sign-up, for 15 minutes)
   - `AppShell`: sidebar (brand, New chat, Chat / SOL practice / Flashcards links, recent chats, profile link, Switch User) around the chat, SOL practice, flashcards and profile pages; a slide-over below the `lg` width
+  - `pages/parent.tsx` (`/parent`, linked from the student picker): parent progress overview — per kid: weekly activity, weakest/strongest SOL topics from mastery, flashcard deck progress. Gated by the household `PARENT_PIN` via `POST /api/parent/overview` (same guard/lockout as profile edits); opens freely when no PIN is set. Deliberately outside the kid-facing AppShell
   - `pages/flashcards.tsx` (`/flashcards`): deck list with per-user stats, self-graded study sessions (due cards first, then new), and a session summary. Leitner scheduling lives in `server/services/flashcards.ts` behind the `IStorage` abstraction
   - `ChatMessages`: Message display with streaming support
   - `MessageInput`: Message composition with image upload

@@ -134,6 +134,58 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json({ required: parentPinGuard.required });
   });
 
+  // Parent progress overview: every kid's mastery, recent activity and
+  // flashcard progress in one place. POST so the PIN never appears in a URL;
+  // the same guard and lockout as profile edits.
+  app.post("/api/parent/overview", async (req, res) => {
+    try {
+      const pinResult = parentPinGuard.check("parent-overview", req.body?.parentPin);
+      if (pinResult === "locked") {
+        return res.status(429).json({ message: "Too many wrong PIN tries. Please wait 15 minutes." });
+      }
+      if (pinResult === "wrong") {
+        return res.status(403).json({ message: "That PIN is not right." });
+      }
+
+      const users = await storage.getAllUsers();
+      const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+      const overview = [];
+      for (const user of users) {
+        const mastery = await storage.getMasteryByUser(user.id);
+        const entries = [];
+        for (const [solId, m] of Object.entries(mastery)) {
+          const standard = await storage.getSolStandardById(solId);
+          entries.push({
+            solId,
+            description: standard?.description ?? solId,
+            subject: standard?.subject ?? "unknown",
+            pct: Math.round(m.ewma * 100),
+            count: m.count,
+          });
+        }
+        entries.sort((a, b) => a.pct - b.pct);
+        const attempts = await storage.getAssessmentAttemptsByUser(user.id);
+        const chats = await storage.getChatsByUserId(user.id);
+        const decks = await listDecksWithStats(user.id);
+        overview.push({
+          user: { id: user.id, name: user.name, grade: user.grade },
+          weakest: entries.slice(0, 3),
+          strongest: entries.filter((e) => e.pct >= 80).slice(-3).reverse(),
+          totalAttempts: attempts.length,
+          attemptsThisWeek: attempts.filter((a) => a.createdAt && new Date(a.createdAt).getTime() > weekAgo).length,
+          chatsThisWeek: chats.filter((c) => c.createdAt && new Date(c.createdAt).getTime() > weekAgo).length,
+          decks: decks
+            .filter((d) => d.totalCards > d.newCards)
+            .map((d) => ({ title: d.title, emoji: d.emoji, mastered: d.masteredCards, started: d.totalCards - d.newCards, total: d.totalCards })),
+        });
+      }
+      res.json(overview);
+    } catch (error) {
+      console.error("Error building parent overview:", error);
+      res.status(500).json({ message: "Failed to load the overview" });
+    }
+  });
+
   app.patch("/api/users/:id", async (req, res) => {
     try {
       const pinResult = parentPinGuard.check(req.params.id, req.body?.parentPin);

@@ -77,6 +77,12 @@ export function UserSelector({ onUserSelect, onNewUser }: UserSelectorProps) {
             Add new student
           </button>
         </div>
+
+        <div className="mt-6 text-center">
+          <a href="/parent" className="text-sm text-muted-foreground underline-offset-4 hover:underline">
+            Parent overview
+          </a>
+        </div>
       </div>
 
       <IdentityCheckDialog

@@ -10,6 +10,7 @@ import SOLAssessmentPage from "@/pages/sol-assessment";
 import FlashcardsPage from "@/pages/flashcards";
 import EditProfile from "@/pages/edit-profile";
 import NotFound from "@/pages/not-found";
+import ParentOverview from "@/pages/parent";
 import VisualsGallery from "@/pages/visuals-gallery";
 import { UserSelector } from "@/components/UserSelector";
 import { IdentityCheckDialog } from "@/components/IdentityCheckDialog";
@@ -137,6 +138,7 @@ function Router() {
           <Redirect to="/" />
         )}
       </Route>
+      <Route path="/parent" component={ParentOverview} />
       {import.meta.env.DEV && <Route path="/visuals-gallery" component={VisualsGallery} />}
       <Route component={NotFound} />
     </Switch>
