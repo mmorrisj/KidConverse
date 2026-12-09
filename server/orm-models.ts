@@ -168,11 +168,9 @@ export class AssessmentItemModel extends BaseModel {
   }
   
   static async findBySolId(solId: string): Promise<AssessmentItem[]> {
-    // This would need to be implemented in the storage layer
-    // For now, return empty array
-    return [];
+    return this.storage.getAssessmentItemsBySol(solId);
   }
-  
+
   static async findByType(itemType: 'MCQ' | 'FIB' | 'CR'): Promise<AssessmentItem[]> {
     // This would need to be implemented in the storage layer
     return [];

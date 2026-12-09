@@ -18,6 +18,21 @@ describe("MemStorage.updateUser", () => {
   });
 });
 
+describe("MemStorage assessment item bank", () => {
+  it("finds items by standard id", async () => {
+    const storage = new MemStorage();
+    const make = (solId: string) =>
+      storage.createAssessmentItem({ solId, itemType: "MCQ", difficulty: "medium", dok: 2, stem: "Q?", payload: {} });
+    const a = await make("USI.6");
+    await make("USI.7");
+    const b = await make("USI.6");
+
+    const found = await storage.getAssessmentItemsBySol("USI.6");
+    expect(found.map((i) => i.id).sort()).toEqual([a.id, b.id].sort());
+    expect(await storage.getAssessmentItemsBySol("VS.1")).toEqual([]);
+  });
+});
+
 describe("MemStorage SOL standards", () => {
   it("loads the current standards file", async () => {
     const storage = new MemStorage();

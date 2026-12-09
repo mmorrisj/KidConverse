@@ -601,6 +601,34 @@ Format your response as a complete question that I can ask directly to the stude
         return res.status(400).json({ message: "itemType must be MCQ, FIB, or CR" });
       }
 
+      // Question bank: reuse an already-generated item for this standard,
+      // type, difficulty and grade that THIS student hasn't attempted yet.
+      // Saves an OpenAI call and makes popular topics instant; a student
+      // never sees the same question twice because attempts filter the bank.
+      try {
+        const wantDifficulty = difficulty || 'medium';
+        const banked = (await orm.AssessmentItem.findBySolId(standardId)).filter((item) => {
+          const payload = item.payload as any;
+          return (
+            item.itemType === itemType &&
+            item.difficulty === wantDifficulty &&
+            payload?.userGrade === user.grade &&
+            (itemType !== 'MCQ' || payload?.verified === true)
+          );
+        });
+        if (banked.length > 0) {
+          const attempted = new Set(
+            (await storage.getAssessmentAttemptsByUser(userId)).map((a) => a.itemId),
+          );
+          const unseen = banked.filter((item) => !attempted.has(item.id));
+          if (unseen.length > 0) {
+            return res.json(unseen[Math.floor(Math.random() * unseen.length)]);
+          }
+        }
+      } catch (bankError) {
+        console.error("Question bank lookup failed (generating fresh):", bankError);
+      }
+
       let questionData;
       try {
         questionData = await generateAssessmentItem({
