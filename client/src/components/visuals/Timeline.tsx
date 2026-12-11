@@ -7,16 +7,22 @@ const NAME_CHAR_W = 7;
 const YEAR_CHAR_W = 6.5;
 const ROW_H = 20;
 
-// Puts labels on up to two rows so that neighbours don't overprint: a label
-// drops to the second row when it would overlap the previous one in its row.
+// Lays labels out so that neighbours never overprint: each label (in x order)
+// goes on the first row with room for it, and a new row opens whenever every
+// existing one is still occupied, so tight clusters stack instead of piling up.
+const ROW_GAP = 6;
 function dodge<T extends { px: number; half: number }>(entries: T[]): (T & { lx: number; row: number })[] {
-  const rowEnds = [-Infinity, -Infinity];
+  const rowEnds: number[] = [];
   return entries.map((entry) => {
     const lx = Math.min(Math.max(entry.px, entry.half), WIDTH - entry.half);
-    const row = lx - entry.half >= rowEnds[0] ? 0 : 1;
+    let row = rowEnds.findIndex((end) => lx - entry.half >= end + ROW_GAP);
+    if (row === -1) row = rowEnds.push(-Infinity) - 1;
     rowEnds[row] = lx + entry.half;
     return { ...entry, lx, row };
   });
+}
+function rowCount(entries: { row: number }[]): number {
+  return entries.reduce((max, e) => Math.max(max, e.row + 1), 1);
 }
 
 export default function Timeline({ spec }: { spec: TimelineSpec }) {
@@ -27,7 +33,7 @@ export default function Timeline({ spec }: { spec: TimelineSpec }) {
   const names = dodge(
     events.map((e) => ({ ...e, px: x(e.year), half: (e.label.length * NAME_CHAR_W + 8) / 2 })),
   );
-  const nameRows = names.some((n) => n.row === 1) ? 2 : 1;
+  const nameRows = rowCount(names);
 
   // Years below the line: the endpoints plus each event's year, skipping an
   // endpoint year that an event already shows.
@@ -43,7 +49,7 @@ export default function Timeline({ spec }: { spec: TimelineSpec }) {
       half: (formatYear(entry.year).length * YEAR_CHAR_W + 6) / 2,
     })),
   );
-  const yearRows = years.some((y) => y.row === 1) ? 2 : 1;
+  const yearRows = rowCount(years);
 
   // Row 0 sits closest to the line; row 1 is further away.
   const lineY = 8 + nameRows * ROW_H + 6;
@@ -68,10 +74,12 @@ export default function Timeline({ spec }: { spec: TimelineSpec }) {
         <g key={i}>
           <line x1={n.px} y1={lineY - 6} x2={n.px} y2={nameY(n.row) + 4} stroke="currentColor" strokeWidth={1} opacity={0.5} />
           <circle data-event="true" cx={n.px} cy={lineY} r={6} fill={GREEN} stroke="currentColor" strokeWidth={1} />
-          <text data-name="true" {...LABEL} x={n.lx} y={nameY(n.row)} fontSize={13} fontWeight={600}>
-            {n.label}
-          </text>
         </g>
+      ))}
+      {names.map((n, i) => (
+        <text data-name="true" key={i} {...LABEL} x={n.lx} y={nameY(n.row)} fontSize={13} fontWeight={600}>
+          {n.label}
+        </text>
       ))}
       {years.map((y, i) => (
         <text data-year="true" key={i} {...LABEL} x={y.lx} y={yearY(y.row)} fontSize={12}>
