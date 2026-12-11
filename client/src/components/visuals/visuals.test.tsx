@@ -156,6 +156,37 @@ describe("Timeline", () => {
     expect(t.indexOf("Rome founded")).toBeLessThan(t.indexOf("Rome falls"));
   });
 
+  it("stacks clustered event names on extra rows instead of overprinting", () => {
+    const spec: TimelineSpec = {
+      type: "timeline",
+      min: 1600,
+      max: 1700,
+      events: [
+        { year: 1607, label: "Jamestown founded" },
+        { year: 1609, label: "Starving Time" },
+        { year: 1619, label: "Assembly meets" },
+        { year: 1624, label: "Royal colony" },
+        { year: 1699, label: "Capital moves" },
+      ],
+    };
+    const html = renderToStaticMarkup(<Timeline spec={spec} />);
+    const labels = [...html.matchAll(/<text([^>]*data-name="true"[^>]*)>([^<]*)<\/text>/g)].map((m) => ({
+      x: Number(/ x="([-\d.]+)"/.exec(m[1])![1]),
+      y: Number(/ y="([-\d.]+)"/.exec(m[1])![1]),
+      // Mirrors the component's width estimate: 7px per character plus padding.
+      half: (m[2].length * 7 + 8) / 2,
+    }));
+    expect(labels).toHaveLength(5);
+    for (const a of labels) {
+      for (const b of labels) {
+        if (a === b) continue;
+        const sameRow = a.y === b.y;
+        const apart = Math.abs(a.x - b.x) >= a.half + b.half;
+        expect(sameRow && !apart).toBe(false);
+      }
+    }
+  });
+
   it("does not repeat an endpoint year that an event already shows", () => {
     const spec: TimelineSpec = {
       type: "timeline",
