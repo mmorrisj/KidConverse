@@ -15,35 +15,30 @@ const quizTopics = [
     id: "math",
     name: "Math",
     icon: Calculator,
-    color: "bg-blue-500",
     description: "Practice arithmetic, geometry, and problem solving"
   },
   {
     id: "science",
     name: "Science",
     icon: FlaskConical,
-    color: "bg-green-500",
     description: "Explore biology, chemistry, physics, and earth science"
   },
   {
     id: "language_arts",
     name: "Language Arts",
     icon: BookOpen,
-    color: "bg-purple-500",
     description: "Reading comprehension, grammar, and writing skills"
   },
   {
     id: "history",
     name: "History",
     icon: History,
-    color: "bg-orange-500",
     description: "Learn about past events, cultures, and civilizations"
   },
   {
     id: "health",
     name: "Health",
     icon: Heart,
-    color: "bg-red-500",
     description: "Nutrition, safety, and healthy living habits"
   }
 ];
@@ -117,7 +112,7 @@ export default function QuizSelector({ currentUser, onQuizSelect }: QuizSelector
               >
                 <CardHeader className="pb-3">
                   <CardTitle className="flex items-center space-x-3 text-lg">
-                    <div className={`p-2 rounded-lg ${topic.color} text-white`}>
+                    <div className="rounded-lg bg-accent p-2 text-primary">
                       <Icon className="w-5 h-5" />
                     </div>
                     <span>{topic.name}</span>
