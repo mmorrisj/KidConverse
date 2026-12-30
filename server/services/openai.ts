@@ -1,4 +1,5 @@
 import OpenAI from "openai";
+import { buildAssessmentSystemPrompt } from "./assessmentPrompt";
 import { buildMcq, type McqDraft, type McqItem } from "./mcq";
 import { voiceGuidance } from "./voice";
 import type { User } from "@shared/schema";
@@ -391,21 +392,9 @@ export async function generateAssessmentItem(params: {
   difficulty: string;
   grade: string;
 }): Promise<McqItem | FibItem | CrItem> {
-  const { standardId, subject, description, itemType, difficulty, grade } = params;
+  const { itemType, description } = params;
 
-  const systemPrompt = `You are an expert educational assessment creator specializing in Virginia Standards of Learning (SOL) aligned questions.
-
-Create a ${difficulty} difficulty ${itemType} question for Grade ${grade} students aligned to:
-Standard: ${standardId}
-Subject: ${subject}
-Description: ${description}
-
-Requirements:
-- Language a Grade ${grade} student can read and understand
-- Academically rigorous and pedagogically sound
-- Clear, unambiguous wording with exactly one defensible correct answer
-- Aligned to the specific SOL standard
-- Stay strictly within the scope stated in the standard description: if it limits number size (e.g., "up to six digits"), denominators, ranges, or content, the question must respect those limits exactly${itemType === "MCQ" ? "\n- One right answer and exactly 3 wrong ones, similar in length and style, each plausible\n- The options will be shuffled: do not letter them, do not use options like 'All of the above', and in the explanation describe options by what they say, never by letter or position" : ""}${itemType === "FIB" ? "\n- One blank with a short answer (a number, word or short phrase) a student can type on an ordinary keyboard: no square root signs or other special symbols, and no long lists\n- List every reasonable way to write the correct answer in correct_answers" : ""}`;
+  const systemPrompt = buildAssessmentSystemPrompt(params);
 
   const MAX_ATTEMPTS = 3;
   let lastError = "generation failed";

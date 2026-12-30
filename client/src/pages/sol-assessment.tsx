@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { HelpCircle, X } from "lucide-react";
 import { MessageContent } from "@/components/MessageContent";
+import { QuestionContent } from "@/components/QuestionContent";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -522,7 +523,7 @@ export default function SOLAssessment({ currentUser, onLogout }: SOLAssessmentPr
             <p className="mb-2 text-sm text-muted-foreground">
               {standards.find((s) => s.id === currentItem.solId)?.description ?? `Standard ${currentItem.solId}`}
             </p>
-            <p className="text-base leading-relaxed">{currentItem.stem}</p>
+            <QuestionContent content={currentItem.stem} className="text-base leading-relaxed" />
           </div>
 
           {!showResults && (
@@ -542,7 +543,7 @@ export default function SOLAssessment({ currentUser, onLogout }: SOLAssessmentPr
                         }`}
                       >
                         <RadioGroupItem value={optionLetter} id={optionLetter} />
-                        <span className="flex-1">{option}</span>
+                        <QuestionContent content={option} className="rich-compact flex-1" />
                       </Label>
                     );
                   })}
@@ -606,7 +607,7 @@ export default function SOLAssessment({ currentUser, onLogout }: SOLAssessmentPr
 
               {attemptResult.feedback && (
                 <div className="rounded-lg border-l-4 border-primary bg-card p-3">
-                  <p className="text-sm">{attemptResult.feedback}</p>
+                  <QuestionContent content={attemptResult.feedback} className="rich-compact text-sm" />
                 </div>
               )}
 

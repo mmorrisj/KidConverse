@@ -147,12 +147,36 @@ html, body {
   border-radius: 0;
 }
 
+/* Quoted passages and sidebars are drawn as a boxed sidebar, so a question
+   can say "the boxed text" and the student sees an actual box. */
 .rich-message-content blockquote {
-  border-left: 4px solid #60a5fa;
-  padding-left: 1rem;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  border-radius: 0.5rem;
+  background: var(--sidebar);
+  padding: 0.75rem 1rem;
   margin: 1em 0;
-  font-style: italic;
-  color: #4b5563;
+}
+
+.rich-message-content blockquote p:first-child {
+  margin-top: 0;
+}
+
+.rich-message-content blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+/* Compact rich text for answer options and short feedback lines. */
+.rich-message-content.rich-compact p {
+  margin: 0.25rem 0;
+}
+
+.rich-message-content.rich-compact p:first-child {
+  margin-top: 0;
+}
+
+.rich-message-content.rich-compact p:last-child {
+  margin-bottom: 0;
 }
 
 /* Math styling */
@@ -256,11 +280,12 @@ html, body {
   }
 
   .rich-message-content blockquote {
-    border-left: 4px solid #e5e7eb;
-    padding-left: 1rem;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--primary);
+    border-radius: 0.5rem;
+    background: var(--sidebar);
+    padding: 0.75rem 1rem;
     margin: 1rem 0;
-    color: #6b7280;
-    font-style: italic;
   }
 
   .rich-message-content a {

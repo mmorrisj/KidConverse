@@ -1,0 +1,42 @@
+import { describe, expect, it } from "vitest";
+import { buildAssessmentSystemPrompt } from "./assessmentPrompt";
+
+const base = {
+  standardId: "8.RC.1",
+  subject: "english",
+  description: "Analyze an author's use of text structure",
+  difficulty: "medium",
+  grade: "8",
+} as const;
+
+describe("buildAssessmentSystemPrompt", () => {
+  it("tells the generator which formatting the student will see rendered", () => {
+    const prompt = buildAssessmentSystemPrompt({ ...base, itemType: "MCQ" });
+    expect(prompt).toContain("Markdown");
+    expect(prompt).toContain("**bold**");
+    expect(prompt).toContain("blockquote");
+    expect(prompt).toContain("boxed sidebar");
+  });
+
+  it("forbids referring to pictures or layout the student cannot see", () => {
+    const prompt = buildAssessmentSystemPrompt({ ...base, itemType: "MCQ" });
+    expect(prompt).toMatch(/never (mention|refer to) pictures/i);
+    expect(prompt).toContain("photographs");
+    expect(prompt).toContain("diagrams");
+  });
+
+  it("keeps the standard, grade and item-specific rules", () => {
+    const mcq = buildAssessmentSystemPrompt({ ...base, itemType: "MCQ" });
+    expect(mcq).toContain("8.RC.1");
+    expect(mcq).toContain("Grade 8");
+    expect(mcq).toContain("shuffled");
+
+    const fib = buildAssessmentSystemPrompt({ ...base, itemType: "FIB" });
+    expect(fib).toContain("__blank__");
+    expect(fib).toContain("blank line");
+
+    const cr = buildAssessmentSystemPrompt({ ...base, itemType: "CR" });
+    expect(cr).not.toContain("shuffled");
+    expect(cr).not.toContain("__blank__");
+  });
+});
