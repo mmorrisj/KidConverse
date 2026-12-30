@@ -31,6 +31,14 @@ export const messages = pgTable("messages", {
   createdAt: timestamp("created_at").notNull().default(sql`now()`),
 });
 
+// When each student's parent summary last went out, so the next one covers
+// everything since. A separate table (not a users column) so the app keeps
+// working if db:push has not been run yet.
+export const parentSummaries = pgTable("parent_summaries", {
+  userId: varchar("user_id").primaryKey(),
+  lastSentAt: timestamp("last_sent_at").notNull(),
+});
+
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
   createdAt: true,

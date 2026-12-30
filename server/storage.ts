@@ -7,6 +7,8 @@ export interface IStorage {
   createUser(user: InsertUser): Promise<User>;
   getAllUsers(): Promise<User[]>;
   updateUser(id: string, changes: UpdateUser): Promise<User | undefined>;
+  getLastSummaryAt(userId: string): Promise<Date | undefined>;
+  setLastSummaryAt(userId: string, at: Date): Promise<void>;
   
   createChat(chat: InsertChat): Promise<Chat>;
   getChats(userId?: string): Promise<Chat[]>;
@@ -55,6 +57,7 @@ export class MemStorage implements IStorage {
   private assessmentAttempts: Map<string, AssessmentAttempt>;
   private flashcardDecks: Map<string, FlashcardDeck>;
   private flashcards: Map<string, Flashcard>;
+  private lastSummaryAt = new Map<string, Date>();
   private flashcardProgress: Map<string, FlashcardProgress>; // key: `${userId}:${cardId}`
 
   constructor() {
@@ -104,6 +107,14 @@ export class MemStorage implements IStorage {
     const updated: User = { ...existing, ...changes, parentEmail: changes.parentEmail ?? null };
     this.users.set(id, updated);
     return updated;
+  }
+
+  async getLastSummaryAt(userId: string): Promise<Date | undefined> {
+    return this.lastSummaryAt.get(userId);
+  }
+
+  async setLastSummaryAt(userId: string, at: Date): Promise<void> {
+    this.lastSummaryAt.set(userId, at);
   }
 
   async createChat(insertChat: InsertChat): Promise<Chat> {
@@ -437,6 +448,34 @@ export class DatabaseStorage implements IStorage {
     
     const [user] = await db.insert(users).values(userData).returning();
     return user;
+  }
+
+  // A missing table (db:push not run yet) must not stop the parent email, so
+  // both of these log and carry on; the email then covers about the last day.
+  async getLastSummaryAt(userId: string): Promise<Date | undefined> {
+    const { db } = await import("./db");
+    const { eq } = await import("drizzle-orm");
+    const { parentSummaries } = await import("@shared/schema");
+    try {
+      const [row] = await db.select().from(parentSummaries).where(eq(parentSummaries.userId, userId));
+      return row?.lastSentAt;
+    } catch (error) {
+      console.error("Could not read parent_summaries (has db:push been run?):", error);
+      return undefined;
+    }
+  }
+
+  async setLastSummaryAt(userId: string, at: Date): Promise<void> {
+    const { db } = await import("./db");
+    const { parentSummaries } = await import("@shared/schema");
+    try {
+      await db
+        .insert(parentSummaries)
+        .values({ userId, lastSentAt: at })
+        .onConflictDoUpdate({ target: parentSummaries.userId, set: { lastSentAt: at } });
+    } catch (error) {
+      console.error("Could not update parent_summaries (has db:push been run?):", error);
+    }
   }
 
   async createChat(chatData: InsertChat): Promise<Chat> {
