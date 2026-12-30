@@ -121,3 +121,45 @@ test("the photo store turns away files that are not pictures", async ({ request 
   expect(unknownAddress.status()).toBe(404);
   expect((await request.get(uploadURL)).status()).toBe(404);
 });
+
+test("the picture button asks the tutor for a picture of what is being talked about", async ({ page, request }) => {
+  const student = await createStudent(request, "Draw");
+  const sent: string[] = [];
+  await page.route("**/api/chats/*/messages", async (route) => {
+    if (route.request().method() !== "POST") return route.fulfill({ json: [] });
+    const { content } = route.request().postDataJSON();
+    sent.push(content);
+    const chatId = new URL(route.request().url()).pathname.split("/")[3];
+    const base = { chatId, imageUrl: null, flagged: false, flagReason: null, createdAt: new Date().toISOString() };
+    const events = [
+      { type: "userMessage", message: { ...base, id: `u${sent.length}`, role: "user", content } },
+      { type: "complete", aiMessage: { ...base, id: `a${sent.length}`, role: "assistant", content: REPLY } },
+    ];
+    await route.fulfill({
+      status: 200,
+      contentType: "text/event-stream",
+      body: events.map((event) => `data: ${JSON.stringify(event)}\n\n`).join(""),
+    });
+  });
+
+  await openAs(page, student);
+  const pictureButton = page.getByRole("button", { name: "Show me a picture", exact: true });
+
+  // Nothing to draw yet: no chat and an empty box.
+  await expect(pictureButton).toBeDisabled();
+
+  // With a question typed, it sends the question and the request together.
+  await page.getByRole("textbox", { name: "Message" }).fill("What is 3/4?");
+  await pictureButton.click();
+  await expect.poll(() => sent).toEqual(["What is 3/4?\n\nCan you show me a picture?"]);
+  await expect(page.getByRole("textbox", { name: "Message" })).toHaveValue("");
+  // The new chat is named after the question alone.
+  const chats = await (await request.get(`/api/chats?userId=${student.id}`)).json();
+  expect(chats.map((chat: { title: string }) => chat.title)).toEqual(["What is 3/4?"]);
+
+  // Inside a chat it works on its own.
+  await expect(pictureButton).toBeEnabled();
+  await pictureButton.click();
+  await expect.poll(() => sent.length).toBe(2);
+  expect(sent[1]).toBe("Can you show me a picture?");
+});

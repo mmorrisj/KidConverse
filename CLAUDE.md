@@ -104,7 +104,7 @@ Schema changes require `npm run db:push` against the running database.
   - `pages/flashcards.tsx` (`/flashcards`): deck list with per-user stats, self-graded study sessions (due cards first, then new), and a session summary. Leitner scheduling lives in `server/services/flashcards.ts` behind the `IStorage` abstraction
   - `ChatMessages`: Message display with streaming support
 - **Home-screen app**: `client/public/` holds `manifest.webmanifest` and the icons (`apple-touch-icon.png` for iPad/iPhone), linked from `client/index.html`, so Safari's Share → Add to Home Screen gives a full-screen app. There is no service worker: the Pi serves plain HTTP, where one cannot run, and the app needs the network anyway
-  - `MessageInput`: Message composition with image upload
+  - `MessageInput`: Message composition with image upload, voice input, Pop Quiz and a "Show me a picture" button. The button sends the plain message "Can you show me a picture?" (after the typed question, if there is one), so the tutor picks the picture; it is off until there is a chat or a typed question to draw
 
 ### OpenAI Integration
 - **Models**: `OPENAI_CHAT_MODEL` (default gpt-6-luna) for tutoring/generation/CR scoring; `OPENAI_UTILITY_MODEL` (default gpt-6-luna) for MCQ answer verification and the eval judge. Both centralized in `server/services/openai.ts`. These models reject `max_tokens`/`temperature`/penalty params - use `max_completion_tokens` only. Reasoning tokens count against it, so every call uses the shared `MAX_COMPLETION_TOKENS` cap (a tight cap returns empty replies).

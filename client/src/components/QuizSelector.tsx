@@ -88,7 +88,7 @@ export default function QuizSelector({ currentUser, disabled, onQuizStarted }: Q
         <Button
           variant="ghost"
           disabled={disabled}
-          className="h-11 rounded-full px-3 font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+          className="h-11 rounded-full px-2 font-medium text-muted-foreground hover:bg-muted hover:text-foreground sm:px-3"
         >
           <Brain className="mr-1.5 !h-5 !w-5" />
           Pop Quiz
