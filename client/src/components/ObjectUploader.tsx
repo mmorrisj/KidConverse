@@ -7,6 +7,7 @@ import "@uppy/dashboard/dist/style.min.css";
 import AwsS3 from "@uppy/aws-s3";
 import type { UploadResult } from "@uppy/core";
 import { Button } from "@/components/ui/button";
+import { shrinkPhoto } from "@/lib/shrinkPhoto";
 
 interface ObjectUploaderProps {
   maxNumberOfFiles?: number;
@@ -59,8 +60,8 @@ export function ObjectUploader({
   children,
 }: ObjectUploaderProps) {
   const [showModal, setShowModal] = useState(false);
-  const [uppy] = useState(() =>
-    new Uppy({
+  const [uppy] = useState(() => {
+    const instance = new Uppy({
       restrictions: {
         maxNumberOfFiles,
         maxFileSize,
@@ -75,8 +76,20 @@ export function ObjectUploader({
       .on("complete", (result) => {
         setShowModal(false);
         onComplete?.(result);
-      })
-  );
+      });
+
+    // Shrink each photo to a modest JPEG before it is sent.
+    instance.addPreProcessor(async (fileIDs) => {
+      for (const id of fileIDs) {
+        const file = instance.getFile(id);
+        const small = await shrinkPhoto(file.data);
+        if (small === file.data) continue;
+        instance.setFileState(id, { data: small, size: small.size, type: small.type, meta: { ...file.meta, type: small.type } });
+      }
+    });
+
+    return instance;
+  });
 
   return (
     <div>

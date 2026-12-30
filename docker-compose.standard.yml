@@ -19,6 +19,8 @@ services:
       - PARENT_PIN=${PARENT_PIN:-}
       - GMAIL_USER=${GMAIL_USER:-}
       - GMAIL_PASSWORD=${GMAIL_PASSWORD:-}
+    volumes:
+      - uploads:/app/uploads   # homework photos
     depends_on:
       - postgres
     restart: unless-stopped
@@ -48,3 +50,5 @@ services:
 volumes:
   postgres_data:
     # Docker-managed volume (stored in /var/lib/docker/volumes/)
+  uploads:
+    # homework photos

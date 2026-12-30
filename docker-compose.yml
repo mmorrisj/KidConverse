@@ -40,6 +40,8 @@ services:
       GMAIL_USER: "${GMAIL_USER:-}"
       GMAIL_PASSWORD: "${GMAIL_PASSWORD:-}"
       ENABLE_WEBSOCKET: "false"
+    volumes:
+      - uploads:/app/uploads   # homework photos
     depends_on:
       - postgres
     restart: unless-stopped
@@ -48,3 +50,5 @@ volumes:
   pgdata:
     external: true
     name: kidconverse_pgdata   # fixed name so data persists across rebuilds
+  uploads:
+    name: kidconverse_uploads   # homework photos; fixed name so they persist across rebuilds

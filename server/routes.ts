@@ -12,7 +12,7 @@ import {
   CHAT_MODEL,
   MAX_COMPLETION_TOKENS,
 } from "./services/openai";
-import { moderateText, KID_FRIENDLY_REDIRECT } from "./services/moderation";
+import { moderateText, moderateTextAndPhoto, KID_FRIENDLY_REDIRECT } from "./services/moderation";
 import { createReplyGate } from "./services/replyGate";
 import { messagesForTutor } from "./services/history";
 import { countVisuals } from "@shared/visuals";
@@ -23,10 +23,8 @@ import { checkRateLimit } from "./rateLimit";
 import OpenAI from "openai";
 import { insertChatSchema, insertMessageSchema, insertUserSchema, updateUserSchema } from "@shared/schema";
 import { z } from "zod";
-import { 
-  ObjectStorageService,
-  ObjectNotFoundError,
-} from "./objectStorage";
+import express from "express";
+import { MAX_PHOTO_BYTES, photoPathFrom, photoStore } from "./photoStore";
 
 // Initialize OpenAI
 const openai = process.env.OPENAI_API_KEY 
@@ -35,6 +33,9 @@ const openai = process.env.OPENAI_API_KEY
 
 // Initialize ORM session
 const orm = createORMSession(storage);
+
+/** Stands in for the words when a student sends a photo with nothing typed. */
+const PHOTO_ONLY_MESSAGE = "Can you help me with this?";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Health check
@@ -258,39 +259,69 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get upload URL for object entity
-  app.post("/api/objects/upload", async (req, res) => {
-    try {
-      const objectStorageService = new ObjectStorageService();
-      const uploadURL = await objectStorageService.getObjectEntityUploadURL();
-      res.json({ uploadURL });
-    } catch (error) {
-      console.error("Error getting upload URL:", error);
-      res.status(500).json({ error: "Failed to get upload URL" });
-    }
+  // Homework photos. The browser asks where to put one, uploads it there,
+  // and the same address is then stored on the message and read back.
+  app.post("/api/objects/upload", (_req, res) => {
+    res.json({ uploadURL: photoStore.newUploadPath() });
   });
 
-  // Serve objects
-  app.get("/objects/:objectPath(*)", async (req, res) => {
-    try {
-      const objectStorageService = new ObjectStorageService();
-      const objectFile = await objectStorageService.getObjectEntityFile(req.path);
-      objectStorageService.downloadObject(objectFile, res);
-    } catch (error) {
-      console.error("Error accessing object:", error);
-      if (error instanceof ObjectNotFoundError) {
-        return res.sendStatus(404);
+  app.put(
+    "/objects/uploads/:id",
+    express.raw({ type: () => true, limit: MAX_PHOTO_BYTES }),
+    async (req, res) => {
+      try {
+        const bytes = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
+        const result = await photoStore.save(req.path, bytes);
+        if (result === "not-expected") return res.status(404).json({ message: "Please pick your photo again." });
+        if (result === "too-big") return res.status(413).json({ message: "That photo is too big." });
+        if (result === "not-a-photo") {
+          return res.status(415).json({ message: "That kind of picture doesn't work here. Try taking a new photo." });
+        }
+        // The uploader reads where the photo now lives from these headers.
+        res.set({ Location: req.path, ETag: `"${req.params.id}"` }).sendStatus(200);
+      } catch (error) {
+        console.error("Error saving photo:", error);
+        res.status(500).json({ message: "The photo could not be saved." });
       }
-      return res.sendStatus(500);
+    },
+  );
+
+  app.get("/objects/uploads/:id", async (req, res) => {
+    try {
+      const photo = await photoStore.read(req.path);
+      if (!photo) return res.sendStatus(404);
+      res.set({
+        "Content-Type": photo.type,
+        // Only ever shown as a picture, never run as a page.
+        "X-Content-Type-Options": "nosniff",
+        "Content-Disposition": "inline",
+        "Cache-Control": "private, max-age=31536000, immutable",
+      });
+      res.send(photo.bytes);
+    } catch (error) {
+      console.error("Error reading photo:", error);
+      res.sendStatus(500);
     }
   });
 
   // Send a message and get AI response (streaming)
   app.post("/api/chats/:chatId/messages", async (req, res) => {
     try {
-      const { content, imageUrl, context } = req.body;
+      const { context } = req.body;
       const chatId = req.params.chatId;
 
-      if (!content || typeof content !== 'string') {
+      // Only an address from this app's own photo store is ever kept.
+      const photoPath = req.body.imageUrl ? photoPathFrom(req.body.imageUrl) : null;
+      const photoDataUrl = photoPath ? await photoStore.asDataUrl(photoPath) : null;
+
+      // A photo may be sent on its own; the tutor still needs some words with it.
+      const content =
+        typeof req.body.content === 'string' && req.body.content.trim()
+          ? req.body.content
+          : photoDataUrl
+            ? PHOTO_ONLY_MESSAGE
+            : null;
+      if (!content) {
         return res.status(400).json({ message: "Message content is required" });
       }
 
@@ -322,7 +353,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Content safety: moderate input before it reaches the model. Flagged
       // messages are kept (never sent to the AI) so parents see them in the
       // daily summary.
-      const inputModeration = await moderateText(content);
+      const inputModeration = photoDataUrl
+        ? await moderateTextAndPhoto(content, photoDataUrl)
+        : await moderateText(content);
       if (inputModeration.flagged) {
         await storage.createMessage({
           chatId,
@@ -344,12 +377,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         'Access-Control-Allow-Headers': 'Cache-Control'
       });
 
-      // Process image URL if provided
-      let processedImageUrl = null;
-      if (imageUrl) {
-        const objectStorageService = new ObjectStorageService();
-        processedImageUrl = objectStorageService.normalizeObjectEntityPath(imageUrl);
-      }
+      // Keep the photo's address only if the photo is really there.
+      const processedImageUrl = photoDataUrl ? photoPath : null;
 
       // Save user message
       const userMessage = await storage.createMessage({
@@ -400,8 +429,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const recentImageIds = new Set(
         windowed.filter(m => m.imageUrl).slice(-RECENT_IMAGES).map(m => m.id)
       );
+      // The model cannot reach this server, so each photo goes along as data.
+      const photoData = new Map<string, string>();
+      for (const msg of windowed) {
+        if (!msg.imageUrl || !recentImageIds.has(msg.id)) continue;
+        const dataUrl = await photoStore.asDataUrl(msg.imageUrl);
+        if (dataUrl) photoData.set(msg.id, dataUrl);
+      }
       const conversationHistory = windowed.map(msg => {
-        if (msg.imageUrl && recentImageIds.has(msg.id)) {
+        const photo = photoData.get(msg.id);
+        if (photo) {
           return {
             role: msg.role as 'user' | 'assistant',
             content: [
@@ -412,7 +449,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
               {
                 type: 'image_url' as const,
                 image_url: {
-                  url: `${process.env.REPL_URL || 'http://localhost:5000'}${msg.imageUrl}`
+                  url: photo
                 }
               }
             ]

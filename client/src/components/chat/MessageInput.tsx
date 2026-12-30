@@ -205,7 +205,7 @@ export default function MessageInput({ chatId, currentUser, onChatCreated, onStr
 
     if (!chatId) {
       // Create new chat first
-      const title = messageContent.length > 50 ? messageContent.substring(0, 47) + "..." : messageContent;
+      const title = !messageContent ? "Homework photo" : messageContent.length > 50 ? messageContent.substring(0, 47) + "..." : messageContent;
       let newChat: Chat;
       try {
         newChat = await createChatMutation.mutateAsync(title);

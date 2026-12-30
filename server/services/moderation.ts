@@ -14,12 +14,27 @@ export interface ModerationResult {
  * Used on both student input and AI output. A moderation outage fails open
  * so the tutor stays available - the system prompt remains the second layer.
  */
-export async function moderateText(text: string): Promise<ModerationResult> {
+export function moderateText(text: string): Promise<ModerationResult> {
+  return moderate(text.slice(0, 10000));
+}
+
+/** The same check for a student's message that comes with a photo: both are looked at. */
+export function moderateTextAndPhoto(text: string, photoDataUrl: string): Promise<ModerationResult> {
+  return moderate(moderationInput(text, photoDataUrl));
+}
+
+export function moderationInput(text: string, photoDataUrl: string): OpenAI.ModerationMultiModalInput[] {
+  const photo = { type: "image_url" as const, image_url: { url: photoDataUrl } };
+  const words = text.trim().slice(0, 10000);
+  return words ? [{ type: "text" as const, text: words }, photo] : [photo];
+}
+
+async function moderate(input: string | OpenAI.ModerationMultiModalInput[]): Promise<ModerationResult> {
   try {
     const result = await openai.moderations.create(
       {
         model: "omni-moderation-latest",
-        input: text.slice(0, 10000),
+        input,
       },
       // Replies wait for this check, so a stalled call must not hang the chat.
       { timeout: 10_000, maxRetries: 1 },

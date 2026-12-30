@@ -117,10 +117,13 @@ Schema changes require `npm run db:push` against the running database.
 - **Multimodal**: Image analysis support for homework assistance
 - **Personalization**: AI responses adapt based on the student's grade (the app does not store age), plus a mastery summary of the student's weakest SOL standards (from assessment attempts) injected into the system prompt.
 
-### File Upload & Object Storage
-- Image uploads handled through `ObjectStorageService` in `server/objectStorage.ts`
-- Upload URLs generated via `/api/objects/upload`
-- Objects served through `/objects/:objectPath(*)` route
+### Homework Photos
+- Photos are plain files on this machine's disk, in `UPLOAD_DIR` (default `./uploads`; `/app/uploads` in Docker, kept in the `kidconverse_uploads` volume). `server/photoStore.ts` holds all of it.
+- `POST /api/objects/upload` hands out an address (`/objects/uploads/<uuid>`); the browser `PUT`s the photo there and the same address is stored on the message and served by `GET`. An address can be written once, within 15 minutes of being handed out.
+- Only JPEG, PNG, WebP and GIF are accepted, judged by the file's first bytes; 10 MB limit. The browser first shrinks each photo to a JPEG at most 1600 px on its longest side (`client/src/lib/shrinkPhoto.ts`), which also converts iPad HEIC photos.
+- The tutor's model cannot reach this server, so the 2 most recent photos are sent to it as base64 data URLs.
+- A photo is moderated together with the student's words before the tutor sees it (`moderateTextAndPhoto` in `server/services/moderation.ts`); a flagged message is stored without its photo. A photo sent with no words gets the text "Can you help me with this?".
+- Photos are not covered by `scripts/backup-db.sh`.
 
 ## Development Environment
 
@@ -138,6 +141,7 @@ OPENAI_CHAT_MODEL=               # Optional; default gpt-6-luna (tutoring, gener
 OPENAI_UTILITY_MODEL=            # Optional; default gpt-6-luna (MCQ verification, eval judge)
 PARENT_PIN=                      # Optional; household PIN required to register or edit a profile
 TZ=America/New_York              # Optional; time zone for the 8 PM parent email
+UPLOAD_DIR=                      # Optional; folder for homework photos (default ./uploads)
 GMAIL_USER=...                   # Optional; Gmail address for daily parent summaries
 GMAIL_PASSWORD=...               # Optional; Gmail App Password (not the account password)
 NODE_ENV=development             # Environment mode
