@@ -150,6 +150,9 @@ function QuestionHelp({
             if (data.type === "aiChunk") {
               full += data.chunk;
               setStreamText(full);
+            } else if (data.type === "complete") {
+              // The saved reply; differs from what streamed if moderation replaced it.
+              full = data.aiMessage.content;
             } else if (data.type === "error") {
               throw new Error(data.message);
             }

@@ -13,6 +13,8 @@ import {
   MAX_COMPLETION_TOKENS,
 } from "./services/openai";
 import { moderateText, KID_FRIENDLY_REDIRECT } from "./services/moderation";
+import { createReplyGate } from "./services/replyGate";
+import { messagesForTutor } from "./services/history";
 import { countVisuals } from "@shared/visuals";
 import { listDecksWithStats, getSessionCards, recordReview } from "./services/flashcards";
 import { checkRateLimit } from "./rateLimit";
@@ -69,8 +71,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // User registration endpoint
   app.post("/api/users/register", async (req, res) => {
     try {
-      // Wrong tries for sign-up share one counter: there is no profile yet.
-      const pinResult = parentPinGuard.check("register", req.body?.parentPin);
+      const pinResult = parentPinGuard.check(req.body?.parentPin);
       if (pinResult === "locked") {
         return res.status(429).json({ message: "Too many wrong PIN tries. Please wait 15 minutes." });
       }
@@ -139,7 +140,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // the same guard and lockout as profile edits.
   app.post("/api/parent/overview", async (req, res) => {
     try {
-      const pinResult = parentPinGuard.check("parent-overview", req.body?.parentPin);
+      const pinResult = parentPinGuard.check(req.body?.parentPin);
       if (pinResult === "locked") {
         return res.status(429).json({ message: "Too many wrong PIN tries. Please wait 15 minutes." });
       }
@@ -188,7 +189,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.patch("/api/users/:id", async (req, res) => {
     try {
-      const pinResult = parentPinGuard.check(req.params.id, req.body?.parentPin);
+      const pinResult = parentPinGuard.check(req.body?.parentPin);
       if (pinResult === "locked") {
         return res.status(429).json({ message: "Too many wrong PIN tries. Please wait 15 minutes." });
       }
@@ -420,7 +421,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const HISTORY_WINDOW = 20;
       const RECENT_IMAGES = 2;
       const messages = await storage.getMessages(chatId);
-      const windowed = messages.slice(-HISTORY_WINDOW);
+      const windowed = messagesForTutor(messages).slice(-HISTORY_WINDOW);
       const recentImageIds = new Set(
         windowed.filter(m => m.imageUrl).slice(-RECENT_IMAGES).map(m => m.id)
       );
@@ -459,17 +460,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Generate AI response with streaming. On failure, tell the client and
       // bail WITHOUT saving anything - an apology saved as an assistant
       // message would pollute the history and future model context.
-      let aiResponseContent = '';
+      //
+      // The gate moderates the reply as it arrives and passes on only the
+      // parts that are safe, so a student never sees flagged text.
+      let shownContent = '';
+      const gate = createReplyGate(moderateText, (chunk) => {
+        shownContent += chunk;
+        res.write(`data: ${JSON.stringify({
+          type: 'aiChunk',
+          chunk: chunk,
+          content: shownContent
+        })}\n\n`);
+      });
       try {
-        await generateChatResponseStream(conversationHistory, user, (chunk: string) => {
-          aiResponseContent += chunk;
-          res.write(`data: ${JSON.stringify({
-            type: 'aiChunk',
-            chunk: chunk,
-            content: aiResponseContent
-          })}\n\n`);
-        }, masterySummary, quizContext);
+        await generateChatResponseStream(conversationHistory, user, gate.push, masterySummary, quizContext);
       } catch (aiError) {
+        gate.cancel();
         console.error("AI generation failed:", aiError);
         res.write(`data: ${JSON.stringify({
           type: 'error',
@@ -478,6 +484,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         res.end();
         return;
       }
+
+      let aiResponseContent = gate.text;
 
       // Pictures are validated again in the browser; this count is only so
       // that malformed specs from the model get noticed in the logs.
@@ -488,10 +496,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.log(`visuals chat=${chatId} valid=${visuals.valid} invalid=0`);
       }
 
-      // Moderate the output before persisting it
+      // Check whatever is left, then replace a flagged reply before saving it
       let responseFlagged = false;
       let responseFlagReason: string | null = null;
-      const outputModeration = await moderateText(aiResponseContent);
+      const outputModeration = await gate.finish();
       if (outputModeration.flagged) {
         responseFlagged = true;
         responseFlagReason = outputModeration.categories.join(", ");

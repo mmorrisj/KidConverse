@@ -1,10 +1,11 @@
 import { createHash, timingSafeEqual } from "crypto";
 
 /**
- * Parent PIN for profile edits. One PIN for the household, set with the
+ * Parent PIN for sign-up, profile edits and the parent overview. One PIN for the household, set with the
  * PARENT_PIN environment variable. When it is not set, edits need no PIN.
- * Wrong tries are counted per profile in memory (single-instance deployment,
- * like rateLimit.ts) so the PIN cannot be guessed by trying them all.
+ * Wrong tries share one household-wide counter, kept in memory (single-instance
+ * deployment, like rateLimit.ts). It is one counter on purpose: anything the
+ * caller can vary, such as a profile id, would hand out fresh guesses.
  */
 
 export const MAX_WRONG_ATTEMPTS = 5;
@@ -21,31 +22,27 @@ export function createParentPinGuard(
   now: () => number = Date.now,
 ) {
   const pin = configuredPin?.trim() || undefined;
-  const wrongTries = new Map<string, { count: number; windowStart: number }>();
+  let tries: { count: number; windowStart: number } | null = null;
 
   return {
     required: pin !== undefined,
 
-    check(profileId: string, candidate: unknown): PinResult {
+    check(candidate: unknown): PinResult {
       if (pin === undefined) return "ok";
 
-      let tries = wrongTries.get(profileId);
-      if (tries && now() - tries.windowStart > LOCK_WINDOW_MS) {
-        wrongTries.delete(profileId);
-        tries = undefined;
-      }
+      if (tries && now() - tries.windowStart > LOCK_WINDOW_MS) tries = null;
       if (tries && tries.count >= MAX_WRONG_ATTEMPTS) return "locked";
 
       const matches =
         typeof candidate === "string" &&
         timingSafeEqual(digest(candidate.trim()), digest(pin));
       if (matches) {
-        wrongTries.delete(profileId);
+        tries = null;
         return "ok";
       }
 
       if (tries) tries.count++;
-      else wrongTries.set(profileId, { count: 1, windowStart: now() });
+      else tries = { count: 1, windowStart: now() };
       return "wrong";
     },
   };

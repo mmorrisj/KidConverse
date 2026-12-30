@@ -16,10 +16,14 @@ export interface ModerationResult {
  */
 export async function moderateText(text: string): Promise<ModerationResult> {
   try {
-    const result = await openai.moderations.create({
-      model: "omni-moderation-latest",
-      input: text.slice(0, 10000),
-    });
+    const result = await openai.moderations.create(
+      {
+        model: "omni-moderation-latest",
+        input: text.slice(0, 10000),
+      },
+      // Replies wait for this check, so a stalled call must not hang the chat.
+      { timeout: 10_000, maxRetries: 1 },
+    );
 
     const entry = result.results[0];
     if (!entry?.flagged) {
