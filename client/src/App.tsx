@@ -111,7 +111,7 @@ function Router() {
       </Route>
       <Route path="/sol-assessment">
         {currentUser ? (
-          <SOLAssessmentPage currentUser={currentUser} />
+          <SOLAssessmentPage currentUser={currentUser} onLogout={handleLogout} />
         ) : showRegister ? (
           <Register 
             onSuccess={handleUserRegistered} 

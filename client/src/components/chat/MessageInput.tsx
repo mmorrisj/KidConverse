@@ -27,9 +27,13 @@ interface MessageInputProps {
   onStreamingUpdate?: (content: string, isStreaming: boolean) => void | Promise<void>;
   /** Called with the message as soon as it is sent, and with null once the server has it or the send failed. */
   onPendingMessage?: (message: { content: string; hasImage: boolean } | null) => void;
+  /** Called when a send starts, with the chat it belongs to (null while that chat is still being created). */
+  onSendStart?: (chatId: string | null) => void;
+  /** Called with a new chat that already holds the tutor's quiz question. */
+  onQuizStarted?: (chat: Chat) => void;
 }
 
-export default function MessageInput({ chatId, currentUser, onChatCreated, onStreamingUpdate, onPendingMessage }: MessageInputProps) {
+export default function MessageInput({ chatId, currentUser, onChatCreated, onStreamingUpdate, onPendingMessage, onSendStart, onQuizStarted }: MessageInputProps) {
   const [message, setMessage] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [uploadedImageUrl, setUploadedImageUrl] = useState<string | null>(null);
@@ -163,46 +167,26 @@ export default function MessageInput({ chatId, currentUser, onChatCreated, onStr
     },
   });
 
-  // This mutation is now largely replaced by the direct fetch in sendMessage,
-  // but we keep it for potential future use or if other parts of the app rely on it.
-  // However, the core logic for sending a message and handling streaming is in sendMessage.
-  const sendMessageMutation = useMutation({
-    mutationFn: async ({ chatId, content, imageUrl }: { chatId: string; content: string; imageUrl?: string }) => {
-      setIsLoading(true); // Ensure loading state is managed
-      // The actual streaming logic is handled within the sendMessage function below,
-      // which replaces the direct fetch call here. This mutation might become redundant.
-      // For now, we'll just return a placeholder or the original fetch if needed.
-
-      // Directly calling the updated sendMessage logic here to ensure consistency.
-      // This might need refactoring depending on how tanstack-query should interact with streaming.
-      await sendMessage(content, undefined, imageUrl); // Passing imageUrl as undefined because it's handled within sendMessage
-      return { success: true }; // Placeholder return
-    },
-    onSuccess: () => {
-      // Invalidation is now handled within the sendMessage function after streaming is complete.
-      // queryClient.invalidateQueries({ queryKey: ['/api/chats', chatId, 'messages'] });
-      // queryClient.invalidateQueries({ queryKey: ['/api/chats'] });
-      setMessage("");
-      setUploadedImageUrl(null);
-      setIsLoading(false); // Ensure loading state is reset
-    },
-    onError: (error: Error) => {
-      setIsLoading(false); // Ensure loading state is reset
-      toast({
-        title: "Error",
-        description: error.message || "Failed to send message",
-        variant: "destructive",
-      });
-    },
-  });
+  // Return an unsent message to the box, unless the student has started another one.
+  const giveBack = (words: string, imageUrl: string | null) => {
+    setMessage((draft) => draft || words);
+    setUploadedImageUrl((current) => current ?? imageUrl);
+  };
 
   const handleSubmit = async () => {
     const messageContent = message.trim();
     if (!messageContent && !uploadedImageUrl) return; // Allow sending just an image
+    // The box stays usable during a reply, so Enter can arrive while one is
+    // still coming in. Keep the draft; it can be sent afterwards.
+    if (isSubmitting) return;
+
+    onSendStart?.(chatId);
 
     // Show the message in the chat and empty the box straight away.
-    onPendingMessage?.({ content: messageContent, hasImage: !!uploadedImageUrl });
+    const imageUrl = uploadedImageUrl;
+    onPendingMessage?.({ content: messageContent, hasImage: !!imageUrl });
     setMessage("");
+    setUploadedImageUrl(null);
     if (textareaRef.current) textareaRef.current.style.height = '44px';
 
     if (!chatId) {
@@ -214,19 +198,18 @@ export default function MessageInput({ chatId, currentUser, onChatCreated, onStr
       } catch {
         // The mutation's onError has told the student; give the words back to try again.
         onPendingMessage?.(null);
-        setMessage(messageContent);
+        giveBack(messageContent, imageUrl);
         return;
       }
 
       // Send message to new chat
       // Use the direct sendMessage function for streaming
-      await sendMessage(messageContent, undefined, uploadedImageUrl || undefined, newChat.id);
+      await sendMessage(messageContent, undefined, imageUrl || undefined, newChat.id);
     } else {
       // Send message to existing chat
       // Use the direct sendMessage function for streaming
-      await sendMessage(messageContent, undefined, uploadedImageUrl || undefined, chatId);
+      await sendMessage(messageContent, undefined, imageUrl || undefined, chatId);
     }
-    setUploadedImageUrl(null);
   };
 
   const handleImageUpload = async () => {
@@ -385,23 +368,13 @@ export default function MessageInput({ chatId, currentUser, onChatCreated, onStr
       });
       onStreamingUpdate?.('', false); // Ensure streaming is marked as false on error
       // Nothing was saved if the pending copy is still showing, so give the words back.
-      if (!serverHasMessage) setMessage(messageContent);
+      if (!serverHasMessage) giveBack(messageContent, imageUrl ?? null);
     } finally {
       setIsLoading(false);
       onPendingMessage?.(null);
       setImageFile(null);
-      setUploadedImageUrl(null); // Also clear the uploaded image URL
       setImagePreview(null);
     }
-  };
-
-  const handleQuizSelect = (topic: string, question: string) => {
-    setMessage(question);
-    autoResizeTextarea();
-    // Auto-submit the quiz question
-    setTimeout(() => {
-      handleSubmit();
-    }, 100);
   };
 
   const isSubmitting = createChatMutation.isPending || isLoading; // Use isLoading from the sendMessage function
@@ -439,7 +412,6 @@ export default function MessageInput({ chatId, currentUser, onChatCreated, onStr
             aria-label="Message"
             className="max-h-[120px] min-h-[44px] resize-none overflow-y-auto border-0 bg-transparent px-4 pb-1 pt-3 shadow-none placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0"
             rows={1}
-            disabled={isSubmitting}
             style={{ height: '44px' }}
             onInput={autoResizeTextarea}
           />
@@ -466,7 +438,11 @@ export default function MessageInput({ chatId, currentUser, onChatCreated, onStr
               </Button>
             )}
 
-            <QuizSelector currentUser={currentUser} onQuizSelect={handleQuizSelect} />
+            <QuizSelector
+              currentUser={currentUser}
+              disabled={isSubmitting}
+              onQuizStarted={(chat) => onQuizStarted?.(chat)}
+            />
 
             <Button
               onClick={handleSubmit}
