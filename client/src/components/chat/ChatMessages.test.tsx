@@ -97,7 +97,8 @@ describe("ChatMessages", () => {
       pendingMessage: { content: "my follow-up", hasImage: false },
     });
     const bubbles = [...host.querySelectorAll(".bg-primary.text-primary-foreground")];
-    expect(bubbles.map((b) => b.textContent).join("|")).toContain("my question");
-    expect(bubbles.map((b) => b.textContent).join("|")).toContain("my follow-up");
+    const text = bubbles.map((b) => b.textContent).join("|");
+    expect(text).toContain("my question");
+    expect(text).toContain("my follow-up");
   });
 });

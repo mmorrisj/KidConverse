@@ -30,7 +30,7 @@ const rowActive = "bg-sidebar-accent font-medium text-foreground shadow-[inset_2
 export function Brand() {
   return (
     <div className="flex items-center gap-2.5">
-      <BookOpen aria-hidden className="h-5 w-5 text-primary" />
+      <BookOpen aria-hidden className="h-5 w-5 shrink-0 text-primary" />
       <span className="font-serif text-base font-semibold tracking-tight">StudyBuddy</span>
     </div>
   );

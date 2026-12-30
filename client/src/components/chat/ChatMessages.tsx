@@ -129,7 +129,7 @@ export default function ChatMessages({
                   className="mb-2 h-auto max-h-[300px] max-w-full rounded-lg border border-border"
                 />
               ) : (
-                pendingMessage.hasImage && <p className="text-sm text-muted-foreground">Photo attached</p>
+                pendingMessage.hasImage && <p className="text-sm text-primary-foreground/80">Photo attached</p>
               )}
               <p className="whitespace-pre-wrap break-words text-[15.5px] leading-7">{pendingMessage.content}</p>
             </div>
