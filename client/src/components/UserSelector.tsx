@@ -29,18 +29,18 @@ export function UserSelector({ onUserSelect, onNewUser }: UserSelectorProps) {
 
   if (isLoading) {
     return (
-      <div className="flex h-dvh items-center justify-center bg-[#FFF7EC]">
-        <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#6C4DF4] border-t-transparent" aria-label="Loading students" />
+      <div className="flex h-dvh items-center justify-center bg-[#FAF7F0]">
+        <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#1D3557] border-t-transparent" aria-label="Loading students" />
       </div>
     );
   }
 
   return (
-    <div className="flex h-dvh overflow-y-auto bg-[#FFF7EC] px-5 py-10 font-display text-[#2B2140]">
+    <div className="flex h-dvh overflow-y-auto bg-[#FAF7F0] px-5 py-10 font-display text-[#1D3557]">
       <div className="m-auto w-full max-w-3xl">
         <div className="mb-10 text-center">
           <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">Who's learning today?</h1>
-          <p className="mt-2 text-lg font-semibold text-[#6B6080]">Tap your picture to start.</p>
+          <p className="mt-2 text-lg font-semibold text-[#5C6B7A]">Tap your picture to start.</p>
         </div>
 
         <div className="mb-10 flex flex-wrap justify-center gap-5 sm:gap-6">
@@ -49,19 +49,19 @@ export function UserSelector({ onUserSelect, onNewUser }: UserSelectorProps) {
               <button
                 key={user.id}
                 onClick={() => setPending(user)}
-                className="w-36 rounded-[28px] bg-white px-4 pb-5 pt-6 text-center shadow-[0_6px_0_#EADFCB] transition-all hover:-translate-y-0.5 hover:shadow-[0_8px_0_#EADFCB] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#6C4DF4]/40 active:translate-y-1 active:shadow-[0_2px_0_#EADFCB] sm:w-44"
+                className="w-36 rounded-[28px] bg-white px-4 pb-5 pt-6 text-center shadow-[0_6px_0_#E3DCCC] transition-all hover:-translate-y-0.5 hover:shadow-[0_8px_0_#E3DCCC] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#1D3557]/40 active:translate-y-1 active:shadow-[0_2px_0_#E3DCCC] sm:w-44"
               >
-                <div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-full bg-[#FFEFD2] text-5xl sm:h-24 sm:w-24 sm:text-6xl">
+                <div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-full bg-[#F4EFE6] text-5xl sm:h-24 sm:w-24 sm:text-6xl">
                   {avatarFor(user)}
                 </div>
                 <div className="truncate text-xl font-extrabold">{user.name}</div>
-                <div className="text-sm font-semibold text-[#6B6080]">
+                <div className="text-sm font-semibold text-[#5C6B7A]">
                   {user.grade === "K" ? "Kindergarten" : `Grade ${user.grade}`}
                 </div>
               </button>
             ))
           ) : (
-            <div className="py-8 text-center text-[#6B6080]">
+            <div className="py-8 text-center text-[#5C6B7A]">
               <p className="text-xl font-bold">No students yet</p>
               <p className="font-semibold">Add the first profile to get started.</p>
             </div>
@@ -71,7 +71,7 @@ export function UserSelector({ onUserSelect, onNewUser }: UserSelectorProps) {
         <div className="text-center">
           <button
             onClick={onNewUser}
-            className="inline-flex min-h-[52px] items-center gap-2 rounded-full bg-[#6C4DF4] px-7 text-lg font-extrabold text-white shadow-[0_5px_0_#4B30C9] transition-all hover:brightness-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#6C4DF4]/40 active:translate-y-1 active:shadow-[0_1px_0_#4B30C9]"
+            className="inline-flex min-h-[52px] items-center gap-2 rounded-full bg-[#1D3557] px-7 text-lg font-extrabold text-white shadow-[0_5px_0_#14263E] transition-all hover:brightness-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#1D3557]/40 active:translate-y-1 active:shadow-[0_1px_0_#14263E]"
           >
             <UserPlus className="h-5 w-5" />
             Add new student
