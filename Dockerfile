@@ -1,5 +1,5 @@
 # ---------- base ----------
-FROM node:20-alpine AS base
+FROM node:22-alpine AS base
 WORKDIR /app
 
 # ---------- deps: install ALL deps for build (incl. dev like vite/esbuild) ----------
@@ -20,7 +20,7 @@ RUN npm run build
 # RUN echo '--- tree after build ---' && ls -R
 
 # ---------- runner: slim runtime with prod-only deps ----------
-FROM node:20-alpine AS runner
+FROM node:22-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
