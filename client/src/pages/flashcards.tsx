@@ -85,8 +85,7 @@ export default function FlashcardsPage({ currentUser, onLogout }: FlashcardsPage
       });
       return response.json() as Promise<{ box: number; mastered: boolean }>;
     },
-    retry: 2,
-    retryDelay: 1000,
+    // No automatic retry: if only the reply was lost, a second try would count the card twice.
     // These live here, not on each mutate() call: React Query only runs the
     // per-call versions for the latest card.
     onSuccess: (result, { correct, card }) => {
