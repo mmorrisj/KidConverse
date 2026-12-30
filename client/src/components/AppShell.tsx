@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { ClipboardCheck, ExternalLink, Gamepad2, Layers, LogOut, Menu, MessageCircle, MoreHorizontal, Pencil, Plus, Trash2, X } from "lucide-react";
+import { BookOpen, ClipboardCheck, ExternalLink, Gamepad2, Layers, LogOut, Menu, MessageCircle, MoreHorizontal, Pencil, Plus, Trash2, X } from "lucide-react";
 import { ChatManageDialog, type ChatAction } from "@/components/ChatManageDialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
@@ -25,15 +25,13 @@ interface AppShellProps {
 
 const row =
   "flex min-h-[44px] w-full items-center gap-2.5 rounded-lg px-3 text-left text-[15px] text-foreground transition-colors hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:min-h-[38px] lg:text-sm";
-const rowActive = "bg-sidebar-accent font-medium text-foreground";
+const rowActive = "bg-sidebar-accent font-medium text-foreground shadow-[inset_2px_0_0_#B08A3E]";
 
 export function Brand() {
   return (
     <div className="flex items-center gap-2.5">
-      <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-sm font-bold text-primary-foreground">
-        S
-      </div>
-      <span className="text-[15px] font-semibold tracking-tight">StudyBuddy</span>
+      <BookOpen aria-hidden className="h-5 w-5 text-primary" />
+      <span className="font-serif text-base font-semibold tracking-tight">StudyBuddy</span>
     </div>
   );
 }
@@ -135,7 +133,7 @@ function SidebarBody({
       <div className="mt-4 min-h-0 flex-1 overflow-y-auto px-3 pb-3">
         {chats && (
           <>
-            <h2 className="px-3 pb-1.5 text-xs font-medium text-muted-foreground">Recent chats</h2>
+            <h2 className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">Recent chats</h2>
             {chats.length === 0 ? (
               <p className="px-3 text-sm text-muted-foreground">Your chats will show up here.</p>
             ) : (
