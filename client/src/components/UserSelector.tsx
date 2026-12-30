@@ -21,7 +21,7 @@ function avatarFor(user: UserType): string {
 }
 
 export function UserSelector({ onUserSelect, onNewUser }: UserSelectorProps) {
-  const { data: users, isLoading } = useQuery<UserType[]>({
+  const { data: users, isLoading, isError, refetch } = useQuery<UserType[]>({
     queryKey: ["/api/users"],
   });
   // The student picked on the screen, waiting for "Yes, that's me".
@@ -60,6 +60,14 @@ export function UserSelector({ onUserSelect, onNewUser }: UserSelectorProps) {
                 </div>
               </button>
             ))
+          ) : isError ? (
+            <div className="py-8 text-center">
+              <p className="text-xl font-bold">StudyBuddy isn't answering</p>
+              <p className="mb-4 font-semibold">Check that you're on the home Wi-Fi.</p>
+              <button type="button" onClick={() => refetch()} className="font-bold underline underline-offset-4">
+                Try again
+              </button>
+            </div>
           ) : (
             <div className="py-8 text-center text-[#5C6B7A]">
               <p className="text-xl font-bold">No students yet</p>

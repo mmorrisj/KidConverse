@@ -77,29 +77,37 @@ export default function FlashcardsPage({ currentUser, onLogout }: FlashcardsPage
   });
 
   const review = useMutation({
-    mutationFn: async ({ cardId, correct }: { cardId: string; correct: boolean }) => {
+    mutationFn: async ({ card, correct }: { card: SessionCard; correct: boolean }) => {
       const response = await apiRequest("POST", "/api/flashcards/review", {
         userId: currentUser.id,
-        cardId,
+        cardId: card.id,
         correct,
       });
       return response.json() as Promise<{ box: number; mastered: boolean }>;
     },
+    // No automatic retry: if only the reply was lost, a second try would count the card twice.
+    // These live here, not on each mutate() call: React Query only runs the
+    // per-call versions for the latest card.
+    onSuccess: (result, { correct, card }) => {
+      if (correct && result.mastered && card.box < result.box) {
+        toast({ title: "Mastered! 🌟", description: `You've got "${card.back}" down cold.` });
+      }
+    },
+    onError: (_error, { card }) => {
+      toast({
+        title: "That card wasn't saved",
+        description: `"${card.front}" will come back another time.`,
+        variant: "destructive",
+      });
+    },
+    // The deck counts are only right once the save has finished.
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["/api/flashcards/decks", currentUser.id] }),
   });
 
   const grade = (correct: boolean) => {
     if (view.kind !== "study") return;
     const card = view.cards[view.index];
-    review.mutate(
-      { cardId: card.id, correct },
-      {
-        onSuccess: (result) => {
-          if (correct && result.mastered && card.box < result.box) {
-            toast({ title: "Mastered! 🌟", description: `You've got "${card.back}" down cold.` });
-          }
-        },
-      },
-    );
+    review.mutate({ card, correct });
 
     const correctCount = sessionCorrect + (correct ? 1 : 0);
     setSessionCorrect(correctCount);
@@ -107,7 +115,6 @@ export default function FlashcardsPage({ currentUser, onLogout }: FlashcardsPage
     if (view.index + 1 < view.cards.length) {
       setView({ ...view, index: view.index + 1 });
     } else {
-      queryClient.invalidateQueries({ queryKey: ["/api/flashcards/decks", currentUser.id] });
       setView({ kind: "summary", deck: view.deck, studied: view.cards.length, correct: correctCount });
     }
   };

@@ -1,9 +1,26 @@
 import { QueryClient, QueryFunction } from "@tanstack/react-query";
 
+/** A request the server refused. `message` is written for the student; `status` is for code. */
+export class ApiError extends Error {
+  constructor(
+    public readonly status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
 async function throwIfResNotOk(res: Response) {
   if (!res.ok) {
     const text = (await res.text()) || res.statusText;
-    throw new Error(`${res.status}: ${text}`);
+    // The server explains problems as {"message": "..."}; students see these words.
+    let message = `${res.status}: ${text}`;
+    try {
+      message = JSON.parse(text).message || message;
+    } catch {
+      // Not JSON; keep the plain text.
+    }
+    throw new ApiError(res.status, message);
   }
 }
 
