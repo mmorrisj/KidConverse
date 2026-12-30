@@ -29,7 +29,12 @@ interface KidOverview {
 function TopicLine({ entry }: { entry: MasteryEntry }) {
   return (
     <li className="flex items-start justify-between gap-3 py-1.5">
-      <span className="text-sm leading-snug">{entry.description}</span>
+      <span className="text-sm leading-snug">
+        {entry.description}{" "}
+        <span className="text-muted-foreground">
+          ({entry.count} {entry.count === 1 ? "try" : "tries"})
+        </span>
+      </span>
       <span className="shrink-0 text-sm font-semibold tabular-nums">{entry.pct}%</span>
     </li>
   );
@@ -170,7 +175,7 @@ export default function ParentOverview() {
                 </div>
               )}
 
-              {kid.weakest.length === 0 && (
+              {kid.totalAttempts === 0 && (
                 <p className="text-sm text-muted-foreground">
                   No SOL practice yet — results will show up here after the first questions.
                 </p>

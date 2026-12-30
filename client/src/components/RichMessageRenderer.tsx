@@ -1,6 +1,7 @@
 import { useMemo, useEffect, useRef } from 'react';
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
+import { extractMath } from '@/lib/math';
 import 'katex/dist/katex.min.css';
 // @ts-ignore
 import katex from 'katex';
@@ -14,28 +15,8 @@ export function RichMessageRenderer({ content, className = "" }: RichMessageRend
   const containerRef = useRef<HTMLDivElement>(null);
   
   const processedContent = useMemo(() => {
-    // First, process LaTeX math expressions
-    let processedText = content;
-    
-    // Handle display math ($$...$$)
-    const displayMathRegex = /\$\$([^$]+)\$\$/g;
-    const displayMathMatches: { match: string; latex: string; id: string }[] = [];
-    
-    processedText = processedText.replace(displayMathRegex, (match, latex) => {
-      const id = `DISPLAY_MATH_${Math.random().toString(36).substr(2, 9)}`;
-      displayMathMatches.push({ match, latex: latex.trim(), id });
-      return `<div class="math-display" data-math-id="${id}"></div>`;
-    });
-
-    // Handle inline math ($...$)
-    const inlineMathRegex = /\$([^$]+)\$/g;
-    const inlineMathMatches: { match: string; latex: string; id: string }[] = [];
-    
-    processedText = processedText.replace(inlineMathRegex, (match, latex) => {
-      const id = `INLINE_MATH_${Math.random().toString(36).substr(2, 9)}`;
-      inlineMathMatches.push({ match, latex: latex.trim(), id });
-      return `<span class="math-inline" data-math-id="${id}"></span>`;
-    });
+    // Formulas become placeholders here and are drawn after render.
+    const { text: processedText, display: displayMathMatches, inline: inlineMathMatches } = extractMath(content);
 
     // Configure marked for safe HTML rendering
     marked.setOptions({

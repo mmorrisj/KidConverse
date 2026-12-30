@@ -18,6 +18,7 @@ import { messagesForTutor } from "./services/history";
 import { countVisuals } from "@shared/visuals";
 import { quizStartSchema } from "@shared/quiz";
 import { listDecksWithStats, getSessionCards, recordReview } from "./services/flashcards";
+import { fibMatches } from "./services/grading";
 import { checkRateLimit } from "./rateLimit";
 import OpenAI from "openai";
 import { insertChatSchema, insertMessageSchema, insertUserSchema, updateUserSchema } from "@shared/schema";
@@ -34,34 +35,6 @@ const openai = process.env.OPENAI_API_KEY
 
 // Initialize ORM session
 const orm = createORMSession(storage);
-
-function normalizeAnswer(value: string): string {
-  return value
-    .toLowerCase()
-    .trim()
-    .replace(/[^\w./\- ]+/g, "")
-    .replace(/\s+/g, " ");
-}
-
-// Exact match after normalization, with numeric equality so "7", "7.0" and
-// " 7 " all grade the same. Substring matching is not safe here: a key of
-// "7" must not accept "17".
-function fibMatches(response: string, acceptable: string[]): boolean {
-  const resp = normalizeAnswer(response);
-  if (!resp) return false;
-  const respNum = Number(resp);
-
-  return acceptable.some((answer) => {
-    if (!answer) return false;
-    const key = normalizeAnswer(String(answer));
-    if (!key) return false;
-    const keyNum = Number(key);
-    if (!Number.isNaN(respNum) && !Number.isNaN(keyNum)) {
-      return respNum === keyNum;
-    }
-    return resp === key;
-  });
-}
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Health check
@@ -171,7 +144,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const decks = await listDecksWithStats(user.id);
         overview.push({
           user: { id: user.id, name: user.name, grade: user.grade },
-          weakest: entries.slice(0, 3),
+          // Same cut-off as the student's "Strong" badge; one try is too few to call a topic weak.
+          weakest: entries.filter((e) => e.pct < 80 && e.count >= 2).slice(0, 3),
           strongest: entries.filter((e) => e.pct >= 80).slice(-3).reverse(),
           totalAttempts: attempts.length,
           attemptsThisWeek: attempts.filter((a) => a.createdAt && new Date(a.createdAt).getTime() > weekAgo).length,
@@ -786,7 +760,7 @@ Format your response as a complete question that I can ask directly to the stude
       } else if (item.itemType === 'FIB') {
         maxScore = 1;
         const acceptable: string[] = payload.correct_answers || [payload.correct_answer];
-        isCorrect = fibMatches(String(response), acceptable);
+        isCorrect = fibMatches(String(response), acceptable, item.stem);
         score = isCorrect ? 1 : 0;
         feedback = payload.explanation || "";
       } else if (item.itemType === 'CR') {
