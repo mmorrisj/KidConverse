@@ -89,4 +89,15 @@ describe("ChatMessages", () => {
     expect(times[1][2]).not.toMatch(/[A-Za-z]{3} \d/);
     expect(times[1][2]).toMatch(/3:05|15:05/);
   });
+  it("shows the student's message on a navy bubble", () => {
+    const host = document.createElement("div");
+    host.innerHTML = html({
+      chatId: "c1",
+      messages: [{ id: "m1", role: "user", content: "my question", createdAt: new Date() }],
+      pendingMessage: { content: "my follow-up", hasImage: false },
+    });
+    const bubbles = [...host.querySelectorAll(".bg-primary.text-primary-foreground")];
+    expect(bubbles.map((b) => b.textContent).join("|")).toContain("my question");
+    expect(bubbles.map((b) => b.textContent).join("|")).toContain("my follow-up");
+  });
 });
