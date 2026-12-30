@@ -33,6 +33,7 @@ export default defineConfig({
       PARENT_PIN: "4821",
       GMAIL_USER: "",
       GMAIL_PASSWORD: "",
+      UPLOAD_DIR: "test-results/uploads",
     },
   },
 });

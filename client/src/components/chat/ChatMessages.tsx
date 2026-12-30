@@ -15,6 +15,8 @@ interface ChatMessagesProps {
 export interface PendingMessage {
   content: string;
   hasImage: boolean;
+  /** A copy of the photo held on this device, shown until the saved message takes over. */
+  imageSrc?: string | null;
 }
 
 /** "3:05 PM" for today's messages, "Mar 9, 9:30 AM" for older ones. */
@@ -122,7 +124,15 @@ export default function ChatMessages({
         {pendingMessage && (
           <div className="flex justify-end">
             <div className="max-w-[80%] rounded-2xl rounded-br-md bg-secondary px-4 py-2.5">
-              {pendingMessage.hasImage && <p className="text-sm text-muted-foreground">Photo attached</p>}
+              {pendingMessage.imageSrc ? (
+                <img
+                  src={pendingMessage.imageSrc}
+                  alt="Homework photo"
+                  className="mb-2 h-auto max-h-[300px] max-w-full rounded-lg border border-border"
+                />
+              ) : (
+                pendingMessage.hasImage && <p className="text-sm text-muted-foreground">Photo attached</p>
+              )}
               <p className="whitespace-pre-wrap break-words text-[15.5px] leading-7">{pendingMessage.content}</p>
             </div>
           </div>

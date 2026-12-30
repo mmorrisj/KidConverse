@@ -70,3 +70,54 @@ test("a failed send puts the student's words back in the box", async ({ page, re
 
   await expect(page.getByRole("textbox", { name: "Message" })).toHaveValue("What is 7 x 8?");
 });
+
+test("a homework photo is uploaded, stored and shown in the message right away", async ({ page, request }) => {
+  const student = await createStudent(request, "Snap");
+
+  // The upload is real. Only the tutor's reply is held back, so the message stays in its just-sent state.
+  let sentBody: { content?: string; imageUrl?: string } = {};
+  await page.route("**/api/chats/*/messages", (route) => {
+    if (route.request().method() !== "POST") return route.fulfill({ json: [] });
+    sentBody = route.request().postDataJSON();
+    return new Promise(() => {});
+  });
+
+  await openAs(page, student);
+  await page.getByRole("button", { name: "Add a homework photo" }).click();
+  // A 1x1 PNG.
+  const png = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+    "base64",
+  );
+  await page.locator(".uppy-Dashboard-input").first().setInputFiles({ name: "homework.png", mimeType: "image/png", buffer: png });
+  await page.getByRole("button", { name: /Upload 1 file/ }).click();
+  await expect(page.getByText("Homework photo attached")).toBeVisible();
+
+  await page.getByRole("textbox", { name: "Message" }).fill("Can you check this?");
+  await page.getByRole("button", { name: "Send" }).click();
+
+  const photo = page.getByRole("main").getByRole("img", { name: "Homework photo", exact: true });
+  await expect(photo).toBeVisible();
+  await expect(photo).toHaveAttribute("src", /^blob:/);
+  // It has really loaded, not just been given an address.
+  expect(await photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+
+  // The message carries the stored photo's address, and the photo can be read back from it.
+  await expect.poll(() => sentBody.imageUrl).toMatch(/\/objects\/uploads\/[0-9a-f-]{36}$/);
+  const stored = await request.get(new URL(sentBody.imageUrl!, "http://localhost:5099").pathname);
+  expect(stored.ok()).toBeTruthy();
+  // The browser turned it into a JPEG before sending.
+  expect(stored.headers()["content-type"]).toBe("image/jpeg");
+  expect(stored.headers()["x-content-type-options"]).toBe("nosniff");
+});
+
+test("the photo store turns away files that are not pictures", async ({ request }) => {
+  const { uploadURL } = await (await request.post("/api/objects/upload")).json();
+
+  const notAPhoto = await request.put(uploadURL, { data: "<svg onload=alert(1)>", headers: { "Content-Type": "image/svg+xml" } });
+  expect(notAPhoto.status()).toBe(415);
+
+  const unknownAddress = await request.put("/objects/uploads/123e4567-e89b-42d3-a456-426614174000", { data: "x" });
+  expect(unknownAddress.status()).toBe(404);
+  expect((await request.get(uploadURL)).status()).toBe(404);
+});

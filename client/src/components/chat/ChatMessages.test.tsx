@@ -7,7 +7,7 @@ import ChatMessages from "./ChatMessages";
 
 const user = { id: "u1", name: "Sam Lee", grade: "6" } as User;
 
-function html(props: { chatId: string | null; messages?: Partial<Message>[]; streamingContent?: string; isStreaming?: boolean; pendingMessage?: { content: string; hasImage: boolean } | null }) {
+function html(props: { chatId: string | null; messages?: Partial<Message>[]; streamingContent?: string; isStreaming?: boolean; pendingMessage?: { content: string; hasImage: boolean; imageSrc?: string | null } | null }) {
   const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } });
   if (props.chatId) client.setQueryData(["/api/chats", props.chatId, "messages"], props.messages ?? []);
   return renderToStaticMarkup(
@@ -59,6 +59,15 @@ describe("ChatMessages", () => {
     });
     expect(sent.indexOf("first question")).toBeLessThan(sent.indexOf("second question"));
     expect(sent).toContain("Photo attached");
+  });
+
+  it("shows the photo itself in a message that has just been sent", () => {
+    const sent = html({
+      chatId: "c1",
+      pendingMessage: { content: "Can you check this?", hasImage: true, imageSrc: "blob:http://localhost/abc" },
+    });
+    expect(sent).toContain('<img src="blob:http://localhost/abc" alt="Homework photo"');
+    expect(sent).not.toContain("Photo attached");
   });
 
   it("shows when each message was sent, without needing to hover", () => {

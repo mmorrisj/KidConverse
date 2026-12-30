@@ -38,6 +38,9 @@ services:
       PGDATABASE: "studybuddy"
       OPENAI_API_KEY: "${OPENAI_API_KEY}"
       ENABLE_WEBSOCKET: "false"
+    volumes:
+      # homework photos; the app runs as user 1001, so first: sudo chown 1001:1001 /home/pi/studybuddy/uploads
+      - /home/pi/studybuddy/uploads:/app/uploads
     depends_on:
       - postgres
     restart: unless-stopped

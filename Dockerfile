@@ -43,6 +43,10 @@ COPY --from=builder /app/client/dist ./dist
 # Server bundle from esbuild lives in dist/server
 COPY --from=builder /app/dist/server ./dist/server
 
+# homework photos live here; docker-compose mounts a volume over it
+ENV UPLOAD_DIR=/app/uploads
+RUN mkdir -p /app/uploads
+
 # drop privileges
 RUN chown -R studybuddy:studybuddy /app
 USER studybuddy
