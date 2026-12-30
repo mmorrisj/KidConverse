@@ -25,6 +25,9 @@ describe("fibMatches", () => {
     expect(fibMatches("2/4", ["1/2"], question)).toBe(false);
     expect(fibMatches("1/2", ["1/2"], question)).toBe(true);
     expect(fibMatches("0.50", ["0.5"], "Write 1/2 as a decimal")).toBe(true);
+    expect(fibMatches("7", ["seven"], "Write 7 in word form: __blank__")).toBe(false);
+    expect(fibMatches("seven", ["7"], "Write seven in standard form: __blank__")).toBe(false);
+    expect(fibMatches("Seven", ["seven"], "Write 7 in word form: __blank__")).toBe(true);
   });
 
   it("checks every acceptable answer and ignores empty ones", () => {

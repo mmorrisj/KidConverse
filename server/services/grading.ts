@@ -46,7 +46,7 @@ function normalizeText(value: string): string {
     .replace(/^(?:the|an|a) (?=.)/, "");
 }
 
-type Parsed = { value: number; form: "number" | "fraction" };
+type Parsed = { value: number; form: "number" | "fraction" | "word" };
 
 function parseNumber(value: string): Parsed | null {
   let text = tidySymbols(value).replace(/^([-+]?)\s*\$/, "$1").replace(/%$/, "").replace(/\.$/, "").trim();
@@ -54,7 +54,7 @@ function parseNumber(value: string): Parsed | null {
   if (/^[-+]?(\d+\.?\d*|\.\d+)$/.test(text)) return { value: Number(text), form: "number" };
 
   const word = NUMBER_WORDS.indexOf(text);
-  if (word !== -1) return { value: word, form: "number" };
+  if (word !== -1) return { value: word, form: "word" };
 
   const fraction = text.match(/^([-+]?)(?:(\d+)\s+)?(\d+)\s*\/\s*(\d+)$/);
   if (fraction && Number(fraction[4]) !== 0) {
