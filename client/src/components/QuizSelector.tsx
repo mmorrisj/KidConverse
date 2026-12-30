@@ -1,16 +1,25 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { BookOpen, Calculator, FlaskConical, History, Heart, Brain } from "lucide-react";
-import type { User } from "@shared/schema";
+import { useToast } from "@/hooks/use-toast";
+import type { Chat, User } from "@shared/schema";
+import type { QUIZ_TOPICS } from "@shared/quiz";
 
 interface QuizSelectorProps {
   currentUser: User;
-  onQuizSelect: (topic: string, question: string) => void;
+  disabled?: boolean;
+  /** Called with the new chat, which already holds the tutor's question. */
+  onQuizStarted: (chat: Chat) => void;
 }
 
-const quizTopics = [
+const quizTopics: {
+  id: string;
+  name: (typeof QUIZ_TOPICS)[number];
+  icon: typeof Calculator;
+  description: string;
+}[] = [
   {
     id: "math",
     name: "Math",
@@ -43,48 +52,42 @@ const quizTopics = [
   }
 ];
 
-export default function QuizSelector({ currentUser, onQuizSelect }: QuizSelectorProps) {
+export default function QuizSelector({ currentUser, disabled, onQuizStarted }: QuizSelectorProps) {
+  const [open, setOpen] = useState(false);
   const [isLoading, setIsLoading] = useState<string | null>(null);
+  const { toast } = useToast();
 
-  const generateQuizQuestion = async (topicId: string, topicName: string) => {
+  const startQuiz = async (topicId: string, topicName: string) => {
+    if (isLoading) return;
     setIsLoading(topicId);
-    
     try {
-      const response = await fetch('/api/quiz/generate', {
+      const response = await fetch('/api/quiz/start', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          topic: topicName,
-          grade: currentUser.grade,
-          name: currentUser.name
-        }),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ topic: topicName, userId: currentUser.id }),
       });
-
-      if (!response.ok) {
-        throw new Error('Failed to generate quiz question');
-      }
-
-      const data = await response.json();
-      onQuizSelect(topicName, data.question);
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.message);
+      setOpen(false);
+      onQuizStarted(body as Chat);
     } catch (error) {
-      console.error('Error generating quiz question:', error);
-      // Fallback to a simple prompt
-      onQuizSelect(
-        topicName,
-        `I'd like a ${topicName.toLowerCase()} quiz question that's appropriate for a grade ${currentUser.grade} student. Please make it engaging and educational!`
-      );
+      console.error('Error starting quiz:', error);
+      toast({
+        title: "Couldn't start the quiz",
+        description: (error instanceof Error && error.message) || "Please try again!",
+        variant: "destructive",
+      });
     } finally {
       setIsLoading(null);
     }
   };
 
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button
           variant="ghost"
+          disabled={disabled}
           className="h-11 rounded-full px-3 font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
         >
           <Brain className="mr-1.5 !h-5 !w-5" />
@@ -108,7 +111,7 @@ export default function QuizSelector({ currentUser, onQuizSelect }: QuizSelector
               <Card 
                 key={topic.id}
                 className="cursor-pointer shadow-none transition-colors hover:border-[#9C988C]"
-                onClick={() => !isGenerating && generateQuizQuestion(topic.id, topic.name)}
+                onClick={() => startQuiz(topic.id, topic.name)}
               >
                 <CardHeader className="pb-3">
                   <CardTitle className="flex items-center space-x-3 text-lg">
@@ -123,7 +126,7 @@ export default function QuizSelector({ currentUser, onQuizSelect }: QuizSelector
                   <Button 
                     className="w-full" 
                     variant={isGenerating ? "secondary" : "default"}
-                    disabled={isGenerating}
+                    disabled={isLoading !== null}
                   >
                     {isGenerating ? (
                       <div className="flex items-center space-x-2">
@@ -140,9 +143,9 @@ export default function QuizSelector({ currentUser, onQuizSelect }: QuizSelector
           })}
         </div>
         
-        <p className="mt-4 text-sm text-muted-foreground">
-          Questions are written for grade {currentUser.grade}.
-        </p>
+        <DialogDescription className="mt-4 text-sm text-muted-foreground">
+          Questions are written for {currentUser.grade === "K" ? "kindergarten" : `grade ${currentUser.grade}`}.
+        </DialogDescription>
       </DialogContent>
     </Dialog>
   );

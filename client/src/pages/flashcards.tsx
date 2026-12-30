@@ -11,7 +11,7 @@ import type { User, Flashcard } from "@shared/schema";
 
 interface FlashcardsPageProps {
   currentUser: User;
-  onLogout?: () => void;
+  onLogout: () => void;
 }
 
 interface DeckStats {
@@ -119,7 +119,7 @@ export default function FlashcardsPage({ currentUser, onLogout }: FlashcardsPage
   };
 
   return (
-    <AppShell currentUser={currentUser} onLogout={onLogout || (() => {})} title="Flashcards">
+    <AppShell currentUser={currentUser} onLogout={onLogout} title="Flashcards">
       <div className="flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
           {view.kind === "decks" && (

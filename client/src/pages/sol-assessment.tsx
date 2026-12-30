@@ -17,7 +17,7 @@ import type { User, SolStandard, AssessmentItem, AssessmentAttempt } from "@shar
 
 interface SOLAssessmentProps {
   currentUser: User;
-  onLogout?: () => void;
+  onLogout: () => void;
 }
 
 type ItemType = "MCQ" | "FIB" | "CR";
@@ -633,7 +633,7 @@ export default function SOLAssessment({ currentUser, onLogout }: SOLAssessmentPr
   };
 
   return (
-    <AppShell currentUser={currentUser} onLogout={onLogout || (() => {})} title="SOL practice">
+    <AppShell currentUser={currentUser} onLogout={onLogout} title="SOL practice">
       <div className="flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
         <div className="mb-8">

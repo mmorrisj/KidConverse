@@ -14,6 +14,7 @@ import {
 } from "./services/openai";
 import { moderateText, KID_FRIENDLY_REDIRECT } from "./services/moderation";
 import { countVisuals } from "@shared/visuals";
+import { quizStartSchema } from "@shared/quiz";
 import { listDecksWithStats, getSessionCards, recordReview } from "./services/flashcards";
 import { checkRateLimit } from "./rateLimit";
 import OpenAI from "openai";
@@ -534,26 +535,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Quiz generation endpoint
-  app.post("/api/quiz/generate", async (req, res) => {
+  // Pop quiz: writes one question and opens a new chat with it as the tutor's
+  // first message, so the student's next message is their answer.
+  app.post("/api/quiz/start", async (req, res) => {
     try {
-      const quizRequestSchema = z.object({
-        topic: z.string(),
-        grade: z.string(),
-        name: z.string()
-      });
+      const parsed = quizStartSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ message: "Pick one of the quiz topics" });
+      }
+      const { topic, userId } = parsed.data;
 
-      const { topic, grade, name } = quizRequestSchema.parse(req.body);
-      
       if (!openai) {
         return res.status(503).json({ message: "AI service not available" });
       }
 
-      const gradeLevel = grade === "K" ? "Kindergarten" : `Grade ${grade}`;
-      
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      const rate = checkRateLimit(user.id);
+      if (!rate.allowed) {
+        return res.status(429).json({ message: rate.reason });
+      }
+
+      const gradeLevel = user.grade === "K" ? "Kindergarten" : `Grade ${user.grade}`;
+
       const systemPrompt = `You are StudyBuddy AI, a friendly educational assistant for students in grades K-8. 
 
-Generate ONE engaging quiz question for ${name} (${gradeLevel}) on the topic of ${topic}.
+Generate ONE engaging quiz question for ${user.name} (${gradeLevel}) on the topic of ${topic}.
 
 REQUIREMENTS:
 - Make it appropriate for a ${gradeLevel} student
@@ -574,13 +584,17 @@ Format your response as a complete question that I can ask directly to the stude
         max_completion_tokens: MAX_COMPLETION_TOKENS,
       });
 
-      const question = completion.choices[0]?.message?.content || 
-        `Here's a ${topic} question for you, ${name}! What would you like to learn about ${topic} today?`;
+      const question = completion.choices[0]?.message?.content?.trim();
+      if (!question || (await moderateText(question)).flagged) {
+        return res.status(502).json({ message: "I couldn't think of a good question just now. Please try again!" });
+      }
 
-      res.json({ question });
+      const chat = await storage.createChat({ title: `${topic} pop quiz`, userId: user.id });
+      await storage.createMessage({ chatId: chat.id, content: question, role: "assistant", imageUrl: null });
+      res.json(chat);
     } catch (error) {
       console.error("Quiz generation error:", error);
-      res.status(500).json({ message: "Failed to generate quiz question" });
+      res.status(500).json({ message: "I couldn't think of a good question just now. Please try again!" });
     }
   });
 
