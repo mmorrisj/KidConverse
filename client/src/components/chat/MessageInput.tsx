@@ -26,7 +26,7 @@ interface MessageInputProps {
   // page finish its paced reveal before we refetch the persisted messages.
   onStreamingUpdate?: (content: string, isStreaming: boolean) => void | Promise<void>;
   /** Called with the message as soon as it is sent, and with null once the server has it or the send failed. */
-  onPendingMessage?: (message: { content: string; hasImage: boolean } | null) => void;
+  onPendingMessage?: (message: { content: string; hasImage: boolean; imageSrc?: string | null } | null) => void;
   /** Called when a send starts, with the chat it belongs to (null while that chat is still being created). */
   onSendStart?: (chatId: string | null) => void;
   /** Called with a new chat that already holds the tutor's quiz question. */
@@ -37,6 +37,8 @@ export default function MessageInput({ chatId, currentUser, onChatCreated, onStr
   const [message, setMessage] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [uploadedImageUrl, setUploadedImageUrl] = useState<string | null>(null);
+  // The same photo as held on this device, so it can be shown without waiting for the server.
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
@@ -168,10 +170,20 @@ export default function MessageInput({ chatId, currentUser, onChatCreated, onStr
   });
 
   // Return an unsent message to the box, unless the student has started another one.
-  const giveBack = (words: string, imageUrl: string | null) => {
+  const giveBack = (words: string, imageUrl: string | null, preview: string | null) => {
     setMessage((draft) => draft || words);
-    setUploadedImageUrl((current) => current ?? imageUrl);
+    if (!imageUrl) return;
+    // A photo attached in the meantime wins; the old preview is then no longer needed.
+    if (uploadedImageUrlRef.current) {
+      if (preview) URL.revokeObjectURL(preview);
+      return;
+    }
+    setUploadedImageUrl(imageUrl);
+    setPhotoPreview(preview);
   };
+
+  const uploadedImageUrlRef = useRef<string | null>(null);
+  uploadedImageUrlRef.current = uploadedImageUrl;
 
   const handleSubmit = async () => {
     const messageContent = message.trim();
@@ -184,9 +196,11 @@ export default function MessageInput({ chatId, currentUser, onChatCreated, onStr
 
     // Show the message in the chat and empty the box straight away.
     const imageUrl = uploadedImageUrl;
-    onPendingMessage?.({ content: messageContent, hasImage: !!imageUrl });
+    const preview = imageUrl ? photoPreview : null;
+    onPendingMessage?.({ content: messageContent, hasImage: !!imageUrl, imageSrc: preview });
     setMessage("");
     setUploadedImageUrl(null);
+    setPhotoPreview(null);
     if (textareaRef.current) textareaRef.current.style.height = '44px';
 
     if (!chatId) {
@@ -198,17 +212,17 @@ export default function MessageInput({ chatId, currentUser, onChatCreated, onStr
       } catch {
         // The mutation's onError has told the student; give the words back to try again.
         onPendingMessage?.(null);
-        giveBack(messageContent, imageUrl);
+        giveBack(messageContent, imageUrl, preview);
         return;
       }
 
       // Send message to new chat
       // Use the direct sendMessage function for streaming
-      await sendMessage(messageContent, undefined, imageUrl || undefined, newChat.id);
+      await sendMessage(messageContent, undefined, imageUrl || undefined, newChat.id, preview);
     } else {
       // Send message to existing chat
       // Use the direct sendMessage function for streaming
-      await sendMessage(messageContent, undefined, imageUrl || undefined, chatId);
+      await sendMessage(messageContent, undefined, imageUrl || undefined, chatId, preview);
     }
   };
 
@@ -234,6 +248,8 @@ export default function MessageInput({ chatId, currentUser, onChatCreated, onStr
     if (result.successful && result.successful.length > 0) {
       const uploadedFile = result.successful[0];
       setUploadedImageUrl(uploadedFile.uploadURL || null);
+      if (photoPreview) URL.revokeObjectURL(photoPreview);
+      setPhotoPreview(uploadedFile.data instanceof Blob ? URL.createObjectURL(uploadedFile.data) : null);
       toast({
         title: "Success",
         description: "Image uploaded! Now you can ask me to check your work.",
@@ -243,6 +259,8 @@ export default function MessageInput({ chatId, currentUser, onChatCreated, onStr
 
   const removeImage = () => {
     setUploadedImageUrl(null);
+    if (photoPreview) URL.revokeObjectURL(photoPreview);
+    setPhotoPreview(null);
     setImageFile(null);
     setImagePreview(null);
   };
@@ -256,7 +274,7 @@ export default function MessageInput({ chatId, currentUser, onChatCreated, onStr
 
   // This function is the core of the streaming logic.
   // It replaces the previous direct fetch in the old sendMessageMutation.
-  const sendMessage = async (messageContent: string, imageFile?: File, imageUrl?: string, targetChatId?: string) => {
+  const sendMessage = async (messageContent: string, imageFile?: File, imageUrl?: string, targetChatId?: string, preview: string | null = null) => {
     const activeChatId = targetChatId || chatId;
     if (!messageContent.trim() && !imageUrl) return; // Allow sending just an image
 
@@ -368,10 +386,12 @@ export default function MessageInput({ chatId, currentUser, onChatCreated, onStr
       });
       onStreamingUpdate?.('', false); // Ensure streaming is marked as false on error
       // Nothing was saved if the pending copy is still showing, so give the words back.
-      if (!serverHasMessage) giveBack(messageContent, imageUrl ?? null);
+      if (!serverHasMessage) giveBack(messageContent, imageUrl ?? null, preview);
     } finally {
       setIsLoading(false);
       onPendingMessage?.(null);
+      // Once saved, the chat shows the stored photo and the local copy can go.
+      if (serverHasMessage && preview) URL.revokeObjectURL(preview);
       setImageFile(null);
       setImagePreview(null);
     }
@@ -389,7 +409,11 @@ export default function MessageInput({ chatId, currentUser, onChatCreated, onStr
           {uploadedImageUrl && (
             <div className="mx-3 mt-3 flex items-center justify-between rounded-lg bg-muted px-3 py-2 text-sm">
               <span className="flex items-center gap-2">
-                <ImageIcon className="h-4 w-4 text-primary" />
+                {photoPreview ? (
+                  <img src={photoPreview} alt="" className="h-10 w-10 rounded-md border border-border object-cover" />
+                ) : (
+                  <ImageIcon className="h-4 w-4 text-primary" />
+                )}
                 Homework photo attached
               </span>
               <button

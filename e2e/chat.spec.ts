@@ -70,3 +70,37 @@ test("a failed send puts the student's words back in the box", async ({ page, re
 
   await expect(page.getByRole("textbox", { name: "Message" })).toHaveValue("What is 7 x 8?");
 });
+
+test("a sent photo shows in the message right away", async ({ page, request }) => {
+  const student = await createStudent(request, "Snap");
+
+  // Photo storage is faked: the app asks where to upload, then PUTs the file there.
+  await page.route("**/api/objects/upload", (route) =>
+    route.fulfill({ json: { uploadURL: "http://localhost:5099/fake-bucket/uploads/photo-1" } }),
+  );
+  await page.route("**/fake-bucket/**", (route) => route.fulfill({ status: 200, headers: { ETag: '"e2e"' }, body: "" }));
+  // The reply never arrives, so the message stays in its just-sent state.
+  await page.route("**/api/chats/*/messages", (route) =>
+    route.request().method() === "POST" ? new Promise(() => {}) : route.fulfill({ json: [] }),
+  );
+
+  await openAs(page, student);
+  await page.getByRole("button", { name: "Add a homework photo" }).click();
+  // A 1x1 PNG.
+  const png = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+    "base64",
+  );
+  await page.locator(".uppy-Dashboard-input").first().setInputFiles({ name: "homework.png", mimeType: "image/png", buffer: png });
+  await page.getByRole("button", { name: /Upload 1 file/ }).click();
+  await expect(page.getByText("Homework photo attached")).toBeVisible();
+
+  await page.getByRole("textbox", { name: "Message" }).fill("Can you check this?");
+  await page.getByRole("button", { name: "Send" }).click();
+
+  const photo = page.getByRole("main").getByRole("img", { name: "Homework photo", exact: true });
+  await expect(photo).toBeVisible();
+  await expect(photo).toHaveAttribute("src", /^blob:/);
+  // It has really loaded, not just been given an address.
+  expect(await photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+});
