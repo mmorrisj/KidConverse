@@ -16,8 +16,9 @@ const windows = new Map<string, UserWindow>();
 const PER_MINUTE_LIMIT = 10;
 const PER_DAY_LIMIT = 200;
 
-function todayKey(): string {
-  return new Date().toISOString().slice(0, 10);
+/** Today in the server's time zone (TZ), so the daily limit resets at midnight at home, not in UTC. */
+export function todayKey(now = new Date()): string {
+  return `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
 }
 
 export function checkRateLimit(userKey: string): {
@@ -50,7 +51,7 @@ export function checkRateLimit(userKey: string): {
     return {
       allowed: false,
       reason:
-        "Whoa, slow down a little! Take a moment to read my last answer, then ask your next question.",
+        "Whoa, slow down a little! Take a minute to think, then try again.",
     };
   }
 

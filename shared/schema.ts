@@ -43,6 +43,7 @@ export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
   createdAt: true,
 }).extend({
+  name: z.string().trim().min(1, "Name is required").max(50),
   grade: z.enum(["K", "1", "2", "3", "4", "5", "6", "7", "8"]),
   email: z.string().email().optional().or(z.literal("")).transform(v => v || null).nullable(),
   parentEmail: z.string().email().optional().or(z.literal("")).transform(v => v || null).nullable(),
@@ -53,14 +54,14 @@ export const updateUserSchema = insertUserSchema.pick({
   name: true,
   parentEmail: true,
   grade: true,
-}).extend({
-  name: z.string().trim().min(1, "Name is required").max(50),
 });
 
 export const insertChatSchema = createInsertSchema(chats).omit({
   id: true,
   createdAt: true,
   updatedAt: true,
+}).extend({
+  title: z.string().trim().min(1, "Give the chat a name.").max(200),
 });
 
 export const insertMessageSchema = createInsertSchema(messages).omit({

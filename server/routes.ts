@@ -221,6 +221,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/chats", async (req, res) => {
     try {
       const data = insertChatSchema.parse(req.body);
+      if (!(await storage.getUser(data.userId))) {
+        return res.status(404).json({ message: "User not found" });
+      }
       const chat = await orm.Chat.create(data);
       res.json(chat);
     } catch (error) {
@@ -592,6 +595,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         res.status(500).json({ 
           message: "I'm having trouble thinking right now. Please try asking your question again!" 
         });
+      } else {
+        // Streaming has started: say so and close, or the page waits forever.
+        res.write(`data: ${JSON.stringify({
+          type: 'error',
+          message: "I'm having trouble thinking right now. Please try asking your question again!"
+        })}\n\n`);
+        res.end();
       }
     }
   });
@@ -728,6 +738,11 @@ Format your response as a complete question that I can ask directly to the stude
         return res.status(400).json({ message: "itemType must be MCQ, FIB, or CR" });
       }
 
+      // The difficulty goes into the AI prompt, so only known values are accepted.
+      if (difficulty && !['easy', 'medium', 'hard'].includes(difficulty)) {
+        return res.status(400).json({ message: "difficulty must be easy, medium, or hard" });
+      }
+
       // Question bank: reuse an already-generated item for this standard,
       // type, difficulty and grade that THIS student hasn't attempted yet.
       // Saves an OpenAI call and makes popular topics instant; a student
@@ -755,6 +770,12 @@ Format your response as a complete question that I can ask directly to the stude
         }
       } catch (bankError) {
         console.error("Question bank lookup failed (generating fresh):", bankError);
+      }
+
+      // Only new questions cost an AI call, so banked ones are not limited.
+      const rate = checkRateLimit(user.id);
+      if (!rate.allowed) {
+        return res.status(429).json({ message: rate.reason });
       }
 
       let questionData;
@@ -847,11 +868,34 @@ Format your response as a complete question that I can ask directly to the stude
       } else if (item.itemType === 'CR') {
         // Use AI to score constructed response
         maxScore = 4;
+        const answer = String(response);
+
+        const rate = checkRateLimit(user.id);
+        if (!rate.allowed) {
+          return res.status(429).json({ message: rate.reason });
+        }
+
+        // Same rule as chat: a flagged answer never reaches the AI, and is kept
+        // as a flagged message so parents see it in the daily email.
+        const moderation = await moderateText(answer);
+        if (moderation.flagged) {
+          const chat = await storage.createChat({ title: "SOL written answer", userId: user.id });
+          await storage.createMessage({
+            chatId: chat.id,
+            content: answer.trim(),
+            role: "user",
+            imageUrl: null,
+            flagged: true,
+            flagReason: moderation.categories.join(", "),
+          });
+          return res.status(400).json({ message: KID_FRIENDLY_REDIRECT });
+        }
+
         try {
           const scoringResult = await scoreConstructedResponse({
             question: item.stem,
             rubric: payload.rubric,
-            response: String(response),
+            response: answer,
           });
           score = scoringResult.score;
           isCorrect = scoringResult.isCorrect;
@@ -1003,6 +1047,11 @@ Format your response as a complete question that I can ask directly to the stude
       console.error("Error recording flashcard review:", error);
       res.status(500).json({ message: "Failed to record review" });
     }
+  });
+
+  // Without this an unknown address would answer with the app's own page.
+  app.use("/api", (_req, res) => {
+    res.status(404).json({ message: "Not found" });
   });
 
   const httpServer = createServer(app);
