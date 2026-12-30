@@ -92,7 +92,7 @@ The server follows a **REST API** pattern built with **Express.js**:
 
 ## AI Integration
 
-- **OpenAI API**: `OPENAI_CHAT_MODEL` (default gpt-6-luna) for tutoring and question generation; `OPENAI_UTILITY_MODEL` (default gpt-5-nano) for answer verification
+- **OpenAI API**: `OPENAI_CHAT_MODEL` (default gpt-6-luna) for tutoring and question generation; `OPENAI_UTILITY_MODEL` (default gpt-6-luna) for answer verification
 - **Personalized Responses**: AI adapts to the student's grade and name for tailored interactions
 - **Multimodal Support**: Image analysis capabilities for visual homework assistance
 - **Safety Features**: Custom system prompts and content filtering for child safety

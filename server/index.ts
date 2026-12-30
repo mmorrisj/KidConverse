@@ -2,6 +2,7 @@ import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { startEmailScheduler } from "./services/scheduler";
+import { checkConfiguredModels } from "./services/openai";
 
 const app = express();
 app.use(express.json());
@@ -59,6 +60,7 @@ app.use((req, res, next) => {
     { port, host: "0.0.0.0", reusePort: true },
     () => {
       startEmailScheduler(); // start daily summaries
+      void checkConfiguredModels(); // log retired OpenAI models
       log(`serving on port ${port}`);
       log(`Environment: ${process.env.NODE_ENV || "development"}`);
       if (process.env.GMAIL_USER && process.env.GMAIL_PASSWORD) log("Email service configured for daily summaries");

@@ -98,7 +98,7 @@ Schema changes require `npm run db:push` against the running database.
   - `MessageInput`: Message composition with image upload
 
 ### OpenAI Integration
-- **Models**: `OPENAI_CHAT_MODEL` (default gpt-6-luna) for tutoring/generation/CR scoring; `OPENAI_UTILITY_MODEL` (default gpt-5-nano) for MCQ answer verification and the eval judge. Both centralized in `server/services/openai.ts`. These models reject `max_tokens`/`temperature`/penalty params - use `max_completion_tokens` only. Reasoning tokens count against it, so every call uses the shared `MAX_COMPLETION_TOKENS` cap (a tight cap returns empty replies).
+- **Models**: `OPENAI_CHAT_MODEL` (default gpt-6-luna) for tutoring/generation/CR scoring; `OPENAI_UTILITY_MODEL` (default gpt-6-luna) for MCQ answer verification and the eval judge. Both centralized in `server/services/openai.ts`. These models reject `max_tokens`/`temperature`/penalty params - use `max_completion_tokens` only. Reasoning tokens count against it, so every call uses the shared `MAX_COMPLETION_TOKENS` cap (a tight cap returns empty replies).
 - **Tutoring style**: Socratic system prompt - hint ladder, one question at a time, growth-mindset feedback, distinct voice for grades K-5 vs 6-8 (`server/services/voice.ts`). Never hands over final homework answers.
 - **Safety**: OpenAI Moderation API on student input AND AI output (`server/services/moderation.ts`); flagged messages are stored with `flagged`/`flagReason` and surfaced in the parent daily email. `filterUserInput()` only does cheap length checks.
 - **Reliability**: Structured outputs (json_schema) for assessment generation and CR scoring; generated MCQs are independently re-solved by the utility model and rejected if the answer key doesn't verify. AI API failures send an SSE `error` event and are never persisted as assistant messages.
@@ -126,7 +126,7 @@ Required for development:
 DATABASE_URL=postgresql://...     # PostgreSQL connection
 OPENAI_API_KEY=sk-...            # OpenAI API access
 OPENAI_CHAT_MODEL=               # Optional; default gpt-6-luna (tutoring, generation, CR scoring)
-OPENAI_UTILITY_MODEL=            # Optional; default gpt-5-nano (MCQ verification, eval judge)
+OPENAI_UTILITY_MODEL=            # Optional; default gpt-6-luna (MCQ verification, eval judge)
 PARENT_PIN=                      # Optional; household PIN required to register or edit a profile
 GMAIL_USER=...                   # Optional; Gmail address for daily parent summaries
 GMAIL_PASSWORD=...               # Optional; Gmail App Password (not the account password)

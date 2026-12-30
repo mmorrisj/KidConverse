@@ -8,16 +8,46 @@ const openai = new OpenAI({
 
 // Tutoring quality and safety depend on a strong model; the utility model handles
 // cheap mechanical jobs (answer verification, scoring). Override via env to tune cost.
+// OpenAI retires models on a schedule (https://developers.openai.com/api/docs/deprecations);
+// checkConfiguredModels() reports a retired one when the server starts.
 // NOTE: gpt-5.x models only accept max_completion_tokens (not max_tokens) and
 // reject temperature/penalty params - keep all calls in this codebase compatible.
 export const CHAT_MODEL = process.env.OPENAI_CHAT_MODEL || "gpt-6-luna";
-export const UTILITY_MODEL = process.env.OPENAI_UTILITY_MODEL || "gpt-5-nano";
+export const UTILITY_MODEL = process.env.OPENAI_UTILITY_MODEL || "gpt-6-luna";
 
 // These models reason internally and reasoning tokens count against
 // max_completion_tokens. A tight cap gets spent entirely on reasoning and
 // returns an empty reply, so every call uses this roomy cap. It is a ceiling,
 // not a cost: billing is on tokens actually used.
 export const MAX_COMPLETION_TOKENS = 4000;
+
+/**
+ * Asks OpenAI whether each configured model still exists and logs loudly if
+ * not. Returns the models that are gone. Never throws, and a network problem
+ * is not treated as a missing model.
+ */
+export async function checkConfiguredModels(
+  lookUp: (model: string) => Promise<unknown> = (model) =>
+    openai.models.retrieve(model, { timeout: 15_000 }),
+): Promise<string[]> {
+  const missing: string[] = [];
+  for (const model of Array.from(new Set([CHAT_MODEL, UTILITY_MODEL]))) {
+    try {
+      await lookUp(model);
+    } catch (error) {
+      if ((error as { status?: number })?.status === 404) {
+        missing.push(model);
+        console.error(
+          `OpenAI model "${model}" is not available (retired or misspelled). ` +
+            "Set OPENAI_CHAT_MODEL / OPENAI_UTILITY_MODEL to a current model.",
+        );
+      } else {
+        console.warn(`Could not check OpenAI model "${model}":`, (error as Error)?.message ?? error);
+      }
+    }
+  }
+  return missing;
+}
 
 interface ChatMessage {
   role: "user" | "assistant" | "system";
@@ -323,7 +353,7 @@ const ITEM_SCHEMAS: Record<string, Record<string, unknown>> = {
   },
 };
 
-// Independently re-solves the question with a second model and confirms the
+// Independently re-solves the question in a separate call and confirms the
 // keyed answer. Models regularly key wrong answers; a kid will trust whatever
 // we show, so unverifiable items must never reach a student.
 async function verifyMcqAnswer(item: McqItem): Promise<boolean> {
@@ -424,8 +454,9 @@ Requirements:
           continue;
         }
       } catch (error) {
-        console.error("MCQ verification error:", error);
-        lastError = "verification call failed";
+        // Not a bad question: the checking model itself could not be used.
+        console.error(`MCQ verifier unavailable (model ${UTILITY_MODEL}):`, error);
+        lastError = `verifier unavailable (model ${UTILITY_MODEL})`;
         continue;
       }
     }
