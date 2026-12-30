@@ -381,7 +381,7 @@ Requirements:
 - Academically rigorous and pedagogically sound
 - Clear, unambiguous wording with exactly one defensible correct answer
 - Aligned to the specific SOL standard
-- Stay strictly within the scope stated in the standard description: if it limits number size (e.g., "up to six digits"), denominators, ranges, or content, the question must respect those limits exactly${itemType === "MCQ" ? "\n- Exactly 4 options prefixed 'A) ', 'B) ', 'C) ', 'D) '" : ""}`;
+- Stay strictly within the scope stated in the standard description: if it limits number size (e.g., "up to six digits"), denominators, ranges, or content, the question must respect those limits exactly${itemType === "MCQ" ? "\n- Exactly 4 options prefixed 'A) ', 'B) ', 'C) ', 'D) '" : ""}${itemType === "FIB" ? "\n- One blank with a short answer (a number, word or short phrase) a student can type on an ordinary keyboard: no square root signs or other special symbols, and no long lists\n- List every reasonable way to write the correct answer in correct_answers" : ""}`;
 
   const MAX_ATTEMPTS = 2;
   let lastError = "generation failed";
