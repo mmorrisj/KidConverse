@@ -1,4 +1,5 @@
 import OpenAI from "openai";
+import { buildMcq, type McqDraft, type McqItem } from "./mcq";
 import { voiceGuidance } from "./voice";
 import type { User } from "@shared/schema";
 
@@ -277,13 +278,6 @@ export async function generateChatResponse(
   }
 }
 
-interface McqItem {
-  question: string;
-  options: string[];
-  correct_answer: "A" | "B" | "C" | "D";
-  explanation: string;
-}
-
 interface FibItem {
   question: string;
   correct_answers: string[];
@@ -307,15 +301,15 @@ const ITEM_SCHEMAS: Record<string, Record<string, unknown>> = {
     additionalProperties: false,
     properties: {
       question: { type: "string" },
-      options: {
+      correct_option: { type: "string", description: "The one right answer, without a letter" },
+      wrong_options: {
         type: "array",
         items: { type: "string" },
-        description: "Exactly 4 options, each prefixed 'A) ', 'B) ', 'C) ', 'D) '",
+        description: "Exactly 3 wrong answers, without letters",
       },
-      correct_answer: { type: "string", enum: ["A", "B", "C", "D"] },
-      explanation: { type: "string" },
+      explanation: { type: "string", description: "Why the right answer is right; never names an option by letter" },
     },
-    required: ["question", "options", "correct_answer", "explanation"],
+    required: ["question", "correct_option", "wrong_options", "explanation"],
   },
   FIB: {
     type: "object",
@@ -411,9 +405,9 @@ Requirements:
 - Academically rigorous and pedagogically sound
 - Clear, unambiguous wording with exactly one defensible correct answer
 - Aligned to the specific SOL standard
-- Stay strictly within the scope stated in the standard description: if it limits number size (e.g., "up to six digits"), denominators, ranges, or content, the question must respect those limits exactly${itemType === "MCQ" ? "\n- Exactly 4 options prefixed 'A) ', 'B) ', 'C) ', 'D) '" : ""}${itemType === "FIB" ? "\n- One blank with a short answer (a number, word or short phrase) a student can type on an ordinary keyboard: no square root signs or other special symbols, and no long lists\n- List every reasonable way to write the correct answer in correct_answers" : ""}`;
+- Stay strictly within the scope stated in the standard description: if it limits number size (e.g., "up to six digits"), denominators, ranges, or content, the question must respect those limits exactly${itemType === "MCQ" ? "\n- One right answer and exactly 3 wrong ones, similar in length and style, each plausible\n- The options will be shuffled: do not letter them, do not use options like 'All of the above', and in the explanation describe options by what they say, never by letter or position" : ""}${itemType === "FIB" ? "\n- One blank with a short answer (a number, word or short phrase) a student can type on an ordinary keyboard: no square root signs or other special symbols, and no long lists\n- List every reasonable way to write the correct answer in correct_answers" : ""}`;
 
-  const MAX_ATTEMPTS = 2;
+  const MAX_ATTEMPTS = 3;
   let lastError = "generation failed";
 
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
@@ -440,14 +434,15 @@ Requirements:
       continue;
     }
 
-    const item = JSON.parse(raw);
+    let item = JSON.parse(raw);
 
     if (itemType === "MCQ") {
-      const mcq = item as McqItem;
-      if (mcq.options.length !== 4) {
-        lastError = "wrong option count";
+      const mcq = buildMcq(item as McqDraft);
+      if ("problem" in mcq) {
+        lastError = mcq.problem;
         continue;
       }
+      item = mcq;
       try {
         if (!(await verifyMcqAnswer(mcq))) {
           lastError = "answer key failed independent verification";

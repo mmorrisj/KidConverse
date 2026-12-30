@@ -740,7 +740,8 @@ Format your response as a complete question that I can ask directly to the stude
             item.itemType === itemType &&
             item.difficulty === wantDifficulty &&
             payload?.userGrade === user.grade &&
-            (itemType !== 'MCQ' || payload?.verified === true)
+            // Questions from before the options were shuffled nearly all have A as the answer.
+            (itemType !== 'MCQ' || (payload?.verified === true && payload?.shuffled === true))
           );
         });
         if (banked.length > 0) {
@@ -784,6 +785,7 @@ Format your response as a complete question that I can ask directly to the stude
           ...questionData,
           generatedBy: CHAT_MODEL,
           verified: itemType === 'MCQ',
+          shuffled: itemType === 'MCQ',
           userGrade: user.grade,
           timestamp: new Date().toISOString()
         }
