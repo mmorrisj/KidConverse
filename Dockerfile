@@ -26,6 +26,9 @@ ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV PORT=5000
 
+# time zone data, so the TZ setting works
+RUN apk add --no-cache tzdata
+
 # non-root user
 RUN addgroup --system --gid 1001 studybuddy \
  && adduser  --system --uid 1001 studybuddy

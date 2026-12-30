@@ -26,6 +26,7 @@ services:
     environment:
       NODE_ENV: "production"
       PORT: "5000"
+      TZ: "${TZ:-America/New_York}"   # local time for the 8 PM parent email
       DATABASE_URL: "postgresql://user:password@postgres:5432/studybuddy"  # required: without it the app silently uses in-memory storage
       PGHOST: "postgres"   # talk to DB by service name
       PGPORT: "5432"       # container port, not host-mapped 5439

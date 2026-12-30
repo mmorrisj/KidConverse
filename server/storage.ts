@@ -7,6 +7,8 @@ export interface IStorage {
   createUser(user: InsertUser): Promise<User>;
   getAllUsers(): Promise<User[]>;
   updateUser(id: string, changes: UpdateUser): Promise<User | undefined>;
+  getLastSummaryAt(userId: string): Promise<Date | undefined>;
+  setLastSummaryAt(userId: string, at: Date): Promise<void>;
   
   createChat(chat: InsertChat): Promise<Chat>;
   getChats(userId?: string): Promise<Chat[]>;
@@ -55,6 +57,7 @@ export class MemStorage implements IStorage {
   private assessmentAttempts: Map<string, AssessmentAttempt>;
   private flashcardDecks: Map<string, FlashcardDeck>;
   private flashcards: Map<string, Flashcard>;
+  private lastSummaryAt = new Map<string, Date>();
   private flashcardProgress: Map<string, FlashcardProgress>; // key: `${userId}:${cardId}`
 
   constructor() {
@@ -104,6 +107,14 @@ export class MemStorage implements IStorage {
     const updated: User = { ...existing, ...changes, parentEmail: changes.parentEmail ?? null };
     this.users.set(id, updated);
     return updated;
+  }
+
+  async getLastSummaryAt(userId: string): Promise<Date | undefined> {
+    return this.lastSummaryAt.get(userId);
+  }
+
+  async setLastSummaryAt(userId: string, at: Date): Promise<void> {
+    this.lastSummaryAt.set(userId, at);
   }
 
   async createChat(insertChat: InsertChat): Promise<Chat> {
@@ -391,6 +402,12 @@ export class MemStorage implements IStorage {
   }
 }
 
+/** Postgres "undefined_table", whether or not drizzle has wrapped the error. */
+export function isMissingTable(error: unknown): boolean {
+  const e = error as { code?: string; cause?: { code?: string } } | undefined;
+  return e?.code === "42P01" || e?.cause?.code === "42P01";
+}
+
 // Database storage implementation  
 export class DatabaseStorage implements IStorage {
   async getUser(id: string): Promise<User | undefined> {
@@ -437,6 +454,38 @@ export class DatabaseStorage implements IStorage {
     
     const [user] = await db.insert(users).values(userData).returning();
     return user;
+  }
+
+  // A missing table (db:push not run yet) must not stop the parent email: it
+  // then covers about the last day. Any other failure is thrown, so that run is
+  // skipped and the next one still covers everything since the last email.
+  async getLastSummaryAt(userId: string): Promise<Date | undefined> {
+    const { db } = await import("./db");
+    const { eq } = await import("drizzle-orm");
+    const { parentSummaries } = await import("@shared/schema");
+    try {
+      const [row] = await db.select().from(parentSummaries).where(eq(parentSummaries.userId, userId));
+      return row?.lastSentAt;
+    } catch (error) {
+      if (!isMissingTable(error)) throw error;
+      console.error("The parent_summaries table does not exist yet. Run db:push.");
+      return undefined;
+    }
+  }
+
+  async setLastSummaryAt(userId: string, at: Date): Promise<void> {
+    const { db } = await import("./db");
+    const { parentSummaries } = await import("@shared/schema");
+    try {
+      await db
+        .insert(parentSummaries)
+        .values({ userId, lastSentAt: at })
+        .onConflictDoUpdate({ target: parentSummaries.userId, set: { lastSentAt: at } });
+    } catch (error) {
+      // The email has already gone out. Without the record the next one repeats
+      // some messages, which is better than missing any.
+      if (!isMissingTable(error)) console.error("Could not update parent_summaries:", error);
+    }
   }
 
   async createChat(chatData: InsertChat): Promise<Chat> {

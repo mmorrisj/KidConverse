@@ -1,6 +1,14 @@
 import { storage } from '../storage';
 import { GmailEmailService } from './email';
 
+/** The next 8 PM after `now`, in the server's time zone (the TZ environment variable). */
+export function nextRunAt(now: Date): Date {
+  const next = new Date(now);
+  next.setHours(20, 0, 0, 0);
+  if (next <= now) next.setDate(next.getDate() + 1);
+  return next;
+}
+
 // Simple scheduler that runs daily email summaries
 // In production, this could be replaced with a proper cron job
 export function startEmailScheduler() {
@@ -40,26 +48,17 @@ export function startEmailScheduler() {
     }
   };
 
-  // Schedule daily at 8 PM (20:00)
+  // Schedule each run from the clock rather than every 24 hours, so the time
+  // stays at 8 PM when daylight saving starts or ends.
   const scheduleDaily = () => {
     const now = new Date();
-    const scheduled = new Date();
-    scheduled.setHours(20, 0, 0, 0); // 8 PM
+    const scheduled = nextRunAt(now);
+    console.log(`Next daily email summary scheduled for: ${scheduled.toString()}`);
 
-    // If it's already past 8 PM today, schedule for tomorrow
-    if (now > scheduled) {
-      scheduled.setDate(scheduled.getDate() + 1);
-    }
-
-    const msUntilScheduled = scheduled.getTime() - now.getTime();
-    
-    console.log(`Next daily email summary scheduled for: ${scheduled.toLocaleString()}`);
-    
-    setTimeout(() => {
-      sendDailySummaries();
-      // Schedule the next day
-      setInterval(sendDailySummaries, 24 * 60 * 60 * 1000); // 24 hours
-    }, msUntilScheduled);
+    setTimeout(async () => {
+      await sendDailySummaries();
+      scheduleDaily();
+    }, scheduled.getTime() - now.getTime());
   };
 
   scheduleDaily();

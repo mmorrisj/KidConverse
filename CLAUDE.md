@@ -79,6 +79,7 @@ docker-compose logs postgres           # View database logs
 Located in `shared/schema.ts`:
 - `users`: id, name, email, parentEmail, grade, createdAt
 - `chats`: id, title, userId, createdAt, updatedAt
+- `parent_summaries`: userId, lastSentAt (the daily parent email covers everything since then; without the table it covers about the last day)
 - `messages`: id, chatId, content, role, imageUrl, flagged, flagReason, createdAt
 - `flashcard_decks` / `flashcards` / `flashcard_progress`: built-in memorization decks and per-user Leitner-box spaced-repetition state (box 1-5, dueAt; unique on userId+cardId)
 
@@ -129,6 +130,7 @@ OPENAI_API_KEY=sk-...            # OpenAI API access
 OPENAI_CHAT_MODEL=               # Optional; default gpt-6-luna (tutoring, generation, CR scoring)
 OPENAI_UTILITY_MODEL=            # Optional; default gpt-6-luna (MCQ verification, eval judge)
 PARENT_PIN=                      # Optional; household PIN required to register or edit a profile
+TZ=America/New_York              # Optional; time zone for the 8 PM parent email
 GMAIL_USER=...                   # Optional; Gmail address for daily parent summaries
 GMAIL_PASSWORD=...               # Optional; Gmail App Password (not the account password)
 NODE_ENV=development             # Environment mode
