@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, type ApiError } from "@/lib/queryClient";
 
 interface MasteryEntry {
   solId: string;
@@ -56,8 +56,8 @@ export default function ParentOverview() {
     },
     onSuccess: setOverview,
     onError: (err: Error) => {
-      if (err.message.startsWith("403")) setError("That PIN is not right. Please try again.");
-      else if (err.message.startsWith("429")) setError("Too many wrong tries. Please wait 15 minutes.");
+      if ((err as ApiError).status === 403) setError("That PIN is not right. Please try again.");
+      else if ((err as ApiError).status === 429) setError("Too many wrong tries. Please wait 15 minutes.");
       else setError("Couldn't load the overview. Please try again.");
     },
   });

@@ -86,6 +86,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
       res.json(user);
     } catch (error: any) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: error.errors[0]?.message ?? "Please check your information and try again." });
+      }
       console.error("Registration error:", error);
       res.status(400).json({ 
         message: error.message || "Registration failed. Please check your information and try again." 

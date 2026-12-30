@@ -43,7 +43,7 @@ export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
   createdAt: true,
 }).extend({
-  name: z.string().trim().min(1, "Name is required").max(50),
+  name: z.string().trim().min(1, "Name is required").max(50, "Use 50 letters or fewer for the name"),
   grade: z.enum(["K", "1", "2", "3", "4", "5", "6", "7", "8"]),
   email: z.string().email().optional().or(z.literal("")).transform(v => v || null).nullable(),
   parentEmail: z.string().email().optional().or(z.literal("")).transform(v => v || null).nullable(),

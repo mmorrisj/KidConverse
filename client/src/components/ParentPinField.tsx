@@ -1,3 +1,4 @@
+import type { ApiError } from "@/lib/queryClient";
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Input } from '@/components/ui/input';
@@ -37,14 +38,14 @@ export function useParentPin() {
     },
     /**
      * Shows a PIN message for a failed request. Returns true if the failure
-     * was about the PIN. apiRequest errors start with the HTTP status.
+     * was about the PIN (apiRequest throws an ApiError with the HTTP status).
      */
     handleError: (err: Error) => {
-      if (err.message.startsWith('403')) {
+      if ((err as ApiError).status === 403) {
         setError('That PIN is not right. Ask a grown-up to try again.');
         return true;
       }
-      if (err.message.startsWith('429')) {
+      if ((err as ApiError).status === 429) {
         setError('Too many wrong tries. Please wait 15 minutes.');
         return true;
       }

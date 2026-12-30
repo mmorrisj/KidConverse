@@ -684,7 +684,7 @@
    {
     "id": "us-history-dates:the-declaration-of-independence-is-signe",
     "deckId": "us-history-dates",
-    "front": "The Declaration of Independence is signed — in what year?",
+    "front": "The Declaration of Independence is adopted — in what year?",
     "back": "1776",
     "hint": "July 4th",
     "sortOrder": 3
@@ -969,7 +969,7 @@
     "id": "science-vocabulary:matter",
     "deckId": "science-vocabulary",
     "front": "What does “matter” mean?",
-    "back": "Anything that takes up space and has weight",
+    "back": "Anything that takes up space and has mass",
     "hint": "Solid, liquid, or gas",
     "sortOrder": 16
    },

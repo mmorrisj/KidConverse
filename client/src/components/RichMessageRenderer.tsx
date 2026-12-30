@@ -77,7 +77,9 @@ export function RichMessageRenderer({ content, className = "" }: RichMessageRend
             displayMode: false,
             throwOnError: false,
             errorColor: '#cc0000',
-            strict: false
+            strict: false,
+            // Inline fractions are drawn too small for children to read; use the full-size ones.
+            macros: { '\\frac': '\\dfrac' }
           });
         } catch (error) {
           mathElement.innerHTML = `<code style="color: red;">Error: ${latex}</code>`;

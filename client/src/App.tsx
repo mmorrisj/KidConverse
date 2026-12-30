@@ -12,6 +12,7 @@ import EditProfile from "@/pages/edit-profile";
 import NotFound from "@/pages/not-found";
 import ParentOverview from "@/pages/parent";
 import VisualsGallery from "@/pages/visuals-gallery";
+import { Button } from "@/components/ui/button";
 import { UserSelector } from "@/components/UserSelector";
 import { IdentityCheckDialog } from "@/components/IdentityCheckDialog";
 import { markActive, useIdleCheck } from "@/lib/idle";
@@ -21,6 +22,7 @@ function Router() {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [showRegister, setShowRegister] = useState(false);
+  const [cannotConnect, setCannotConnect] = useState(false);
 
   useEffect(() => {
     // Check for stored user on app start
@@ -28,17 +30,16 @@ function Router() {
     if (storedUserId) {
       // Fetch user details to verify they still exist
       fetch(`/api/users/${storedUserId}`)
-        .then(res => res.ok ? res.json() : null)
-        .then(user => {
-          if (user) {
-            setCurrentUser(user);
-          } else {
+        .then(async res => {
+          if (res.status === 404) {
+            // The profile is gone. Any other failure keeps the student signed in.
             localStorage.removeItem('studybuddy-user-id');
+            return;
           }
+          if (!res.ok) throw new Error(`${res.status}`);
+          setCurrentUser(await res.json());
         })
-        .catch(() => {
-          localStorage.removeItem('studybuddy-user-id');
-        })
+        .catch(() => setCannotConnect(true))
         .finally(() => setIsLoading(false));
     } else {
       setIsLoading(false);
@@ -78,6 +79,18 @@ function Router() {
         <div className="text-center">
           <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
           <p className="text-muted-foreground">Loading StudyBuddy...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (cannotConnect) {
+    return (
+      <div className="flex min-h-dvh items-center justify-center bg-background px-6 text-center">
+        <div>
+          <h1 className="mb-1 text-2xl font-semibold tracking-tight">StudyBuddy isn't answering</h1>
+          <p className="mb-6 text-muted-foreground">Check that you're on the home Wi-Fi, then try again.</p>
+          <Button onClick={() => window.location.reload()}>Try again</Button>
         </div>
       </div>
     );
