@@ -503,7 +503,7 @@ export default function SOLAssessment({ currentUser, onLogout }: SOLAssessmentPr
         <CardHeader>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <CardTitle className="text-lg">Question</CardTitle>
+              <CardTitle className="font-serif text-lg">Question</CardTitle>
               {numberOfQuestions > 1 && (
                 <Badge variant="secondary">
                   {currentQuestionIndex + 1} of {numberOfQuestions}
@@ -640,7 +640,7 @@ export default function SOLAssessment({ currentUser, onLogout }: SOLAssessmentPr
       <div className="flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
         <div className="mb-8">
-          <h1 className="mb-1 text-2xl font-semibold tracking-tight">SOL practice</h1>
+          <h1 className="mb-1 font-serif text-2xl font-semibold tracking-tight">SOL practice</h1>
           <p className="text-muted-foreground">
             Virginia Standards of Learning questions for {currentUser.name}, grade {currentUser.grade}.
           </p>

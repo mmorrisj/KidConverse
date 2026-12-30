@@ -125,7 +125,7 @@ export default function FlashcardsPage({ currentUser, onLogout }: FlashcardsPage
           {view.kind === "decks" && (
             <>
               <div className="mb-8">
-                <h1 className="mb-1 text-2xl font-semibold tracking-tight">Flashcards</h1>
+                <h1 className="mb-1 font-serif text-2xl font-semibold tracking-tight">Flashcards</h1>
                 <p className="text-muted-foreground">
                   Short practice sessions that remember what you find tricky, {currentUser.name}.
                   Miss a card and it comes back sooner; nail it and it waits longer.
@@ -143,7 +143,7 @@ export default function FlashcardsPage({ currentUser, onLogout }: FlashcardsPage
                     return (
                       <Card key={deck.id} className="flex flex-col">
                         <CardHeader className="pb-2">
-                          <CardTitle className="flex items-center gap-2 text-lg">
+                          <CardTitle className="flex items-center gap-2 font-serif text-lg">
                             <span className="text-2xl">{deck.emoji}</span>
                             {deck.title}
                           </CardTitle>

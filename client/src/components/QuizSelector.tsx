@@ -19,36 +19,42 @@ const quizTopics: {
   name: (typeof QUIZ_TOPICS)[number];
   icon: typeof Calculator;
   description: string;
+  color: string;
 }[] = [
   {
     id: "math",
     name: "Math",
     icon: Calculator,
-    description: "Practice arithmetic, geometry, and problem solving"
+    description: "Practice arithmetic, geometry, and problem solving",
+    color: "#0B7285"
   },
   {
     id: "science",
     name: "Science",
     icon: FlaskConical,
-    description: "Explore biology, chemistry, physics, and earth science"
+    description: "Explore biology, chemistry, physics, and earth science",
+    color: "#2B8A3E"
   },
   {
     id: "language_arts",
     name: "Language Arts",
     icon: BookOpen,
-    description: "Reading comprehension, grammar, and writing skills"
+    description: "Reading comprehension, grammar, and writing skills",
+    color: "#1D3557"
   },
   {
     id: "history",
     name: "History",
     icon: History,
-    description: "Learn about past events, cultures, and civilizations"
+    description: "Learn about past events, cultures, and civilizations",
+    color: "#E67700"
   },
   {
     id: "health",
     name: "Health",
     icon: Heart,
-    description: "Nutrition, safety, and healthy living habits"
+    description: "Nutrition, safety, and healthy living habits",
+    color: "#C2255C"
   }
 ];
 
@@ -110,7 +116,8 @@ export default function QuizSelector({ currentUser, disabled, onQuizStarted }: Q
             return (
               <Card 
                 key={topic.id}
-                className="cursor-pointer shadow-none transition-colors hover:border-[#9C988C]"
+                className="cursor-pointer border-t-2 shadow-none transition-colors hover:border-[#9C988C]"
+                style={{ borderTopColor: topic.color }}
                 onClick={() => startQuiz(topic.id, topic.name)}
               >
                 <CardHeader className="pb-3">
@@ -118,7 +125,7 @@ export default function QuizSelector({ currentUser, disabled, onQuizStarted }: Q
                     <div className="rounded-lg bg-accent p-2 text-primary">
                       <Icon className="w-5 h-5" />
                     </div>
-                    <span>{topic.name}</span>
+                    <span className="font-serif">{topic.name}</span>
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="pt-0">
