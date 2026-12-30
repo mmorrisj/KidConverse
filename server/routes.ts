@@ -1,4 +1,4 @@
-import type { Express } from "express";
+import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { parentPinGuard } from "./parentPin";
@@ -21,7 +21,7 @@ import { listDecksWithStats, getSessionCards, recordReview } from "./services/fl
 import { fibMatches } from "./services/grading";
 import { checkRateLimit } from "./rateLimit";
 import OpenAI from "openai";
-import { insertChatSchema, insertMessageSchema, insertUserSchema, updateUserSchema } from "@shared/schema";
+import { insertChatSchema, insertMessageSchema, insertUserSchema, renameChatSchema, updateUserSchema } from "@shared/schema";
 import { z } from "zod";
 import express from "express";
 import { MAX_PHOTO_BYTES, photoPathFrom, photoStore } from "./photoStore";
@@ -33,6 +33,20 @@ const openai = process.env.OPENAI_API_KEY
 
 // Initialize ORM session
 const orm = createORMSession(storage);
+
+/** Checks the parent PIN sent with a request. Answers the request itself, and returns false, when it does not pass. */
+function passesParentPin(req: Request, res: Response): boolean {
+  const pinResult = parentPinGuard.check(req.body?.parentPin);
+  if (pinResult === "locked") {
+    res.status(429).json({ message: "Too many wrong PIN tries. Please wait 15 minutes." });
+    return false;
+  }
+  if (pinResult === "wrong") {
+    res.status(403).json({ message: "That PIN is not right." });
+    return false;
+  }
+  return true;
+}
 
 /** Stands in for the words when a student sends a photo with nothing typed. */
 const PHOTO_ONLY_MESSAGE = "Can you help me with this?";
@@ -233,12 +247,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Delete a chat
+  // Rename a chat. Needs the parent PIN when one is set.
+  app.patch("/api/chats/:id", async (req, res) => {
+    try {
+      if (!passesParentPin(req, res)) return;
+      const { title } = renameChatSchema.parse(req.body);
+      const chat = await storage.updateChat(req.params.id, { title });
+      if (!chat) {
+        return res.status(404).json({ message: "Chat not found" });
+      }
+      res.json(chat);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: error.errors[0]?.message ?? "Invalid chat name" });
+      }
+      console.error("Error renaming chat:", error);
+      res.status(500).json({ message: "Failed to rename chat" });
+    }
+  });
+
+  // Delete a chat with its messages and photos. Needs the parent PIN when one is set.
   app.delete("/api/chats/:id", async (req, res) => {
     try {
-      const deleted = await storage.deleteChat(req.params.id);
-      if (!deleted) {
+      if (!passesParentPin(req, res)) return;
+      const chat = await storage.getChat(req.params.id);
+      if (!chat) {
         return res.status(404).json({ message: "Chat not found" });
+      }
+      const messages = await storage.getMessages(chat.id);
+      await storage.deleteMessages(chat.id);
+      await storage.deleteChat(chat.id);
+      // Photos last: a failure here must not leave messages pointing at missing photos.
+      for (const message of messages) {
+        const photoPath = message.imageUrl && photoPathFrom(message.imageUrl);
+        if (photoPath) await photoStore.remove(photoPath).catch((error) => console.error("Error removing photo:", error));
       }
       res.json({ message: "Chat deleted successfully" });
     } catch (error) {

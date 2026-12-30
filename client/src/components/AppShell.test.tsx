@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { Chat, User } from "@shared/schema";
 import { AppShell } from "./AppShell";
 
@@ -17,11 +18,17 @@ let root: Root;
 let host: HTMLElement;
 
 function render(props: Partial<Parameters<typeof AppShell>[0]> = {}) {
+  // The sidebar's rename/delete dialog asks the server whether a parent PIN is needed.
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false, queryFn: async () => ({ required: false }) } },
+  });
   act(() => {
     root.render(
-      <AppShell currentUser={user} onLogout={() => {}} {...props}>
-        <p>page body</p>
-      </AppShell>,
+      <QueryClientProvider client={queryClient}>
+        <AppShell currentUser={user} onLogout={() => {}} {...props}>
+          <p>page body</p>
+        </AppShell>
+      </QueryClientProvider>,
     );
   });
 }
@@ -123,5 +130,13 @@ describe("AppShell", () => {
       await new Promise((resolve) => setTimeout(resolve, 20));
     });
     expect(document.activeElement?.getAttribute("aria-label")).toBe("Open menu");
+  });
+
+  it("gives every recent chat an options button", () => {
+    render({ chats, onSelectChat: () => {} });
+    const sidebar = host.querySelector("aside")!;
+    for (const chat of chats) {
+      expect(sidebar.querySelector(`button[aria-label="Options for ${chat.title}"]`)).not.toBeNull();
+    }
   });
 });

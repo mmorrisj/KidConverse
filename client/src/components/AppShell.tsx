@@ -1,6 +1,8 @@
 import { useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { ClipboardCheck, ExternalLink, Gamepad2, Layers, LogOut, Menu, MessageCircle, Plus, X } from "lucide-react";
+import { ClipboardCheck, ExternalLink, Gamepad2, Layers, LogOut, Menu, MessageCircle, MoreHorizontal, Pencil, Plus, Trash2, X } from "lucide-react";
+import { ChatManageDialog, type ChatAction } from "@/components/ChatManageDialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import type { Chat, User } from "@shared/schema";
@@ -16,6 +18,8 @@ interface AppShellProps {
   chats?: Chat[];
   selectedChatId?: string | null;
   onSelectChat?: (chatId: string) => void;
+  /** Called after a chat has been deleted from the sidebar. */
+  onChatDeleted?: (chatId: string) => void;
   children: ReactNode;
 }
 
@@ -44,7 +48,12 @@ function SidebarBody({
   onSelectChat,
   onNavigate,
   onClose,
-}: Omit<AppShellProps, "children" | "title"> & { onNavigate: () => void; onClose?: () => void }) {
+  onManageChat,
+}: Omit<AppShellProps, "children" | "title" | "onChatDeleted"> & {
+  onNavigate: () => void;
+  onClose?: () => void;
+  onManageChat: (action: ChatAction) => void;
+}) {
   const [location] = useLocation();
   const newChat = (
     <>
@@ -132,12 +141,12 @@ function SidebarBody({
             ) : (
               <ul className="space-y-0.5">
                 {chats.map((chat) => (
-                  <li key={chat.id}>
+                  <li key={chat.id} className="flex items-center gap-0.5">
                     <button
                       type="button"
                       title={chat.title}
                       aria-current={chat.id === selectedChatId ? "page" : undefined}
-                      className={cn(row, chat.id === selectedChatId && rowActive)}
+                      className={cn(row, "min-w-0 flex-1", chat.id === selectedChatId && rowActive)}
                       onClick={() => {
                         onSelectChat?.(chat.id);
                         onNavigate();
@@ -145,6 +154,27 @@ function SidebarBody({
                     >
                       <span className="truncate">{chat.title}</span>
                     </button>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger
+                        aria-label={`Options for ${chat.title}`}
+                        className="flex h-11 w-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:h-[38px] lg:w-8"
+                      >
+                        <MoreHorizontal className="h-4 w-4" />
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem className="min-h-[40px]" onSelect={() => onManageChat({ chat, kind: "rename" })}>
+                          <Pencil className="mr-2 h-4 w-4" />
+                          Rename
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          className="min-h-[40px] text-destructive focus:text-destructive"
+                          onSelect={() => onManageChat({ chat, kind: "delete" })}
+                        >
+                          <Trash2 className="mr-2 h-4 w-4" />
+                          Delete
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </li>
                 ))}
               </ul>
@@ -180,14 +210,15 @@ function SidebarBody({
 }
 
 /** Sidebar plus page area. The sidebar is fixed on wide screens and a slide-over on narrow ones. */
-export function AppShell({ title, children, ...sidebar }: AppShellProps) {
+export function AppShell({ title, children, onChatDeleted, ...sidebar }: AppShellProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [chatAction, setChatAction] = useState<ChatAction | null>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
 
   return (
     <div className="flex h-dvh overflow-hidden bg-background text-foreground">
       <aside className="hidden w-[260px] shrink-0 border-r border-sidebar-border lg:block">
-        <SidebarBody {...sidebar} onNavigate={() => {}} />
+        <SidebarBody {...sidebar} onNavigate={() => {}} onManageChat={setChatAction} />
       </aside>
 
       <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
@@ -202,7 +233,16 @@ export function AppShell({ title, children, ...sidebar }: AppShellProps) {
         >
           <SheetTitle className="sr-only">Menu</SheetTitle>
           <SheetDescription className="sr-only">Chats, practice and your profile</SheetDescription>
-          <SidebarBody {...sidebar} onNavigate={() => setMenuOpen(false)} onClose={() => setMenuOpen(false)} />
+          <SidebarBody
+            {...sidebar}
+            onNavigate={() => setMenuOpen(false)}
+            onClose={() => setMenuOpen(false)}
+            onManageChat={(action) => {
+              // The dialog takes the slide-over's place.
+              setMenuOpen(false);
+              setChatAction(action);
+            }}
+          />
         </SheetContent>
       </Sheet>
 
@@ -221,6 +261,8 @@ export function AppShell({ title, children, ...sidebar }: AppShellProps) {
         </header>
         <main className="flex min-h-0 flex-1 flex-col">{children}</main>
       </div>
+
+      <ChatManageDialog action={chatAction} onClose={() => setChatAction(null)} onDeleted={onChatDeleted} />
     </div>
   );
 }
