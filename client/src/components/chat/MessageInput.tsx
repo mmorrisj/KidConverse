@@ -457,6 +457,8 @@ export default function MessageInput({ chatId, currentUser, onChatCreated, onStr
                 disabled={isSubmitting}
                 className={isListening ? `${toolButton} bg-destructive text-destructive-foreground hover:bg-destructive hover:text-destructive-foreground` : toolButton}
                 title={isListening ? "Stop listening" : "Start voice input"}
+                aria-label={isListening ? "Stop voice input" : "Start voice input"}
+                aria-pressed={isListening}
               >
                 {isListening ? <MicOff className="!h-5 !w-5" /> : <Mic className="!h-5 !w-5" />}
               </Button>
