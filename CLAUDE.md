@@ -102,6 +102,7 @@ Schema changes require `npm run db:push` against the running database.
   - `pages/parent.tsx` (`/parent`, linked from the student picker): parent progress overview — per kid: weekly activity, weakest/strongest SOL topics from mastery, flashcard deck progress. Gated by the household `PARENT_PIN` via `POST /api/parent/overview` (same guard/lockout as profile edits); opens freely when no PIN is set. Deliberately outside the kid-facing AppShell
   - `pages/flashcards.tsx` (`/flashcards`): deck list with per-user stats, self-graded study sessions (due cards first, then new), and a session summary. Leitner scheduling lives in `server/services/flashcards.ts` behind the `IStorage` abstraction
   - `ChatMessages`: Message display with streaming support
+- **Home-screen app**: `client/public/` holds `manifest.webmanifest` and the icons (`apple-touch-icon.png` for iPad/iPhone), linked from `client/index.html`, so Safari's Share → Add to Home Screen gives a full-screen app. There is no service worker: the Pi serves plain HTTP, where one cannot run, and the app needs the network anyway
   - `MessageInput`: Message composition with image upload
 
 ### OpenAI Integration

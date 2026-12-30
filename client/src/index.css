@@ -75,6 +75,8 @@ html, body {
   height: 100vh;
   height: -webkit-fill-available;
   overflow: hidden;
+  /* As a home-screen app the page runs edge to edge: keep clear of the home bar and rounded corners. */
+  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 
 /* Improve touch scrolling on iOS */
