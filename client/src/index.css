@@ -4,45 +4,45 @@
 
 /* Theme. Fonts are loaded in client/index.html. */
 :root {
-  --background: #FAFAF8;
+  --background: #FAF7F0;
   --foreground: #1C1C1A;
   --card: #FFFFFF;
   --card-foreground: #1C1C1A;
   --popover: #FFFFFF;
   --popover-foreground: #1C1C1A;
-  --primary: #3B5BDB;
+  --primary: #1D3557;
   --primary-foreground: #FFFFFF;
   --secondary: #EFEEE9;
   --secondary-foreground: #1C1C1A;
   --muted: #F3F2EE;
   --muted-foreground: #6B6A65;
-  --accent: #EEF1FD;
-  --accent-foreground: #3B5BDB;
+  --accent: #E9EEF6;
+  --accent-foreground: #1D3557;
   --destructive: #C92A2A;
   --destructive-foreground: #FFFFFF;
-  --border: #E2DFD7;
-  --input: #E2DFD7;
-  --ring: #3B5BDB;
-  --chart-1: #3B5BDB;
+  --border: #E3DCCC;
+  --input: #E3DCCC;
+  --ring: #1D3557;
+  --chart-1: #1D3557;
   --chart-2: #2B8A3E;
   --chart-3: #E67700;
   --chart-4: #0B7285;
   --chart-5: #C2255C;
-  --sidebar: #F3F2EE;
+  --sidebar: #F4EFE6;
   --sidebar-foreground: #1C1C1A;
-  --sidebar-primary: #3B5BDB;
+  --sidebar-primary: #1D3557;
   --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #E8E6DF;
+  --sidebar-accent: #EAE3D5;
   --sidebar-accent-foreground: #1C1C1A;
-  --sidebar-border: #E2DFD7;
-  --sidebar-ring: #3B5BDB;
+  --sidebar-border: #E3DCCC;
+  --sidebar-ring: #1D3557;
   --font-sans: Inter, system-ui, sans-serif;
-  --font-serif: Georgia, serif;
+  --font-serif: "Source Serif 4", Georgia, serif;
   --font-mono: Menlo, monospace;
   --radius: 0.75rem;
 
   /* Colours for the math pictures the tutor draws. */
-  --visual-blue: #3B5BDB;
+  --visual-blue: #1D3557;
   --visual-green: #2B8A3E;
   --visual-orange: #E67700;
 
@@ -98,7 +98,7 @@ html, body {
   font-weight: 600;
   margin-top: 1.5em;
   margin-bottom: 0.5em;
-  color: #1f2937;
+  color: var(--foreground);
 }
 
 .rich-message-content h1 { font-size: 1.5em; }
@@ -190,7 +190,7 @@ html, body {
   .rich-message-content h6 {
     margin: 1rem 0 0.5rem 0;
     font-weight: 600;
-    color: #1f2937;
+    color: var(--foreground);
   }
 
   .rich-message-content h1 { font-size: 1.5rem; }
