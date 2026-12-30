@@ -402,6 +402,12 @@ export class MemStorage implements IStorage {
   }
 }
 
+/** Postgres "undefined_table", whether or not drizzle has wrapped the error. */
+export function isMissingTable(error: unknown): boolean {
+  const e = error as { code?: string; cause?: { code?: string } } | undefined;
+  return e?.code === "42P01" || e?.cause?.code === "42P01";
+}
+
 // Database storage implementation  
 export class DatabaseStorage implements IStorage {
   async getUser(id: string): Promise<User | undefined> {
@@ -450,8 +456,9 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
-  // A missing table (db:push not run yet) must not stop the parent email, so
-  // both of these log and carry on; the email then covers about the last day.
+  // A missing table (db:push not run yet) must not stop the parent email: it
+  // then covers about the last day. Any other failure is thrown, so that run is
+  // skipped and the next one still covers everything since the last email.
   async getLastSummaryAt(userId: string): Promise<Date | undefined> {
     const { db } = await import("./db");
     const { eq } = await import("drizzle-orm");
@@ -460,7 +467,8 @@ export class DatabaseStorage implements IStorage {
       const [row] = await db.select().from(parentSummaries).where(eq(parentSummaries.userId, userId));
       return row?.lastSentAt;
     } catch (error) {
-      console.error("Could not read parent_summaries (has db:push been run?):", error);
+      if (!isMissingTable(error)) throw error;
+      console.error("The parent_summaries table does not exist yet. Run db:push.");
       return undefined;
     }
   }
@@ -474,7 +482,9 @@ export class DatabaseStorage implements IStorage {
         .values({ userId, lastSentAt: at })
         .onConflictDoUpdate({ target: parentSummaries.userId, set: { lastSentAt: at } });
     } catch (error) {
-      console.error("Could not update parent_summaries (has db:push been run?):", error);
+      // The email has already gone out. Without the record the next one repeats
+      // some messages, which is better than missing any.
+      if (!isMissingTable(error)) console.error("Could not update parent_summaries:", error);
     }
   }
 

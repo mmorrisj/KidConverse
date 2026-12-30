@@ -13,7 +13,7 @@ vi.mock("nodemailer", () => ({
   },
 }));
 
-import { storage } from "../storage";
+import { isMissingTable, storage } from "../storage";
 import { GmailEmailService } from "./email";
 import { buildSummaryHtml, MAX_MESSAGES_PER_CHAT, plainMessageText } from "./dailySummary";
 import { nextRunAt } from "./scheduler";
@@ -81,6 +81,16 @@ describe("what the parent email covers", () => {
     expect(mail.sent[0].html).toContain("said on day two");
   });
 
+  it("skips a run and loses nothing when the record cannot be read", async () => {
+    await sayAt("2026-12-02T10:00:00Z", "said days ago", true);
+    const read = vi.spyOn(storage, "getLastSummaryAt").mockRejectedValueOnce(new Error("connection lost"));
+    expect(await sendAt("2026-12-05T20:00:00Z")).toBe(false);
+    read.mockRestore();
+    await sendAt("2026-12-06T20:00:00Z");
+    expect(mail.sent).toHaveLength(1);
+    expect(mail.sent[0].html).toContain("said days ago");
+  });
+
   it("falls back to about the last day when there is no record", async () => {
     vi.spyOn(storage, "getLastSummaryAt").mockResolvedValue(undefined);
     await sayAt("2026-12-01T21:00:00Z", "yesterday evening");
@@ -130,5 +140,14 @@ describe("nextRunAt", () => {
   });
   it("stays at 8 PM across a daylight saving change", () => {
     expect(nextRunAt(new Date(2026, 2, 7, 20, 0)).getHours()).toBe(20);
+  });
+});
+
+describe("isMissingTable", () => {
+  it("is true only for Postgres's undefined-table error", () => {
+    expect(isMissingTable({ code: "42P01" })).toBe(true);
+    expect(isMissingTable({ cause: { code: "42P01" } })).toBe(true);
+    expect(isMissingTable({ code: "ECONNREFUSED" })).toBe(false);
+    expect(isMissingTable(undefined)).toBe(false);
   });
 });
