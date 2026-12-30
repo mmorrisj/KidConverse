@@ -8,7 +8,7 @@ import type { Chat, Message, User } from "@shared/schema";
 import { ObjectUploader } from "../ObjectUploader";
 import QuizSelector from "../QuizSelector";
 import type { UploadResult } from "@uppy/core";
-import { ArrowUp, Camera, Image as ImageIcon, Mic, MicOff, ShieldCheck, X } from "lucide-react";
+import { ArrowUp, Camera, Image as ImageIcon, Mic, MicOff, Shapes, ShieldCheck, X } from "lucide-react";
 
 // Extend the Window interface to include speech recognition
 declare global {
@@ -17,6 +17,9 @@ declare global {
     webkitSpeechRecognition: any;
   }
 }
+
+/** What the "Show me a picture" button sends. The tutor decides which picture fits, if any does. */
+export const PICTURE_REQUEST = "Can you show me a picture?";
 
 interface MessageInputProps {
   chatId: string | null;
@@ -185,8 +188,9 @@ export default function MessageInput({ chatId, currentUser, onChatCreated, onStr
   const uploadedImageUrlRef = useRef<string | null>(null);
   uploadedImageUrlRef.current = uploadedImageUrl;
 
-  const handleSubmit = async () => {
-    const messageContent = message.trim();
+  /** Sends what is in the box, or `words` in its place. */
+  const handleSubmit = async (words?: string, chatName?: string) => {
+    const messageContent = (words ?? message).trim();
     if (!messageContent && !uploadedImageUrl) return; // Allow sending just an image
     // The box stays usable during a reply, so Enter can arrive while one is
     // still coming in. Keep the draft; it can be sent afterwards.
@@ -205,7 +209,8 @@ export default function MessageInput({ chatId, currentUser, onChatCreated, onStr
 
     if (!chatId) {
       // Create new chat first
-      const title = !messageContent ? "Homework photo" : messageContent.length > 50 ? messageContent.substring(0, 47) + "..." : messageContent;
+      const name = chatName ?? messageContent;
+      const title = !name ? "Homework photo" : name.length > 50 ? name.substring(0, 47) + "..." : name;
       let newChat: Chat;
       try {
         newChat = await createChatMutation.mutateAsync(title);
@@ -397,6 +402,14 @@ export default function MessageInput({ chatId, currentUser, onChatCreated, onStr
     }
   };
 
+  // A picture needs something to be about: the chat so far, or a question in the box.
+  const canAskForPicture = !!chatId || !!message.trim();
+  const askForPicture = () => {
+    const question = message.trim();
+    // A new chat is named after the question, not the request for a picture.
+    handleSubmit(question ? `${question}\n\n${PICTURE_REQUEST}` : PICTURE_REQUEST, question || undefined);
+  };
+
   const isSubmitting = createChatMutation.isPending || isLoading; // Use isLoading from the sendMessage function
 
   const toolButton =
@@ -469,10 +482,23 @@ export default function MessageInput({ chatId, currentUser, onChatCreated, onStr
             />
 
             <Button
-              onClick={handleSubmit}
+              variant="ghost"
+              onClick={askForPicture}
+              disabled={!canAskForPicture || isSubmitting}
+              title={canAskForPicture ? undefined : "Ask a question first, then I can draw it"}
+              aria-label="Show me a picture"
+              className="h-11 rounded-full px-2 font-medium sm:px-3 text-muted-foreground hover:bg-muted hover:text-foreground"
+            >
+              <Shapes className="!h-5 !w-5 min-[380px]:mr-1.5" />
+              <span className="hidden min-[380px]:inline sm:hidden">Picture</span>
+              <span className="hidden sm:inline">Show me a picture</span>
+            </Button>
+
+            <Button
+              onClick={() => handleSubmit()}
               disabled={!message.trim() && !uploadedImageUrl || isSubmitting}
               aria-label="Send"
-              className="ml-auto h-11 w-11 rounded-full p-0 disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
+              className="ml-auto h-11 w-11 shrink-0 rounded-full p-0 disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
             >
               {isSubmitting ? (
                 <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
