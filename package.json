@@ -5,12 +5,13 @@
   "license": "MIT",
   "scripts": {
     "dev": "NODE_ENV=development tsx server/index.ts",
-    "build": "vite build --outDir dist && esbuild server/index.ts --platform=node --target=node20 --packages=external --bundle --format=esm --define:process.env.NODE_ENV=\\\"production\\\" --outfile=dist/server/index.js",
+    "build": "vite build --outDir dist && esbuild server/index.ts --platform=node --target=node22 --packages=external --bundle --format=esm --define:process.env.NODE_ENV=\\\"production\\\" --outfile=dist/server/index.js",
     "start": "NODE_ENV=production node dist/server/index.js",
     "check": "tsc",
     "eval": "tsx evals/run-evals.ts",
     "db:push": "drizzle-kit push",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@google-cloud/storage": "^7.16.0",
@@ -101,6 +102,7 @@
     "zod-validation-error": "^3.4.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.63.0",
     "@replit/vite-plugin-cartographer": "^0.2.8",
     "@replit/vite-plugin-runtime-error-modal": "^0.0.3",
     "@tailwindcss/typography": "^0.5.15",

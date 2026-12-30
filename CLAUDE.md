@@ -13,9 +13,15 @@ StudyBuddy AI (KidConverse) is a child-safe educational chat application for stu
 npm run dev          # Start development server with hot reload
 npm run check        # Type check with TypeScript
 npm test             # Unit tests (Vitest): shared/, evals/ and client components
+npm run test:e2e     # Browser tests (Playwright, e2e/): starts the app itself on port 5099
 npm run build        # Build production version (client + server)
 npm run start        # Start production server
 ```
+
+### Browser tests and CI
+`e2e/` holds Playwright smoke tests for the main flows (student picker, chat, flashcards, parent overview, profile edit, slide-over menu, no sideways overflow), run at a desktop and a phone width. They start the real app with in-memory storage, `PARENT_PIN=4821` and a placeholder OpenAI key, and fake only the tutor's reply, so they need no database or secrets and cost nothing. Each test registers its own student. First time on a new machine: `npx playwright install chromium`.
+
+`.github/workflows/ci.yml` runs `npm run check`, `npm test`, `npm run build` and the browser tests on every pull request and on pushes to `main`. Evals are not part of CI (they cost API calls).
 
 ### Database Management
 ```bash
