@@ -34,4 +34,31 @@ describe("fibMatches", () => {
     expect(fibMatches("cat", ["", undefined, "dog", "cat"])).toBe(true);
     expect(fibMatches("0", [0])).toBe(true);
   });
+
+  it.each([
+    [",", ","], ["comma", ","], ["a comma", ","], [",", "comma"], [";", ";"], ["Semicolon", ";"], [".", "."], ["?", "?"], ["period", "."],
+    ["'", "’"], ["-", "—"], ["%", "%"], ["quotation marks", '"'],
+  ])("accepts the punctuation answer %s for %s", (typed, key) => {
+    expect(fibMatches(typed, [key], "What punctuation mark belongs in the blank?")).toBe(true);
+  });
+
+  it.each([[";", ","], ["comma", ";"], [",", "."], ["-", ","], [" ", ","]])("refuses the punctuation answer %j for %s", (typed, key) => {
+    expect(fibMatches(typed, [key], "What punctuation mark belongs in the blank?")).toBe(false);
+  });
+
+  it("does not mind hyphens in words, but keeps subtraction", () => {
+    for (const typed of ["xrays", "x rays", "X-Rays"]) expect(fibMatches(typed, ["X-rays"])).toBe(true);
+    expect(fibMatches("well-known", ["well known"])).toBe(true);
+    expect(fibMatches("xy", ["x-y"])).toBe(false);
+    expect(fibMatches("x5", ["x-5"])).toBe(false);
+  });
+
+  it("tells its from it's", () => {
+    expect(fibMatches("it's", ["its"])).toBe(false);
+    expect(fibMatches("its", ["it’s"])).toBe(false);
+    expect(fibMatches("it's", ["it’s"])).toBe(true);
+    expect(fibMatches("newtons laws", ["Newton's laws"])).toBe(true);
+    expect(fibMatches("dogs", ["dog's"], "Write the possessive form of dog")).toBe(false);
+    expect(fibMatches("dog's.", ["dog's"], "Write the possessive form of dog")).toBe(true);
+  });
 });

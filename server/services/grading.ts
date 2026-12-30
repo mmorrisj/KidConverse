@@ -24,6 +24,8 @@ function tidySymbols(value: string): string {
     .replace(/[\u0300-\u0335\u0337\u0339-\u036f]/g, "") // accents, but not the slash in ≠
     .normalize("NFC")
     .toLowerCase()
+    .replace(/[\u2018\u2019\u02bc]/g, "'")
+    .replace(/[\u201c\u201d]/g, '"')
     .replace(/[\u2010-\u2015\u2212]/g, "-") // typographic hyphens, dashes and minus
     .replace(/[×·∙]/g, "*")
     .replace(/÷/g, "/")
@@ -64,18 +66,79 @@ function parseNumber(value: string): Parsed | null {
   return null;
 }
 
+// Punctuation marks as answers ("What mark belongs in the blank?"), by symbol or by name.
+const MARKS: [name: string, ...others: string[]][] = [
+  ["comma", ","],
+  ["semicolon", ";", "semi-colon", "semi colon"],
+  ["colon", ":"],
+  ["period", ".", "full stop"],
+  ["question mark", "?"],
+  ["exclamation point", "!", "exclamation mark"],
+  ["apostrophe", "'"],
+  ["quotation marks", '"', '""', "quotation mark", "quote marks", "quotes"],
+  ["hyphen", "-"],
+  ["dash", "--", "em dash", "en dash"],
+  ["parentheses", "()", "( )"],
+  ["ellipsis", "..."],
+];
+
+function markName(value: string): string | null {
+  const raw = value.trim();
+  if (/^[\u2013\u2014]$/.test(raw)) return "dash";
+  if (raw === "\u2026") return "ellipsis";
+  const text = tidySymbols(raw).replace(/^(?:the|an|a) /, "");
+  return MARKS.find((names) => names.includes(text))?.[0] ?? null;
+}
+
+// Questions where the marks are the point: "its" is then not "it's".
+const MARKS_MATTER = /punctuat|apostrophe|possessive|contraction|hyphen/i;
+// Words that become a different word without their apostrophe, whatever the question.
+const DIFFERENT_WORD = /^(?:its|were|well|wed|ill|id|shell|hell|shed|cant|wont|lets)$/;
+
+/** Text with its punctuation kept, ignoring only capitals, spacing and a leading article. */
+function exactText(value: string): string {
+  return tidySymbols(value).replace(/\s*,\s*/g, ", ").replace(/\s+/g, " ").replace(/^(?:the|an|a) (?=.)/, "");
+}
+
+/** "x-rays" as "x rays" and "xrays". Only between letters of words, so x-y stays a subtraction. */
+function hyphenForms(text: string): string[] {
+  const wordHyphen = /([a-z]{2,})-(?=[a-z])|([a-z])-(?=[a-z]{2,})/g;
+  return [text, text.replace(wordHyphen, "$1$2 "), text.replace(wordHyphen, "$1$2")];
+}
+
+function sameText(response: string, answer: string, question: string): boolean {
+  if (MARKS_MATTER.test(question)) {
+    const typed = exactText(response);
+    const key = exactText(answer);
+    return typed === key || typed.replace(/\.$/, "") === key;
+  }
+  const typed = normalizeText(response);
+  const key = normalizeText(answer);
+  if (!typed || !key) return false;
+  if (typed === key) {
+    return !DIFFERENT_WORD.test(key) || exactText(response).includes("'") === exactText(answer).includes("'");
+  }
+  const keyForms = hyphenForms(key);
+  return hyphenForms(typed).some((form) => keyForms.includes(form));
+}
+
 /** Whether a typed answer matches any acceptable one. `question` decides if the way a number is written matters. */
 export function fibMatches(response: string, acceptable: unknown[], question = ""): boolean {
-  const typed = normalizeText(response);
-  if (!typed) return false;
+  if (!response.trim()) return false;
+  const typedMark = markName(response);
   const typedNumber = parseNumber(response);
   const formMatters = ASKS_FOR_A_FORM.test(question);
 
   return acceptable.some((answer) => {
     if (answer === null || answer === undefined) return false;
-    const key = normalizeText(String(answer));
-    if (!key) return false;
-    if (typed === key) return true;
+    const key = String(answer);
+    if (!key.trim()) return false;
+    if (response.trim() === key.trim()) return true;
+
+    const keyMark = markName(key);
+    // An ordinary keyboard has no dash, so a hyphen will do for one.
+    if (keyMark && (keyMark === typedMark || (keyMark === "dash" && typedMark === "hyphen"))) return true;
+    if (sameText(response, key, question)) return true;
 
     const keyNumber = parseNumber(String(answer));
     if (!typedNumber || !keyNumber) return false;
