@@ -8,6 +8,9 @@ import type { ModerationResult } from "./moderation";
  */
 const MIN_CHECK_CHARS = 150;
 const MODERATION_WINDOW = 10_000; // moderateText reads at most this much
+// The most text one check may release. Smaller than the window, so every
+// released character has been checked, along with some of what came before it.
+const MAX_STEP = 5_000;
 
 /** Index just past the last finished sentence or line, or 0. */
 function lastBoundary(text: string): number {
@@ -26,7 +29,11 @@ export function createReplyGate(
   let verdict: ModerationResult = { flagged: false, categories: [] };
   let checking: Promise<void> | null = null;
 
-  const checkUpTo = async (end: number) => {
+  const checkUpTo = async (target: number) => {
+    while (!stopped && released < target) await checkStep(Math.min(target, released + MAX_STEP));
+  };
+
+  const checkStep = async (end: number) => {
     const result = await moderate(full.slice(Math.max(0, end - MODERATION_WINDOW), end));
     if (result.flagged) {
       verdict = result;
@@ -60,7 +67,7 @@ export function createReplyGate(
     /** Checks and releases whatever is left. Resolves with the verdict on the whole reply. */
     async finish(): Promise<ModerationResult> {
       while (checking) await checking;
-      if (!stopped && released < full.length) await checkUpTo(full.length);
+      await checkUpTo(full.length);
       return verdict;
     },
 

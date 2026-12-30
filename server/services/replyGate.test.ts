@@ -41,6 +41,20 @@ describe("createReplyGate", () => {
     expect(result.verdict.flagged).toBe(true);
   });
 
+  it("checks every part of a very long reply without sentence breaks", async () => {
+    const checked: string[] = [];
+    const shown: string[] = [];
+    const gate = createReplyGate(async (text) => {
+      expect(text.length).toBeLessThanOrEqual(10_000);
+      checked.push(text);
+      return moderate(text);
+    }, (c) => shown.push(c));
+    gate.push("BAD " + "x".repeat(12_000));
+    expect((await gate.finish()).flagged).toBe(true);
+    expect(checked[0]).toContain("BAD");
+    expect(shown).toEqual([]);
+  });
+
   it("releases nothing after it is cancelled", async () => {
     const shown: string[] = [];
     const gate = createReplyGate(moderate, (c) => shown.push(c));
