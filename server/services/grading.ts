@@ -100,9 +100,13 @@ function exactText(value: string): string {
   return tidySymbols(value).replace(/\s*,\s*/g, ", ").replace(/\s+/g, " ").replace(/^(?:the|an|a) (?=.)/, "");
 }
 
-/** "x-rays" as "x rays" and "xrays". Only between letters of words, so x-y stays a subtraction. */
+/**
+ * "x-rays" as "x rays" and "xrays". One side must be a word of four letters or
+ * more and nothing else may look like math, so x-y and xy-z stay subtractions.
+ */
 function hyphenForms(text: string): string[] {
-  const wordHyphen = /([a-z]{2,})-(?=[a-z])|([a-z])-(?=[a-z]{2,})/g;
+  if (/[\d<>=≤≥≠√^*/+()]/.test(text)) return [text];
+  const wordHyphen = /([a-z]{4,})-(?=[a-z])|([a-z]+)-(?=[a-z]{4,})/g;
   return [text, text.replace(wordHyphen, "$1$2 "), text.replace(wordHyphen, "$1$2")];
 }
 

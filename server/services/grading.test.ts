@@ -51,6 +51,8 @@ describe("fibMatches", () => {
     expect(fibMatches("well-known", ["well known"])).toBe(true);
     expect(fibMatches("xy", ["x-y"])).toBe(false);
     expect(fibMatches("x5", ["x-5"])).toBe(false);
+    expect(fibMatches("xyz", ["xy-z"], "Simplify xy minus z")).toBe(false);
+    expect(fibMatches("2 abcd e", ["2abcd-e"])).toBe(false);
   });
 
   it("tells its from it's", () => {
