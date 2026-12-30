@@ -71,6 +71,11 @@ export const insertMessageSchema = createInsertSchema(messages).omit({
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type UpdateUser = z.infer<typeof updateUserSchema>;
 export type User = typeof users.$inferSelect;
+/** A chat's new name, as typed by a grown-up. */
+export const renameChatSchema = z.object({
+  title: z.string().trim().min(1, "Give the chat a name.").max(80, "Use 80 letters or fewer."),
+});
+
 export type InsertChat = z.infer<typeof insertChatSchema>;
 export type Chat = typeof chats.$inferSelect;
 export type InsertMessage = z.infer<typeof insertMessageSchema>;

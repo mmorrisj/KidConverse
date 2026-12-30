@@ -101,6 +101,21 @@ describe("photo store", () => {
     expect(await store.save(store.newUploadPath(), big)).toBe("too-big");
   });
 
+  it("removes a photo, and only a photo", async () => {
+    const where = store.newUploadPath();
+    await store.save(where, PNG);
+    const outside = path.join(dir, "..", `keep-${path.basename(dir)}.txt`);
+    await fs.writeFile(outside, "keep me");
+
+    await store.remove(where);
+    await store.remove(where); // already gone: no error
+    await store.remove(`/objects/uploads/../keep-${path.basename(dir)}.txt`);
+
+    expect(await store.read(where)).toBeNull();
+    expect(await fs.readFile(outside, "utf8")).toBe("keep me");
+    await fs.rm(outside);
+  });
+
   it("has nothing to read where no photo was saved", async () => {
     expect(await store.read(store.newUploadPath())).toBeNull();
     expect(await store.read("/objects/uploads/../../etc/passwd")).toBeNull();

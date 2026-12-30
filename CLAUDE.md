@@ -19,7 +19,7 @@ npm run start        # Start production server
 ```
 
 ### Browser tests and CI
-`e2e/` holds Playwright smoke tests for the main flows (student picker, chat, flashcards, parent overview, profile edit, slide-over menu, no sideways overflow), run at a desktop and a phone width. They start the real app with in-memory storage, `PARENT_PIN=4821` and a placeholder OpenAI key, and fake only the tutor's reply, so they need no database or secrets and cost nothing. Each test registers its own student. First time on a new machine: `npx playwright install chromium`.
+`e2e/` holds Playwright smoke tests for the main flows (student picker, chat and homework photos, chat rename and delete, flashcards, parent overview, profile edit, home-screen install, slide-over menu, no sideways overflow), run at a desktop and a phone width. They start the real app with in-memory storage, `PARENT_PIN=4821` and a placeholder OpenAI key, and fake only the tutor's reply, so they need no database or secrets and cost nothing. Each test registers its own student. First time on a new machine: `npx playwright install chromium`.
 
 `.github/workflows/ci.yml` runs `npm run check`, `npm test`, `npm run build` and the browser tests on every pull request and on pushes to `main`. Evals are not part of CI (they cost API calls).
 
@@ -99,6 +99,7 @@ Schema changes require `npm run db:push` against the running database.
   - `UserSelector`: User account selection/switching; asks "Are you <name>?" before opening an account. `lib/idle.ts` asks again after 30 minutes without taps or typing (`IDLE_LIMIT_MS`). Both are reminders, not locks
   - `pages/edit-profile.tsx` (`/profile`): edit name, grade and parent email via `PATCH /api/users/:id`; email is fixed. When `PARENT_PIN` is set the server requires it for every edit and for registration (`server/parentPin.ts`, 5 wrong tries anywhere locks every PIN check in the household for 15 minutes)
   - `AppShell`: sidebar (brand, New chat, Chat / SOL practice / Flashcards links, recent chats, profile link, Switch User) around the chat, SOL practice, flashcards and profile pages; a slide-over below the `lg` width
+  - `ChatManageDialog`: rename or delete a chat from the "..." menu beside each recent chat. `PATCH` / `DELETE /api/chats/:id` need the parent PIN when one is set (same guard and lockout as profile edits); deleting also removes the chat's messages and photos
   - `pages/parent.tsx` (`/parent`, linked from the student picker): parent progress overview — per kid: weekly activity, weakest/strongest SOL topics from mastery, flashcard deck progress. Gated by the household `PARENT_PIN` via `POST /api/parent/overview` (same guard/lockout as profile edits); opens freely when no PIN is set. Deliberately outside the kid-facing AppShell
   - `pages/flashcards.tsx` (`/flashcards`): deck list with per-user stats, self-graded study sessions (due cards first, then new), and a session summary. Leitner scheduling lives in `server/services/flashcards.ts` behind the `IStorage` abstraction
   - `ChatMessages`: Message display with streaming support

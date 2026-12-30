@@ -61,6 +61,10 @@ export default function ChatPage({ currentUser, onLogout }: ChatPageProps) {
       selectedChatId={selectedChatId}
       onNewChat={handleNewChat}
       onSelectChat={handleSelectChat}
+      onChatDeleted={(chatId) => {
+        // A deleted chat cannot stay open.
+        if (chatId === selectedChatId) setSelectedChatId(null);
+      }}
     >
       <div className="min-h-0 flex-1 overflow-hidden">
         <ChatMessages

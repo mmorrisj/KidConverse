@@ -87,6 +87,12 @@ export function createPhotoStore(dir: string, now: () => number = Date.now) {
       return type ? { bytes, type } : null;
     },
 
+    /** Deletes a stored photo. Quietly does nothing if there is none. */
+    async remove(photoPath: string): Promise<void> {
+      const file = fileFor(photoPath);
+      if (file) await fs.rm(file, { force: true });
+    },
+
     /** The photo as a data URL, which is how it is handed to the tutor's model. */
     async asDataUrl(photoPath: string): Promise<string | null> {
       const photo = await this.read(photoPath);

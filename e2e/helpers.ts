@@ -41,7 +41,12 @@ export const isPhone = (page: Page) => (page.viewportSize()?.width ?? 1280) < 10
 export async function sidebar(page: Page): Promise<Locator> {
   if (!isPhone(page)) return page.locator("aside");
   const drawer = page.getByRole("dialog", { name: "Menu" });
-  if (!(await drawer.isVisible())) await page.getByRole("button", { name: "Open menu" }).click();
-  await expect(drawer).toBeVisible();
+  // A drawer that is sliding shut is still on screen, so go by its state, not by whether it can be seen.
+  const open = page.locator('[role="dialog"][data-state="open"]').filter({ has: page.getByRole("navigation", { name: "Screens" }) });
+  if ((await open.count()) === 0) {
+    await expect(drawer).toBeHidden();
+    await page.getByRole("button", { name: "Open menu" }).click();
+  }
+  await expect(open).toBeVisible();
   return drawer;
 }
