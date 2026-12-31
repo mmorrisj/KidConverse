@@ -162,8 +162,9 @@ function isRequestedUnit(unit: string, question: string): boolean {
   if (howMany.length > 0) return startsWithUnit(howMany[howMany.length - 1], unit);
   const blank = after(/_{2,}(?:blank_{2,})? (?=[a-z])/g);
   if (blank.some((text) => startsWithUnit(text, unit))) return true;
-  // An area is never in plain feet, nor a volume.
-  const finalSentence = asked.split(/[.?!](?:\s|$)/).filter((part) => part.trim()).pop() ?? "";
+  // An area is never in plain feet, nor a volume. A blank on its own after the
+  // question mark is not the sentence that asks.
+  const finalSentence = asked.split(/[.?!](?:\s|$)/).filter((part) => /[a-z]/.test(part.replace(/_+blank_+/g, ""))).pop() ?? "";
   if (/\b(?:area|volume)\b/.test(finalSentence) && UNIT_KINDS[0].includes(unit)) return false;
   const inUnit = after(/\b(?:in|number of) (?=(?:square |cubic )?[a-z])/g);
   if (inUnit.some((text) => startsWithUnit(text, unit))) return true;
