@@ -80,6 +80,31 @@ describe("written SOL answers", () => {
   });
 });
 
+describe("showing the right answer", () => {
+  it("returns the correct answer with the grade so a miss can show it", async () => {
+    const [standard] = await storage.getSolStandards("mathematics", "4");
+    const mcq = await storage.createAssessmentItem({
+      solId: standard.id, itemType: "MCQ", difficulty: "easy", dok: 2, stem: "What is 2 + 2?",
+      payload: { options: ["3", "4", "5", "6"], correct_answer: "B", explanation: "2 + 2 makes 4." },
+    });
+    const wrong = await send("/api/sol/submit-attempt", { itemId: mcq.id, userId, response: "A" });
+    expect(wrong.status).toBe(200);
+    expect(wrong.body).toMatchObject({ is_correct: false, correct_answer: "B" });
+
+    const fib = await storage.createAssessmentItem({
+      solId: standard.id, itemType: "FIB", difficulty: "easy", dok: 2,
+      stem: "How many meters of ribbon are left? __blank__",
+      payload: { correct_answers: ["2 3/4"], explanation: "" },
+    });
+    const miss = await send("/api/sol/submit-attempt", { itemId: fib.id, userId, response: "2 1/4" });
+    expect(miss.body).toMatchObject({ is_correct: false, correct_answer: "2 3/4" });
+
+    // The unit the question names is accepted, not marked wrong.
+    const withUnit = await send("/api/sol/submit-attempt", { itemId: fib.id, userId, response: "2 3/4 meters" });
+    expect(withUnit.body).toMatchObject({ is_correct: true });
+  });
+});
+
 describe("limits and checks", () => {
   it("limits new questions, and refuses an unknown difficulty", async () => {
     const [standard] = await storage.getSolStandards("mathematics", "4");

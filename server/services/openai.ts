@@ -167,7 +167,7 @@ PICTURE LIMITS (a picture outside these limits cannot be drawn, so pick a differ
 - Tape diagram: at most 12 parts per bar; bar labels at most 12 characters; "partLabel" at most 4 characters; "total" at most 12 characters.
 - Coordinate grid: at most 8 points; point labels at most 3 characters.
 - Long division: dividend up to 5 digits and at least the divisor; divisor 2 to 99; throughStep 0 to 5.
-- Timeline: 1 to 6 events, every event year between min and max; labels at most 20 characters; years from -10000 (10000 BC) to 2100.
+- Timeline: 1 to 6 events, every event year between min and max; keep labels short (a label over 40 characters is cut off with an ellipsis); years from -10000 (10000 BC) to 2100.
 - Cycle diagram: 3 to 8 stages, each at most 16 characters; title at most 24 characters.
 - Chain diagram: 2 to 6 items, each at most 16 characters; title at most 24 characters.
 PICTURE RULES:

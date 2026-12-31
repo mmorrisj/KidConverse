@@ -25,6 +25,32 @@ describe("visualSpecSchema", () => {
     expect(ok({ type: "flow_chain", items: ["Cause", "Effect"] })).toBe(true);
   });
 
+  // One long event name must not cost the student the whole picture: labels
+  // are display text, not answers, so they are shortened instead of rejected.
+  // Math pictures stay strict about their labels.
+  it("shortens long timeline labels instead of rejecting the picture", () => {
+    const parse = (label: string) =>
+      visualSpecSchema.safeParse({ type: "timeline", min: 1860, max: 1880, events: [{ year: 1877, label }] });
+
+    const slightlyLong = parse("Federal troops leave the South"); // 30 chars
+    expect(slightlyLong.success).toBe(true);
+    if (slightlyLong.success && slightlyLong.data.type === "timeline") {
+      expect(slightlyLong.data.events[0].label).toBe("Federal troops leave the South");
+    }
+
+    const tooLong = parse("The federal government withdraws the last of its troops from the South");
+    expect(tooLong.success).toBe(true);
+    if (tooLong.success && tooLong.data.type === "timeline") {
+      const label = tooLong.data.events[0].label;
+      expect(label.length).toBeLessThanOrEqual(40);
+      expect(label.endsWith("…")).toBe(true);
+    }
+
+    expect(parse("").success).toBe(false); // empty is still not a label
+    // Number-line labels stay strict: a long one is wrong, not shortened.
+    expect(ok({ type: "number_line", min: 0, max: 5, step: 1, points: [{ value: 2, label: "a very long label" }] })).toBe(false);
+  });
+
   it("rejects out-of-bounds and malformed specs", () => {
     expect(ok({ type: "fraction_bar", numerator: 3, denominator: 0 })).toBe(false);
     expect(ok({ type: "fraction_bar", numerator: 9, denominator: 4 })).toBe(false);
@@ -49,7 +75,6 @@ describe("visualSpecSchema", () => {
     expect(ok({ type: "timeline", min: 1800, max: 1600, events: [{ year: 1700, label: "Event" }] })).toBe(false); // min above max
     expect(ok({ type: "timeline", min: 1600, max: 1800, events: [{ year: 1500, label: "Too early" }] })).toBe(false); // event off the line
     expect(ok({ type: "timeline", min: 1600, max: 1800, events: [] })).toBe(false);
-    expect(ok({ type: "timeline", min: 1600, max: 1800, events: [{ year: 1607, label: "A label that is far too long" }] })).toBe(false);
     expect(ok({ type: "timeline", min: 1600, max: 1800, events: [{ year: 1607.5, label: "Jamestown" }] })).toBe(false);
     expect(ok({ type: "cycle_diagram", stages: ["One", "Two"] })).toBe(false); // too few stages
     expect(ok({ type: "cycle_diagram", stages: ["A really very long stage name", "Two", "Three"] })).toBe(false);
