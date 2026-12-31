@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { exceedsLimit, questionText, standardLimit, tooSimilar } from "./questionQuality";
+import { exceedsLimit, hasControlCharacters, questionText, standardLimit, tooSimilar } from "./questionQuality";
 
 describe("exceedsLimit", () => {
   it("rejects a grade 6 inequality that needs a calculation", () => {
@@ -52,5 +52,17 @@ describe("tooSimilar", () => {
     const a = questionText(stem, { options: ["A) We packed apples, bread, and cheese.", "B) We packed, apples bread and cheese."] });
     const b = questionText(stem, { options: ["A) After dinner, Rosa washed her bicycle.", "B) After, dinner Rosa washed her bicycle."] });
     expect(tooSimilar(a, b)).toBe(false);
+  });
+});
+
+describe("hasControlCharacters", () => {
+  it("finds a null byte or a LaTeX command that lost its backslash, at any depth", () => {
+    expect(hasControlCharacters({ question: "What is 2+2?\u0000" })).toBe(true);
+    expect(hasControlCharacters({ rubric: { score_4: ["ok", "\u0000"] } })).toBe(true);
+    expect(hasControlCharacters(JSON.parse('{"question": "$\\frac{1}{2}$"}'))).toBe(true);
+  });
+
+  it("allows ordinary text, line breaks and correct LaTeX", () => {
+    expect(hasControlCharacters({ question: "Line one\nLine two\t$\\frac{1}{2}$ caf\u00e9 \u2264", dok: 2, units: null })).toBe(false);
   });
 });

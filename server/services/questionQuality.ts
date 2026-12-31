@@ -51,3 +51,14 @@ export function questionText(stem: string, payload: unknown): string {
   const options = (payload as { options?: unknown } | null)?.options;
   return Array.isArray(options) ? `${stem} ${options.join(" ")}` : stem;
 }
+
+/**
+ * Whether the model's JSON decoded to control characters. A null byte cannot be
+ * stored in Postgres, and they usually stand where a math symbol was lost
+ * ("\\frac" with one backslash too few decodes to a form feed and "rac").
+ */
+export function hasControlCharacters(value: unknown): boolean {
+  if (typeof value === "string") return /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(value);
+  if (value && typeof value === "object") return Object.values(value).some(hasControlCharacters);
+  return false;
+}

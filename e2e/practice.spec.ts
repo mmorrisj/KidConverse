@@ -34,6 +34,9 @@ test("a miss shows the right answer, and a set can be ended early", async ({ pag
   await fakePractice(page);
   await openAs(page, await createStudent(request, "Prac"), "/sol-assessment");
   await startTopic(page);
+  // The official wording can give away an answer, so only the short title shows.
+  await expect(page.getByText("Place value to nine digits")).toBeVisible();
+  await expect(page.getByText("The student will")).toBeHidden();
 
   await answer(page, "three");
   await expect(page.getByText("Right answer:").locator("..")).toContainText("four");
