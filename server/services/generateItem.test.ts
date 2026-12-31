@@ -45,6 +45,13 @@ describe("generateAssessmentItem", () => {
     expect(fake.prompts[1]).toContain("beyond the standard");
   });
 
+  it("writes again instead of returning a question that cannot be saved", async () => {
+    fake.items.push(fib("What is \u0000{1}{2}? __blank__", "x > 1"), fib("Fine __blank__", "x > 2"));
+    fake.reviews.push(GOOD);
+    expect((await ask()).question).toBe("Fine __blank__");
+    expect(fake.prompts[1]).toContain("broken characters");
+  });
+
   it("writes again when the review objects", async () => {
     fake.items.push(fib("First __blank__", "x > 1"), fib("Second __blank__", "x > 2"), fib("Third __blank__", "x > 3"));
     fake.reviews.push({ ...GOOD, gives_away_answer: true }, { ...GOOD, beyond_standard: true }, GOOD);

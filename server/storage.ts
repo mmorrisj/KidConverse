@@ -546,7 +546,9 @@ export class DatabaseStorage implements IStorage {
     const { db } = await import("./db");
     const { messages } = await import("@shared/schema");
     
-    const [message] = await db.insert(messages).values(messageData).returning();
+    // Postgres cannot store a null byte, which the AI now and then writes.
+    const content = messageData.content.replace(/\u0000/g, "");
+    const [message] = await db.insert(messages).values({ ...messageData, content }).returning();
     return message;
   }
 

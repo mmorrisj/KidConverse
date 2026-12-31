@@ -15,6 +15,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { AppShell } from "@/components/AppShell";
 import type { User, SolStandard, AssessmentItem, AssessmentAttempt } from "@shared/schema";
+import { solTitle } from "@shared/solTitles";
 
 interface SOLAssessmentProps {
   currentUser: User;
@@ -103,7 +104,6 @@ function QuestionHelp({
   const [isStreaming, setIsStreaming] = useState(false);
   const chatIdRef = useRef<string | null>(null);
 
-  const topic = standardDescription ?? "a quiz question";
 
   const send = async (text: string) => {
     const content = text.trim();
@@ -113,7 +113,7 @@ function QuestionHelp({
     setTurns((prev) => [...prev, { role: "user", content }]);
     try {
       if (!chatIdRef.current) {
-        const title = `Quiz help: ${topic.length > 40 ? `${topic.slice(0, 37)}...` : topic}`;
+        const title = `Quiz help: ${solTitle(item.solId)}`;
         const chatResponse = await apiRequest("POST", "/api/chats", {
           title,
           userId: currentUser.id,
@@ -547,7 +547,7 @@ export default function SOLAssessment({ currentUser, onLogout }: SOLAssessmentPr
         <CardContent>
           <div className="mb-4">
             <p className="mb-2 text-sm text-muted-foreground">
-              {standards.find((s) => s.id === currentItem.solId)?.description ?? `Standard ${currentItem.solId}`}
+              {solTitle(currentItem.solId)}
             </p>
             <QuestionContent content={currentItem.stem} className="text-base leading-relaxed" />
           </div>
@@ -864,7 +864,7 @@ export default function SOLAssessment({ currentUser, onLogout }: SOLAssessmentPr
                             disabled={generateItemMutation.isPending}
                             className="flex w-full flex-col gap-2 rounded-xl border border-border bg-card p-4 text-left transition-colors hover:border-primary disabled:opacity-60"
                           >
-                            <span className="text-sm leading-snug">{standard.description}</span>
+                            <span className="text-[15px] font-medium leading-snug">{solTitle(standard.id)}</span>
                             <span className="flex items-center gap-2">
                               <span className={`rounded-full px-2 py-0.5 text-xs ${badge.className}`}>
                                 {isGenerating ? "Making your question…" : badge.label}

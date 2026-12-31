@@ -2,7 +2,7 @@ import OpenAI from "openai";
 import { fibProblem } from "./fib";
 import { buildAssessmentSystemPrompt } from "./assessmentPrompt";
 import { buildMcq, type McqDraft, type McqItem } from "./mcq";
-import { exceedsLimit, questionText, standardLimit, tooSimilar } from "./questionQuality";
+import { exceedsLimit, hasControlCharacters, questionText, standardLimit, tooSimilar } from "./questionQuality";
 import { voiceGuidance } from "./voice";
 import type { User } from "@shared/schema";
 
@@ -494,6 +494,10 @@ export async function generateAssessmentItem(params: {
     }
 
     let item = JSON.parse(raw);
+    if (hasControlCharacters(item)) {
+      lastError = "it had broken characters; write LaTeX backslashes as \\\\ in the JSON";
+      continue;
+    }
     let answers: string[] = [];
 
     if (itemType === "MCQ") {
@@ -607,7 +611,8 @@ Provide a score from 1-4 and brief, encouraging feedback with specific suggestio
   const parsed = JSON.parse(raw) as { score: number; feedback: string };
   return {
     score: parsed.score,
-    feedback: parsed.feedback,
+    // Postgres cannot store a null byte.
+    feedback: parsed.feedback.replace(/\u0000/g, ""),
     isCorrect: parsed.score >= 3,
   };
 }
