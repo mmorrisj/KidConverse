@@ -21,6 +21,7 @@ import { listDecksWithStats, getSessionCards, recordReview } from "./services/fl
 import { fibMatches } from "./services/grading";
 import { checkRateLimit } from "./rateLimit";
 import { fibProblem } from "./services/fib";
+import { questionText, standardLimit, tooSimilar } from "./services/questionQuality";
 import OpenAI from "openai";
 import { insertChatSchema, insertMessageSchema, insertUserSchema, renameChatSchema, updateUserSchema } from "@shared/schema";
 import { z } from "zod";
@@ -757,27 +758,43 @@ Format your response as a complete question that I can ask directly to the stude
       // type, difficulty and grade that THIS student hasn't attempted yet.
       // Saves an OpenAI call and makes popular topics instant; a student
       // never sees the same question twice because attempts filter the bank.
+      // One much like a question they already answered is kept as a spare.
+      let spare: ReturnType<typeof forStudent> | undefined;
+      let avoid: string[] = [];
       try {
         const wantDifficulty = difficulty || 'medium';
-        const banked = (await orm.AssessmentItem.findBySolId(standardId)).filter((item) => {
+        const written = (await orm.AssessmentItem.findBySolId(standardId)).filter((item) => item.itemType === itemType);
+        const banked = written.filter((item) => {
           const payload = item.payload as any;
           return (
-            item.itemType === itemType &&
             item.difficulty === wantDifficulty &&
             payload?.userGrade === user.grade &&
+            payload?.reviewed !== false &&
+            // Questions saved before a standard had a stated limit may go past it.
+            (!standardLimit(standardId) || payload?.reviewed === true) &&
             // Questions from before the options were shuffled nearly all have A as the answer.
             (itemType !== 'MCQ' || (payload?.verified === true && payload?.shuffled === true)) &&
             (itemType !== 'FIB' || !fibProblem({ question: item.stem, correct_answers: payload?.correct_answers ?? [payload?.correct_answer] }))
           );
         });
-        if (banked.length > 0) {
+        if (written.length > 0) {
+          const textOf = (item: (typeof written)[number]) => questionText(item.stem, item.payload);
+          const pick = (items: typeof written) => items[Math.floor(Math.random() * items.length)];
           const attempted = new Set(
             (await storage.getAssessmentAttemptsByUser(userId)).map((a) => a.itemId),
           );
+          const answered = written.filter((item) => attempted.has(item.id)).map(textOf);
           const unseen = banked.filter((item) => !attempted.has(item.id));
-          if (unseen.length > 0) {
-            return res.json(forStudent(unseen[Math.floor(Math.random() * unseen.length)]));
+          const different = unseen.filter((item) => !answered.some((text) => tooSimilar(textOf(item), text)));
+          if (different.length > 0) {
+            return res.json(forStudent(pick(different)));
           }
+          if (unseen.length > 0) spare = forStudent(pick(unseen));
+
+          avoid = [...written]
+            .sort((a, b) => Number(b.createdAt ?? 0) - Number(a.createdAt ?? 0))
+            .slice(0, 8)
+            .map(textOf);
         }
       } catch (bankError) {
         console.error("Question bank lookup failed (generating fresh):", bankError);
@@ -786,6 +803,7 @@ Format your response as a complete question that I can ask directly to the stude
       // Only new questions cost an AI call, so banked ones are not limited.
       const rate = checkRateLimit(user.id);
       if (!rate.allowed) {
+        if (spare) return res.json(spare);
         return res.status(429).json({ message: rate.reason });
       }
 
@@ -798,9 +816,11 @@ Format your response as a complete question that I can ask directly to the stude
           itemType: itemType as 'MCQ' | 'FIB' | 'CR',
           difficulty: difficulty || 'medium',
           grade: user.grade,
+          avoid,
         });
       } catch (genError) {
         console.error("Assessment item generation failed:", genError);
+        if (spare) return res.json(spare);
         return res.status(502).json({
           message: "I couldn't create a good question just now. Please try again!"
         });
