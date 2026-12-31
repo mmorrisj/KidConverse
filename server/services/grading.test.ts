@@ -30,6 +30,27 @@ describe("fibMatches", () => {
     expect(fibMatches("Seven", ["seven"], "Write 7 in word form: __blank__")).toBe(true);
   });
 
+  it("accepts a number followed by the unit the question names", () => {
+    const ribbon = "You cut 1 1/4 meters from 4 meters of ribbon. How many meters of ribbon are left?";
+    expect(fibMatches("2 3/4 meters", ["2 3/4"], ribbon)).toBe(true);
+    expect(fibMatches("2.75 meters", ["2 3/4"], ribbon)).toBe(true);
+    expect(fibMatches("2 3/4 meter", ["2 3/4"], ribbon)).toBe(true); // singular of a unit the question has
+    expect(fibMatches("2 3/4", ["2 3/4"], ribbon)).toBe(true);
+    expect(fibMatches("16 square feet", ["16"], "What is the area in square feet?")).toBe(true);
+    expect(fibMatches("3 cups", ["3"], "How many cups of flour does the recipe need?")).toBe(true);
+    expect(fibMatches("72 degrees", ["72"], "What is the measure of the angle in degrees?")).toBe(true);
+  });
+
+  it("still refuses wrong numbers and units the question never mentions", () => {
+    const ribbon = "How many meters of ribbon are left?";
+    expect(fibMatches("2 1/4 meters", ["2 3/4"], ribbon)).toBe(false);
+    expect(fibMatches("2 3/4 bananas", ["2 3/4"], ribbon)).toBe(false);
+    expect(fibMatches("2 3/4 meters", ["2 3/4"])).toBe(false); // no question to name the unit
+    expect(fibMatches("meters", ["2 3/4"], ribbon)).toBe(false);
+    // A word key is never treated as a number with a unit.
+    expect(fibMatches("evaporation meters", ["evaporation"], "How many meters?")).toBe(false);
+  });
+
   it("checks every acceptable answer and ignores empty ones", () => {
     expect(fibMatches("cat", ["", undefined, "dog", "cat"])).toBe(true);
     expect(fibMatches("0", [0])).toBe(true);

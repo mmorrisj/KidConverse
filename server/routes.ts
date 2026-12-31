@@ -925,12 +925,23 @@ Format your response as a complete question that I can ask directly to the stude
         feedback: feedback
       });
 
+      // The right answer travels with the grade so a miss can show it: the
+      // option letter for MCQ, the expected text for FIB. A written answer
+      // has no single right answer, so CR sends none.
+      const correctAnswer =
+        item.itemType === "MCQ"
+          ? (payload.correct_answer ?? null)
+          : item.itemType === "FIB"
+            ? ((payload.correct_answers ?? [payload.correct_answer])[0] ?? null)
+            : null;
+
       res.json({
         id: attempt.id,
         is_correct: isCorrect,
         score: score,
         max_score: maxScore,
         feedback: feedback,
+        correct_answer: correctAnswer,
         explanation: (item.payload as any).explanation
       });
     } catch (error) {

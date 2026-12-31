@@ -499,6 +499,13 @@ export default function SOLAssessment({ currentUser, onLogout }: SOLAssessmentPr
 
     const payload = currentItem.payload as any;
 
+    // An MCQ answer is stored as a letter; the student should read the
+    // option's words, not "A". FIB and CR answers are already words.
+    const answerText = (answer: string) =>
+      currentItem.itemType === "MCQ"
+        ? (payload.options?.[answer.charCodeAt(0) - 65] ?? answer)
+        : answer;
+
     return (
       <Card className="mb-6">
         <CardHeader>
@@ -600,8 +607,20 @@ export default function SOLAssessment({ currentUser, onLogout }: SOLAssessmentPr
                 </Badge>
               </div>
               
-              <div>
-                <p><strong>Your Answer:</strong> {userResponse}</p>
+              <div className="space-y-1.5">
+                <div className="flex gap-1.5">
+                  <strong className="shrink-0">Your answer:</strong>
+                  <QuestionContent content={answerText(userResponse)} className="rich-compact flex-1" />
+                </div>
+                {!attemptResult.is_correct && attemptResult.correct_answer && (
+                  <div className="flex gap-1.5">
+                    <strong className="shrink-0">Right answer:</strong>
+                    <QuestionContent
+                      content={answerText(attemptResult.correct_answer)}
+                      className="rich-compact flex-1"
+                    />
+                  </div>
+                )}
                 <p><strong>Score:</strong> {attemptResult.score}/{attemptResult.max_score}</p>
               </div>
 

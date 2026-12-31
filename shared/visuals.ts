@@ -77,12 +77,25 @@ const longDivisionSchema = z.object({
 // talk to stay out; K-8 history lives well inside this range.
 const timelineYear = z.number().int().min(-10000).max(2100);
 
+// Event names are display text, not answers, and the model regularly overruns
+// a tight cap however firmly the prompt states it. One long label must not
+// cost the student the whole picture, so an overlong one is shortened instead
+// of rejected. Math-picture labels stay strict.
+const TIMELINE_LABEL_MAX = 40;
+const timelineLabel = z
+  .string()
+  .min(1)
+  .max(200)
+  .transform((label) =>
+    label.length <= TIMELINE_LABEL_MAX ? label : `${label.slice(0, TIMELINE_LABEL_MAX - 1).trimEnd()}…`,
+  );
+
 const timelineSchema = z.object({
   type: z.literal("timeline"),
   min: timelineYear,
   max: timelineYear,
   events: z
-    .array(z.object({ year: timelineYear, label: z.string().min(1).max(20) }))
+    .array(z.object({ year: timelineYear, label: timelineLabel }))
     .min(1)
     .max(6),
 });

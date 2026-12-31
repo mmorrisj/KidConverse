@@ -126,11 +126,28 @@ function sameText(response: string, answer: string, question: string): boolean {
   return hyphenForms(typed).some((form) => keyForms.includes(form));
 }
 
+/**
+ * "2 3/4 meters" when the question asks "how many meters": naming the unit is
+ * right, not wrong. Returns the number with the unit removed, but only when
+ * the trailing words (one or two, give or take a plural "s") appear in the
+ * question itself — "2 3/4 bananas" for a ribbon question still fails.
+ */
+function withoutQuestionUnit(response: string, question: string): string | null {
+  if (!question) return null;
+  const match = tidySymbols(response).match(/^(.*[\d/])\s+([a-z]+(?:\s[a-z]+)?)\.?$/);
+  if (!match) return null;
+  const unit = match[2];
+  const variants = [unit, unit.endsWith("s") ? unit.slice(0, -1) : `${unit}s`];
+  const asked = tidySymbols(question);
+  return variants.some((v) => new RegExp(`\\b${v}\\b`).test(asked)) ? match[1].trim() : null;
+}
+
 /** Whether a typed answer matches any acceptable one. `question` decides if the way a number is written matters. */
 export function fibMatches(response: string, acceptable: unknown[], question = ""): boolean {
   if (!response.trim()) return false;
   const typedMark = markName(response);
-  const typedNumber = parseNumber(response);
+  const unitless = withoutQuestionUnit(response, question);
+  const typedNumber = parseNumber(response) ?? (unitless === null ? null : parseNumber(unitless));
   const formMatters = ASKS_FOR_A_FORM.test(question);
 
   return acceptable.some((answer) => {
