@@ -282,6 +282,9 @@ export default function SOLAssessment({ currentUser, onLogout }: SOLAssessmentPr
   const [selectedItemType, setSelectedItemType] = useState<ItemType>("MCQ");
   const [selectedDifficulty, setSelectedDifficulty] = useState<string>("medium");
   const [numberOfQuestions, setNumberOfQuestions] = useState<number>(5);
+  // A missed question is retried on its own, whatever set size is chosen.
+  const [isReview, setIsReview] = useState(false);
+  const setSize = isReview ? 1 : numberOfQuestions;
   const [showOptions, setShowOptions] = useState(false);
   const [currentItem, setCurrentItem] = useState<AssessmentItem | null>(null);
   const [userResponse, setUserResponse] = useState<string>("");
@@ -333,7 +336,7 @@ export default function SOLAssessment({ currentUser, onLogout }: SOLAssessmentPr
     setQuestionQueue([]);
     setCurrentQuestionIndex(0);
     setCompletedAttempts([]);
-    setNumberOfQuestions(1);
+    setIsReview(true);
     setCurrentItem(reviewQueue[0].item);
     setStartTime(new Date());
     setUserResponse("");
@@ -414,6 +417,7 @@ export default function SOLAssessment({ currentUser, onLogout }: SOLAssessmentPr
   const handlePickTopic = (standardId: string) => {
     if (generateItemMutation.isPending) return;
     setSelectedStandard(standardId);
+    setIsReview(false);
 
     // Reset state for new question set
     setQuestionQueue([]);
@@ -453,7 +457,7 @@ export default function SOLAssessment({ currentUser, onLogout }: SOLAssessmentPr
   const handleNewQuestion = () => {
     const nextIndex = currentQuestionIndex + 1;
     
-    if (nextIndex < numberOfQuestions && nextIndex < questionQueue.length) {
+    if (nextIndex < setSize && nextIndex < questionQueue.length) {
       // Show next question from queue
       setCurrentQuestionIndex(nextIndex);
       setCurrentItem(questionQueue[nextIndex]);
@@ -461,17 +465,17 @@ export default function SOLAssessment({ currentUser, onLogout }: SOLAssessmentPr
       setShowResults(false);
       setAttemptResult(null);
       setStartTime(new Date());
-    } else if (nextIndex < numberOfQuestions) {
-      // Generate next question
-      setCurrentQuestionIndex(nextIndex);
-      generateItemMutation.mutate({
-        standardId: selectedStandard,
-        itemType: selectedItemType,
-        difficulty: selectedDifficulty,
-      });
-      setUserResponse("");
-      setShowResults(false);
-      setAttemptResult(null);
+    } else if (nextIndex < setSize) {
+      // Generate next question. The graded one stays on screen until it is
+      // ready (onSuccess clears it), so it never looks unanswered again.
+      generateItemMutation.mutate(
+        {
+          standardId: selectedStandard,
+          itemType: selectedItemType,
+          difficulty: selectedDifficulty,
+        },
+        { onSuccess: () => setCurrentQuestionIndex(nextIndex) },
+      );
     } else {
       // Completed all questions - show summary or reset
       if (completedAttempts.length > 1) {
@@ -494,6 +498,17 @@ export default function SOLAssessment({ currentUser, onLogout }: SOLAssessmentPr
     }
   };
 
+  // Leave a set early. Two or more graded questions still get their summary.
+  const handleEndSet = () => {
+    setCurrentItem(null);
+    setUserResponse("");
+    setShowResults(false);
+    setAttemptResult(null);
+    setStartTime(null);
+    setQuestionQueue([]);
+    setCurrentQuestionIndex(0);
+  };
+
   const renderQuestionContent = () => {
     if (!currentItem) return null;
 
@@ -512,17 +527,15 @@ export default function SOLAssessment({ currentUser, onLogout }: SOLAssessmentPr
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <CardTitle className="font-serif text-lg">Question</CardTitle>
-              {numberOfQuestions > 1 && (
+              {setSize > 1 && (
                 <Badge variant="secondary">
-                  {currentQuestionIndex + 1} of {numberOfQuestions}
+                  {currentQuestionIndex + 1} of {setSize}
                 </Badge>
               )}
             </div>
-            <div className="flex gap-2">
-              <Badge variant="outline">{currentItem.itemType}</Badge>
-              <Badge variant="outline">{currentItem.difficulty}</Badge>
-              <Badge variant="outline">DOK {currentItem.dok}</Badge>
-            </div>
+            <Button variant="ghost" size="sm" onClick={handleEndSet} disabled={generateItemMutation.isPending || submitResponseMutation.isPending}>
+              End practice
+            </Button>
           </div>
         </CardHeader>
         <CardContent>
@@ -631,9 +644,11 @@ export default function SOLAssessment({ currentUser, onLogout }: SOLAssessmentPr
               )}
 
               <div className="flex gap-2">
-                {currentQuestionIndex + 1 < numberOfQuestions ? (
-                  <Button onClick={handleNewQuestion} className="flex-1">
-                    Next Question ({currentQuestionIndex + 2} of {numberOfQuestions})
+                {currentQuestionIndex + 1 < setSize ? (
+                  <Button onClick={handleNewQuestion} disabled={generateItemMutation.isPending} className="flex-1">
+                    {generateItemMutation.isPending
+                      ? "Making your next question…"
+                      : `Next Question (${currentQuestionIndex + 2} of ${setSize})`}
                   </Button>
                 ) : (
                   <Button onClick={handleNewQuestion} variant="outline" className="flex-1">

@@ -84,4 +84,10 @@ describe("fibMatches", () => {
     expect(fibMatches("dogs", ["dog's"], "Write the possessive form of dog")).toBe(false);
     expect(fibMatches("dog's.", ["dog's"], "Write the possessive form of dog")).toBe(true);
   });
+
+  it("accepts the unit when the question insists on a fraction", () => {
+    const question = "Write the amount as a fraction of a cup: __blank__";
+    expect(fibMatches("1/2 cup", ["1/2"], question)).toBe(true);
+    expect(fibMatches("0.5 cup", ["1/2"], question)).toBe(false);
+  });
 });
