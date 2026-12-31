@@ -128,6 +128,15 @@ const SECTIONS: { title: string; specs: unknown[] }[] = [
         ],
       },
       { type: "timeline", min: 1900, max: 2000, events: [{ year: 1969, label: "Moon landing" }] },
+      {
+        type: "timeline", min: 1960, max: 1975,
+        events: [
+          { year: 1969, label: "Apollo 11 launches" },
+          { year: 1969, label: "Eagle lands" },
+          { year: 1969, label: "First moonwalk" },
+          { year: 1969, label: "Splashdown" },
+        ],
+      },
     ],
   },
   {

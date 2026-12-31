@@ -187,6 +187,51 @@ describe("Timeline", () => {
     }
   });
 
+  const RECONSTRUCTION: TimelineSpec = {
+    type: "timeline",
+    min: 1860,
+    max: 1880,
+    events: [
+      { year: 1865, label: "13th Amendment" },
+      { year: 1868, label: "14th Amendment" },
+      { year: 1870, label: "15th Amendment" },
+      { year: 1877, label: "Compromise of 1877" },
+    ],
+  };
+  const APOLLO: TimelineSpec = {
+    type: "timeline",
+    min: 1960,
+    max: 1975,
+    events: ["Apollo 11 launches", "Eagle lands", "First moonwalk", "Splashdown"].map((label) => ({ year: 1969, label })),
+  };
+
+  it("never runs a connecting line through a label", () => {
+    for (const spec of [RECONSTRUCTION, APOLLO]) {
+      const html = renderToStaticMarkup(<Timeline spec={spec} />);
+      const num = (attrs: string, name: string) => Number(new RegExp(` ${name}="([-\\d.]+)"`).exec(attrs)![1]);
+      const lines = [...html.matchAll(/<line([^>]*data-connector="true"[^>]*)>/g)].map((m) => m[1]);
+      const labels = [...html.matchAll(/<text([^>]*data-name="true"[^>]*)>([^<]*)<\/text>/g)];
+      expect(lines.length).toBeGreaterThan(0);
+      expect(labels).toHaveLength(4);
+      for (const line of lines) {
+        const [px, bottom, top] = [num(line, "x1"), num(line, "y1"), num(line, "y2")];
+        expect(top).toBeLessThan(bottom);
+        for (const [, attrs, label] of labels) {
+          const beside = Math.abs(num(attrs, "x") - px) >= (label.length * 7) / 2;
+          const y = num(attrs, "y");
+          expect(beside || top >= y || bottom <= y - 10, `${label} at ${px}`).toBe(true);
+        }
+      }
+    }
+  });
+
+  it("shows a year shared by four events once, with one dot", () => {
+    const html = renderToStaticMarkup(<Timeline spec={APOLLO} />);
+    expect(texts(html).filter((x) => x === "1969")).toHaveLength(1);
+    expect(count(html, 'data-event="true"')).toBe(1);
+    expect(texts(html)).toContain("Splashdown");
+  });
+
   it("does not repeat an endpoint year that an event already shows", () => {
     const spec: TimelineSpec = {
       type: "timeline",
