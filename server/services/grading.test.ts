@@ -118,4 +118,12 @@ describe("fibMatches", () => {
     expect(fibMatches("1/2 cup", ["1/2"], question)).toBe(true);
     expect(fibMatches("0.5 cup", ["1/2"], question)).toBe(false);
   });
+
+  it("still sees that an area is asked for when the blank follows the question", () => {
+    const question =
+      "A garden has a base of $13$ meters and a perpendicular height of $8$ meters. What is the garden\u2019s area in square meters? __blank__";
+    expect(fibMatches("104 meters", ["104"], question)).toBe(false);
+    expect(fibMatches("104 square meters", ["104"], question)).toBe(true);
+    expect(fibMatches("104", ["104"], question)).toBe(true);
+  });
 });
