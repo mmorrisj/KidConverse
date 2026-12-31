@@ -134,3 +134,34 @@ describe("limits and checks", () => {
     expect(await send("/api/nope", {})).toEqual({ status: 404, body: { message: "Not found" } });
   });
 });
+
+describe("keeping answers back until they are graded", () => {
+  it("sends a new, reused or review question without its answer", async () => {
+    const [standard] = await storage.getSolStandards("science", "4");
+    const secret = /correct_answer|explanation|rubric|SECRET/;
+
+    const fresh = await send("/api/sol/generate-item", { standardId: standard.id, itemType: "FIB", difficulty: "easy", userId });
+    expect(fresh.status).toBe(200);
+    expect(fresh.body.stem).toBe("Q");
+    expect(JSON.stringify(fresh.body)).not.toMatch(secret);
+    expect((await storage.getAssessmentItem(fresh.body.id))?.payload).toMatchObject({ correct_answers: ["1"] });
+
+    const banked = await storage.createAssessmentItem({
+      solId: standard.id, itemType: "MCQ", difficulty: "easy", dok: 2, stem: "Banked",
+      payload: { options: ["a", "b", "c", "d"], correct_answer: "B", explanation: "SECRET", verified: true, shuffled: true, userGrade: "4" },
+    });
+    const reused = await send("/api/sol/generate-item", { standardId: standard.id, itemType: "MCQ", difficulty: "easy", userId });
+    expect(reused.body).toMatchObject({ id: banked.id, payload: { options: ["a", "b", "c", "d"] } });
+    expect(JSON.stringify(reused.body)).not.toMatch(secret);
+
+    await send("/api/sol/submit-attempt", { itemId: banked.id, userId, response: "A" });
+    const [attempt] = await storage.getAssessmentAttemptsByUser(userId);
+    attempt.createdAt = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000);
+    const attempts = vi.spyOn(storage, "getAssessmentAttemptsByUser").mockResolvedValue([attempt]);
+    const queue = await (await fetch(`${base}/api/sol/review-queue/${userId}`)).json();
+    attempts.mockRestore();
+    expect(queue).toHaveLength(1);
+    expect(queue[0].item).toMatchObject({ id: banked.id, stem: "Banked" });
+    expect(JSON.stringify(queue)).not.toMatch(secret);
+  });
+});

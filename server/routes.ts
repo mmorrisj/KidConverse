@@ -51,6 +51,12 @@ function passesParentPin(req: Request, res: Response): boolean {
 /** Stands in for the words when a student sends a photo with nothing typed. */
 const PHOTO_ONLY_MESSAGE = "Can you help me with this?";
 
+/** A question as the student may see it: the answer, explanation and rubric stay on the server until it is graded. */
+function forStudent<T extends { payload: unknown }>(item: T): T {
+  const { options, units } = (item.payload ?? {}) as { options?: string[]; units?: string };
+  return { ...item, payload: { options, units } };
+}
+
 export async function registerRoutes(app: Express): Promise<Server> {
   // Health check
   app.get("/health", (req, res) => {
@@ -768,7 +774,7 @@ Format your response as a complete question that I can ask directly to the stude
           );
           const unseen = banked.filter((item) => !attempted.has(item.id));
           if (unseen.length > 0) {
-            return res.json(unseen[Math.floor(Math.random() * unseen.length)]);
+            return res.json(forStudent(unseen[Math.floor(Math.random() * unseen.length)]));
           }
         }
       } catch (bankError) {
@@ -815,7 +821,7 @@ Format your response as a complete question that I can ask directly to the stude
         }
       });
 
-      res.json(assessmentItem);
+      res.json(forStudent(assessmentItem));
     } catch (error) {
       console.error("Error generating assessment item:", error);
       res.status(500).json({ 
@@ -981,7 +987,7 @@ Format your response as a complete question that I can ask directly to the stude
       for (const attempt of due) {
         const item = await storage.getAssessmentItem(attempt.itemId);
         if (item) {
-          queue.push({ item, lastAttemptAt: attempt.createdAt, solId: attempt.solId });
+          queue.push({ item: forStudent(item), lastAttemptAt: attempt.createdAt, solId: attempt.solId });
         }
       }
 

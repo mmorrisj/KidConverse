@@ -160,6 +160,8 @@ export function fibMatches(response: string, acceptable: unknown[], question = "
     // An ordinary keyboard has no dash, so a hyphen will do for one.
     if (keyMark && (keyMark === typedMark || (keyMark === "dash" && typedMark === "hyphen"))) return true;
     if (sameText(response, key, question)) return true;
+    // Also as text, so "1/2 cup" is right even when only the fraction form will do.
+    if (unitless !== null && sameText(unitless, key, question)) return true;
 
     const keyNumber = parseNumber(String(answer));
     if (!typedNumber || !keyNumber) return false;
