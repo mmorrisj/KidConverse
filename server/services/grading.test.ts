@@ -51,6 +51,34 @@ describe("fibMatches", () => {
     expect(fibMatches("evaporation meters", ["evaporation"], "How many meters?")).toBe(false);
   });
 
+  it.each([
+    ["200 meters", "200", "A rope is 2 meters long. How many centimeters long is it?"],
+    ["16 feet", "16", "What is the area in square feet?"],
+    ["12 feet", "12", "A rug is 3 feet by 4 feet. What is its area?"],
+    ["24 feet", "24", "A cube-shaped box is measured in feet. What is its volume?"],
+    ["60 miles", "60", "How many miles per hour did the car travel?"],
+    ["3 feet", "3", "A board is 36 inches, or 3 feet. How many yards is 9 feet?"],
+    ["90 minutes", "90", "A film lasts 1 hour and 30 minutes. How long is it?"],
+  ])("refuses %s (key %s), the wrong unit for: %s", (typed, key, question) => {
+    expect(fibMatches(typed, [key], question)).toBe(false);
+  });
+
+  it.each([
+    ["200 centimeters", "200", "A rope is 2 meters long. How many centimeters long is it?"],
+    ["36 inches", "36", "How many inches are in 3 feet?"],
+    ["1 inch", "1", "How many inches of rain fell?"],
+    ["60 miles per hour", "60", "How many miles per hour did the car travel?"],
+    ["5 more meters", "5 more meters", "How many more meters does she need?"],
+    ["5 meters", "5", "How many more meters does she need?"],
+    ["2 3/4 meters", "2 3/4", "You cut 1 1/4 meters from 4 meters of ribbon. How much ribbon is left?"],
+    ["200 centimeters", "200", "A rope is 2 meters long. Write its length in centimeters."],
+    ["200 centimeters", "200", "A 2 meter rope is ___ centimeters long."],
+    ["4 feet", "4", "A rug has an area of 12 square feet and is 3 feet wide. What is its length in feet?"],
+    ["8 apples", "8", "Sam has 5 apples and buys 3 more. What is the total?"],
+  ])("accepts %s (key %s), the right unit for: %s", (typed, key, question) => {
+    expect(fibMatches(typed, [key], question)).toBe(true);
+  });
+
   it("checks every acceptable answer and ignores empty ones", () => {
     expect(fibMatches("cat", ["", undefined, "dog", "cat"])).toBe(true);
     expect(fibMatches("0", [0])).toBe(true);
