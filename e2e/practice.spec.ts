@@ -44,7 +44,7 @@ test("a miss shows the right answer, and a set can be ended early", async ({ pag
   await expect(page.getByText("Right answer:")).toBeHidden();
 
   await page.getByRole("button", { name: "End practice" }).click();
-  await expect(page.getByText("How you did")).toBeVisible();
+  await expect(page.getByText("How you did")).toBeInViewport();
   await expect(page.getByText("50%")).toBeVisible();
 });
 

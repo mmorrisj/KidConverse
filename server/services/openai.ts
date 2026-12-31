@@ -2,6 +2,7 @@ import OpenAI from "openai";
 import { fibProblem } from "./fib";
 import { buildAssessmentSystemPrompt } from "./assessmentPrompt";
 import { buildMcq, type McqDraft, type McqItem } from "./mcq";
+import { exceedsLimit, questionText, standardLimit, tooSimilar } from "./questionQuality";
 import { voiceGuidance } from "./voice";
 import type { User } from "@shared/schema";
 
@@ -385,6 +386,65 @@ async function verifyMcqAnswer(item: McqItem): Promise<boolean> {
   return parsed.answer === item.correct_answer;
 }
 
+/**
+ * A second look by the utility model at things code cannot judge. Returns the
+ * objection, null when there is none, or undefined when the check could not be made.
+ */
+async function reviewQuestion(
+  item: McqItem | FibItem | CrItem,
+  about: { description: string; grade: string; limit?: string },
+): Promise<string | null | undefined> {
+  const answer =
+    "options" in item
+      ? `${item.options.join("\n")}\nCorrect: ${item.correct_answer}`
+      : "correct_answers" in item
+        ? `Correct: ${item.correct_answers.join(" or ")}`
+        : `Sample answer: ${item.sample_answer}`;
+  try {
+    const completion = await openai.chat.completions.create(
+      {
+        model: UTILITY_MODEL,
+        messages: [
+          {
+            role: "system",
+            content: `You review practice questions for Grade ${about.grade} students. The standard: ${about.description}${about.limit ? `\nLimit: ${about.limit}` : ""}
+
+Flag only clear problems:
+- gives_away_answer: the question's own wording states the answer, so a student could copy it without knowing the topic. A reading passage holding the evidence, or a word problem holding its numbers, is fine.
+- beyond_standard: answering needs a skill the standard${about.limit ? " or its limit" : ""} does not include, such as two steps where it says one. A challenging question within the standard is fine.`,
+          },
+          { role: "user", content: `${item.question}\n\n${answer}` },
+        ],
+        response_format: {
+          type: "json_schema",
+          json_schema: {
+            name: "question_review",
+            strict: true,
+            schema: {
+              type: "object",
+              additionalProperties: false,
+              properties: { gives_away_answer: { type: "boolean" }, beyond_standard: { type: "boolean" } },
+              required: ["gives_away_answer", "beyond_standard"],
+            },
+          },
+        },
+        max_completion_tokens: MAX_COMPLETION_TOKENS,
+      },
+      // A student is waiting, and the question can be used without this check.
+      { timeout: 15_000, maxRetries: 0 },
+    );
+    const review = JSON.parse(completion.choices[0]?.message?.content || "null");
+    if (!review) return undefined;
+    if (review.gives_away_answer) return "the question gives away its own answer";
+    if (review.beyond_standard) return "it needs a skill beyond the standard";
+    return null;
+  } catch (error) {
+    console.error("Question review unavailable:", error);
+    return undefined;
+  }
+}
+
+/** `reviewed` is false for a question used without passing every check; it is not kept for other students. */
 export async function generateAssessmentItem(params: {
   standardId: string;
   subject: string;
@@ -392,20 +452,29 @@ export async function generateAssessmentItem(params: {
   itemType: "MCQ" | "FIB" | "CR";
   difficulty: string;
   grade: string;
-}): Promise<McqItem | FibItem | CrItem> {
-  const { itemType, description } = params;
+  avoid?: string[];
+}): Promise<(McqItem | FibItem | CrItem) & { reviewed: boolean }> {
+  const { standardId, itemType, description, grade, avoid = [] } = params;
+  const limit = standardLimit(standardId);
 
-  const systemPrompt = buildAssessmentSystemPrompt(params);
+  const systemPrompt = buildAssessmentSystemPrompt({ ...params, limit });
 
   const MAX_ATTEMPTS = 3;
-  let lastError = "generation failed";
+  let lastError = "";
+  // Correct but imperfect: better for a waiting student than no question.
+  let fallback: McqItem | FibItem | CrItem | null = null;
 
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
     const completion = await openai.chat.completions.create({
       model: CHAT_MODEL,
       messages: [
         { role: "system", content: systemPrompt },
-        { role: "user", content: `Generate a ${itemType} question for: ${description}` },
+        {
+          role: "user",
+          content:
+            `Generate a ${itemType} question for: ${description}` +
+            (lastError ? `\nYour last question was rejected: ${lastError}. Write a different one.` : ""),
+        },
       ],
       response_format: {
         type: "json_schema",
@@ -425,6 +494,7 @@ export async function generateAssessmentItem(params: {
     }
 
     let item = JSON.parse(raw);
+    let answers: string[] = [];
 
     if (itemType === "MCQ") {
       const mcq = buildMcq(item as McqDraft);
@@ -432,9 +502,28 @@ export async function generateAssessmentItem(params: {
         lastError = mcq.problem;
         continue;
       }
+      answers = [(item as McqDraft).correct_option];
       item = mcq;
+    }
+
+    if (itemType === "FIB") {
+      const problem = fibProblem(item);
+      if (problem) {
+        lastError = problem;
+        continue;
+      }
+      answers = item.correct_answers;
+    }
+
+    if (exceedsLimit(standardId, answers)) {
+      lastError = "it needs a skill beyond the standard";
+      continue;
+    }
+
+    const reviewing = reviewQuestion(item, { description, grade, limit });
+    if (itemType === "MCQ") {
       try {
-        if (!(await verifyMcqAnswer(mcq))) {
+        if (!(await verifyMcqAnswer(item))) {
           lastError = "answer key failed independent verification";
           continue;
         }
@@ -446,17 +535,23 @@ export async function generateAssessmentItem(params: {
       }
     }
 
-    if (itemType === "FIB") {
-      const problem = fibProblem(item);
-      if (problem) {
-        lastError = problem;
-        continue;
-      }
+    const text = questionText(item.question, item);
+    const objection = avoid.some((other) => tooSimilar(text, other))
+      ? "it repeats an earlier question with new numbers"
+      : await reviewing;
+    if (objection) {
+      lastError = objection;
+      fallback = item;
+      continue;
     }
 
-    return item;
+    return { ...item, reviewed: objection === null };
   }
 
+  if (fallback) {
+    console.warn(`Using a ${itemType} question for ${standardId} despite: ${lastError}`);
+    return { ...fallback, reviewed: false };
+  }
   throw new Error(`Could not generate a verified ${itemType} question: ${lastError}`);
 }
 

@@ -40,4 +40,15 @@ describe("buildAssessmentSystemPrompt", () => {
     expect(cr).not.toContain("shuffled");
     expect(cr).not.toContain("__blank__");
   });
+
+  it("adds the standard's limit and the questions to avoid only when there are some", () => {
+    const plain = buildAssessmentSystemPrompt({ ...base, itemType: "FIB" });
+    expect(plain).toContain("Never state or hint at the answer");
+    expect(plain).not.toContain("Limit for this standard");
+    expect(plain).not.toContain("already exist");
+
+    const full = buildAssessmentSystemPrompt({ ...base, itemType: "FIB", limit: "one number", avoid: ["Seven\nnotebooks"] });
+    expect(full).toContain("Limit for this standard: one number");
+    expect(full).toContain("- Seven notebooks");
+  });
 });

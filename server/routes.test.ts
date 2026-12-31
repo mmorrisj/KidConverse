@@ -14,14 +14,18 @@ vi.mock("./services/moderation", () => ({
     text.includes("BAD") ? { flagged: true, categories: ["violence"] } : { flagged: false, categories: [] },
   moderateTextAndPhoto: async () => ({ flagged: false, categories: [] }),
 }));
-const ai = vi.hoisted(() => ({ scored: [] as string[] }));
+const ai = vi.hoisted(() => ({ scored: [] as string[], avoid: [] as string[], down: false }));
 vi.mock("./services/openai", async (original) => ({
   ...(await original<typeof import("./services/openai")>()),
   scoreConstructedResponse: async ({ response }: { response: string }) => {
     ai.scored.push(response);
     return { score: 3, feedback: "Nice", isCorrect: true };
   },
-  generateAssessmentItem: async () => ({ question: "Q", correct_answers: ["1"], explanation: "" }),
+  generateAssessmentItem: async ({ avoid }: { avoid: string[] }) => {
+    if (ai.down) throw new Error("no question");
+    ai.avoid = avoid;
+    return { question: "Q", correct_answers: ["1"], explanation: "", reviewed: true };
+  },
 }));
 
 import { registerRoutes } from "./routes";
@@ -184,5 +188,45 @@ describe("saved fill-in-the-blank questions", () => {
 
     const good = await save("m is __blank__", "35");
     expect((await ask()).body.id).toBe(good.id);
+  });
+});
+
+describe("choosing between saved and new questions", () => {
+  const ask = (standardId: string, itemType = "FIB") =>
+    send("/api/sol/generate-item", { standardId, itemType, difficulty: "hard", userId });
+  const save = (solId: string, stem: string, payload: object = {}) =>
+    storage.createAssessmentItem({
+      solId, itemType: "FIB", difficulty: "hard", dok: 2, stem,
+      payload: { correct_answers: ["1"], explanation: "", userGrade: "4", ...payload },
+    });
+
+  it("does not follow a question with the same one in new numbers", async () => {
+    const [{ id }] = await storage.getSolStandards("english", "4");
+    const notebooks = (cost: number) => `Seven identical notebooks cost ${cost} dollars in total. What is the cost of one notebook? __blank__`;
+    const first = await save(id, notebooks(56));
+    expect((await ask(id)).body.id).toBe(first.id);
+    await send("/api/sol/submit-attempt", { itemId: first.id, userId, response: "1" });
+
+    const twin = await save(id, notebooks(42));
+    ai.down = true;
+    // Still better than an error when nothing new can be written.
+    expect((await ask(id)).body.id).toBe(twin.id);
+    ai.down = false;
+    expect((await ask(id)).body.stem).toBe("Q");
+    expect(ai.avoid).toEqual(expect.arrayContaining([notebooks(56), notebooks(42)]));
+  });
+
+  it("does not reuse a question that failed review, or an old one where the standard now has a limit", async () => {
+    const [, { id }] = await storage.getSolStandards("english", "4");
+    await save(id, "Failed", { reviewed: false });
+    expect((await ask(id)).body.stem).toBe("Q");
+
+    await save("6.PFA.4", "Old two-step one");
+    expect((await ask("6.PFA.4")).body.stem).toBe("Q");
+    // The one just written was reviewed, so it can be shared.
+    userId = (await storage.createUser({ name: "Kid 2", grade: "4", email: null, parentEmail: null })).id;
+    ai.down = true;
+    expect((await ask("6.PFA.4")).body.stem).toBe("Q");
+    ai.down = false;
   });
 });

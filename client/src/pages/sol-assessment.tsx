@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { HelpCircle, X } from "lucide-react";
 import { MessageContent } from "@/components/MessageContent";
@@ -295,6 +295,13 @@ export default function SOLAssessment({ currentUser, onLogout }: SOLAssessmentPr
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState<number>(0);
   const [completedAttempts, setCompletedAttempts] = useState<any[]>([]);
 
+  // Coming back from a question, start at the top, where the summary is.
+  const pageRef = useRef<HTMLDivElement>(null);
+  const answering = currentItem !== null;
+  useEffect(() => {
+    if (pageRef.current) pageRef.current.scrollTop = 0;
+  }, [answering]);
+
   // Fetch SOL standards for selected subject and grade
   const { data: standards = [] } = useQuery<SolStandard[]>({
     queryKey: ["/api/sol/standards", { subject: selectedSubject, grade: currentUser.grade }],
@@ -479,7 +486,6 @@ export default function SOLAssessment({ currentUser, onLogout }: SOLAssessmentPr
     } else {
       // Completed all questions - show summary or reset
       if (completedAttempts.length > 1) {
-        // Show summary view (implement later)
         setCurrentItem(null);
         setShowResults(false);
         setAttemptResult(null);
@@ -672,7 +678,7 @@ export default function SOLAssessment({ currentUser, onLogout }: SOLAssessmentPr
 
   return (
     <AppShell currentUser={currentUser} onLogout={onLogout} title="SOL practice">
-      <div className="flex-1 overflow-y-auto">
+      <div ref={pageRef} className="flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
         <div className="mb-8">
           <h1 className="mb-1 font-serif text-2xl font-semibold tracking-tight">SOL practice</h1>
@@ -680,6 +686,50 @@ export default function SOLAssessment({ currentUser, onLogout }: SOLAssessmentPr
             Virginia Standards of Learning questions for {currentUser.name}, grade {currentUser.grade}.
           </p>
         </div>
+
+        {/* First on the page: below the long topic list nobody would see it. */}
+        {!currentItem && !generateItemMutation.isPending && completedAttempts.length > 1 && (
+          <Card className="mb-6">
+            <CardHeader>
+              <CardTitle className="text-lg">How you did</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                  <div className="rounded-xl bg-muted p-4 text-center">
+                    <div className="text-2xl font-semibold">
+                      {completedAttempts.filter(a => a.is_correct).length}
+                    </div>
+                    <div className="text-sm text-muted-foreground">Correct</div>
+                  </div>
+                  <div className="rounded-xl bg-muted p-4 text-center">
+                    <div className="text-2xl font-semibold">
+                      {completedAttempts.length}
+                    </div>
+                    <div className="text-sm text-muted-foreground">Total</div>
+                  </div>
+                  <div className="rounded-xl bg-accent p-4 text-center">
+                    <div className="text-2xl font-semibold text-primary">
+                      {Math.round((completedAttempts.filter(a => a.is_correct).length / completedAttempts.length) * 100)}%
+                    </div>
+                    <div className="text-sm text-primary">Score</div>
+                  </div>
+                </div>
+                
+                <Button 
+                  onClick={() => {
+                    setQuestionQueue([]);
+                    setCurrentQuestionIndex(0);
+                    setCompletedAttempts([]);
+                  }} 
+                  className="w-full"
+                >
+                  Done
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         {!currentItem && reviewQueue.length > 0 && (
           <Card className="mb-6 border-[#EBD9A7] bg-[#FDF6E3]">
@@ -832,49 +882,6 @@ export default function SOLAssessment({ currentUser, onLogout }: SOLAssessmentPr
         )}
 
         {renderQuestionContent()}
-
-        {!currentItem && completedAttempts.length > 1 && (
-          <Card className="mb-6">
-            <CardHeader>
-              <CardTitle className="text-lg">How you did</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-                  <div className="rounded-xl bg-muted p-4 text-center">
-                    <div className="text-2xl font-semibold">
-                      {completedAttempts.filter(a => a.is_correct).length}
-                    </div>
-                    <div className="text-sm text-muted-foreground">Correct</div>
-                  </div>
-                  <div className="rounded-xl bg-muted p-4 text-center">
-                    <div className="text-2xl font-semibold">
-                      {completedAttempts.length}
-                    </div>
-                    <div className="text-sm text-muted-foreground">Total</div>
-                  </div>
-                  <div className="rounded-xl bg-accent p-4 text-center">
-                    <div className="text-2xl font-semibold text-primary">
-                      {Math.round((completedAttempts.filter(a => a.is_correct).length / completedAttempts.length) * 100)}%
-                    </div>
-                    <div className="text-sm text-primary">Score</div>
-                  </div>
-                </div>
-                
-                <Button 
-                  onClick={() => {
-                    setQuestionQueue([]);
-                    setCurrentQuestionIndex(0);
-                    setCompletedAttempts([]);
-                  }} 
-                  className="w-full"
-                >
-                  Start New Assessment
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        )}
         </div>
       </div>
     </AppShell>
