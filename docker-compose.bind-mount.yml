@@ -9,10 +9,10 @@ services:
     image: postgres:15-alpine
     environment:
       POSTGRES_USER: "user"
-      POSTGRES_PASSWORD: "password"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}"
       POSTGRES_DB: "studybuddy"
     ports:
-      - "5439:5432"  # host:container (optional, for host tools)
+      - "127.0.0.1:5439:5432"  # this machine only (optional, for host tools)
     volumes:
       - /home/pi/studybuddy/postgres-data:/var/lib/postgresql/data
     healthcheck:
@@ -34,7 +34,7 @@ services:
       PGHOST: "postgres"   # talk to DB by service name
       PGPORT: "5432"       # container port, not host-mapped 5439
       PGUSER: "user"
-      PGPASSWORD: "password"
+      PGPASSWORD: "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}"
       PGDATABASE: "studybuddy"
       OPENAI_API_KEY: "${OPENAI_API_KEY}"
       ENABLE_WEBSOCKET: "false"

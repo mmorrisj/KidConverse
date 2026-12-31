@@ -6,7 +6,7 @@
  * updated in place, so re-running after editing the JSON is safe.
  *
  * Usage (from the repo root, against the compose postgres on host port 5439):
- *   DATABASE_URL=postgresql://user:password@localhost:5439/studybuddy npx tsx server/seed-sol-standards.ts
+ *   DATABASE_URL=postgresql://user:<POSTGRES_PASSWORD>@localhost:5439/studybuddy npx tsx server/seed-sol-standards.ts
  */
 import { readFileSync } from "fs";
 import { fileURLToPath } from "url";

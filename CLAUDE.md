@@ -31,14 +31,14 @@ npm run db:push      # Push schema changes to database (Drizzle)
 ### SOL Standards Seed Data
 `SOL/standards-2026.json` holds the current Virginia SOL standards for grades 3-8 (2023 Mathematics, 2024 English, 2018 Science, 2023 History & Social Science; grade-7 science is Life Science "LS.x", grade-8 science is Physical Science "PS.x"). History follows the 2023 grade mapping: 3 = The World, 4 = Virginia Studies "VS.x", 5 = US History to 1865 "USI.x", 6 = US History 1865-present "USII.x", 7 = Civics & Economics "CE.x", 8 = World Geography "WG.x". Grade-3 history ids are prefixed "HSS.3.x" because science owns the bare "3.x" ids (the id column is the primary key). History descriptions are the official stem sentences with the lettered sub-points and the "apply history and social science skills to" boilerplate dropped; each course's cross-cutting skills standard is omitted (it isn't a quizzable topic). Standard ids were checked against the VDOE per-grade Word documents (Internet Archive copies, Dec 2026). Math descriptions are the official statements verbatim. Grade 8 English and science descriptions are the official text joined into one line; grades 3-7 English and science descriptions are condensed summaries of the official sub-points. Seed or re-seed with:
 ```bash
-DATABASE_URL=postgresql://user:password@localhost:5439/studybuddy npx tsx server/seed-sol-standards.ts
+DATABASE_URL=postgresql://user:<POSTGRES_PASSWORD>@localhost:5439/studybuddy npx tsx server/seed-sol-standards.ts
 ```
 The seed upserts by standard id, so editing the JSON and re-running is safe. In-memory storage (no `DATABASE_URL`) loads the same file.
 
 ### Flashcard Seed Data
 `data/flashcard-decks.json` holds the built-in flashcard decks (U.S. states & capitals, multiplication facts). Seed or re-seed Postgres with:
 ```bash
-DATABASE_URL=postgresql://user:password@localhost:5439/studybuddy npx tsx server/seed-flashcards.ts
+DATABASE_URL=postgresql://user:<POSTGRES_PASSWORD>@localhost:5439/studybuddy npx tsx server/seed-flashcards.ts
 ```
 The seed upserts decks and cards by id and never touches student progress rows. In-memory storage loads the same file.
 

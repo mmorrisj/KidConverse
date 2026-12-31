@@ -35,11 +35,11 @@ services:
     environment:
       - POSTGRES_DB=studybuddy
       - POSTGRES_USER=studybuddy
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-studybuddy123}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     restart: unless-stopped
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U studybuddy"]

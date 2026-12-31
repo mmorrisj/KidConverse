@@ -19,12 +19,8 @@ mkdir -p "$BACKUP_DIR"
 if [ ! -f .env ]; then
     echo "Creating .env file..."
     cat > .env <<EOF
-# Database Configuration (matches docker-compose.yml)
-PGHOST=postgres
-PGPORT=5432
-PGUSER=user
-PGPASSWORD=password
-PGDATABASE=studybuddy
+# Database Configuration (read by docker-compose.yml)
+POSTGRES_PASSWORD=$(openssl rand -hex 24)
 
 # OpenAI API Key (replace with your actual key)
 OPENAI_API_KEY=sk-your-openai-api-key-here

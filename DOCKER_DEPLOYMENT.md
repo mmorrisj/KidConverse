@@ -15,8 +15,8 @@ Create a `.env` file in the project root with the following variables:
 
 ```env
 # Database Configuration
-DATABASE_URL=postgresql://studybuddy:studybuddy123@postgres:5432/studybuddy
-POSTGRES_PASSWORD=studybuddy123
+DATABASE_URL=postgresql://studybuddy:<your-password>@postgres:5432/studybuddy
+POSTGRES_PASSWORD=<your-password>
 
 # OpenAI Configuration
 OPENAI_API_KEY=your_openai_api_key_here
