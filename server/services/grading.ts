@@ -126,20 +126,66 @@ function sameText(response: string, answer: string, question: string): boolean {
   return hyphenForms(typed).some((form) => keyForms.includes(form));
 }
 
+// Units that can be mistaken for one another, by what they measure.
+const UNIT_KINDS = [
+  ["inch", "foot", "yard", "mile", "millimeter", "centimeter", "meter", "kilometer"],
+  ["ounce", "pound", "ton", "milligram", "gram", "kilogram"],
+  ["fluid ounce", "cup", "pint", "quart", "gallon", "milliliter", "liter"],
+  ["second", "minute", "hour"],
+];
+
+function singular(unit: string): string {
+  return unit
+    .replace(/\bfeet\b/g, "foot")
+    .replace(/\binches\b/g, "inch")
+    .replace(/([a-z]{2,})s\b/g, "$1");
+}
+
+/** Whether `text` begins with `unit` as a whole: "feet per second" does not begin with "feet". */
+function startsWithUnit(text: string, unit: string): boolean {
+  return text.startsWith(unit) && /^(?!\s+per\b)(?![a-z])/.test(text.slice(unit.length));
+}
+
+/**
+ * Whether `unit` is the one the question wants its answer in. "How many
+ * centimeters long is a 2 meter rope?" wants centimeters, not meters.
+ */
+function isRequestedUnit(unit: string, question: string): boolean {
+  const asked = singular(tidySymbols(question).replace(/\s+/g, " "));
+  const after = (pattern: RegExp) =>
+    Array.from(asked.matchAll(pattern)).map((m) => asked.slice(m.index! + m[0].length));
+
+  // The question names the unit outright; the first kind of wording found decides.
+  const told = after(/\b(?:answer|express|written|write)\b[^.?!]*?\bin (?=[a-z])/g);
+  if (told.some((text) => startsWithUnit(text, unit))) return true;
+  const howMany = after(/\bhow many (?:(?:more|fewer|additional|extra|total|whole|full) )?/g);
+  if (howMany.length > 0) return startsWithUnit(howMany[howMany.length - 1], unit);
+  const blank = after(/_{2,}(?:blank_{2,})? (?=[a-z])/g);
+  if (blank.some((text) => startsWithUnit(text, unit))) return true;
+  // An area is never in plain feet, nor a volume.
+  const finalSentence = asked.split(/[.?!](?:\s|$)/).filter((part) => part.trim()).pop() ?? "";
+  if (/\b(?:area|volume)\b/.test(finalSentence) && UNIT_KINDS[0].includes(unit)) return false;
+  const inUnit = after(/\b(?:in|number of) (?=(?:square |cubic )?[a-z])/g);
+  if (inUnit.some((text) => startsWithUnit(text, unit))) return true;
+
+  // It does not ("How much ribbon is left?"), so the unit must be one the
+  // question uses, with no other unit it could have been confused with.
+  const mentions = (name: string) => new RegExp(`\\b${name}\\b`).test(asked);
+  if (!mentions(unit)) return false;
+  const kind = UNIT_KINDS.find((units) => units.includes(unit));
+  return !kind || !kind.some((other) => other !== unit && mentions(other));
+}
+
 /**
  * "2 3/4 meters" when the question asks "how many meters": naming the unit is
- * right, not wrong. Returns the number with the unit removed, but only when
- * the trailing words (one or two, give or take a plural "s") appear in the
- * question itself — "2 3/4 bananas" for a ribbon question still fails.
+ * right, not wrong. Returns the number with the unit removed, but only for the
+ * unit the question wants, so "200 meters" fails when it asks for centimeters.
  */
 function withoutQuestionUnit(response: string, question: string): string | null {
   if (!question) return null;
-  const match = tidySymbols(response).match(/^(.*[\d/])\s+([a-z]+(?:\s[a-z]+)?)\.?$/);
+  const match = tidySymbols(response).match(/^(.*[\d/])\s+([a-z]+(?:\s[a-z]+){0,2})\.?$/);
   if (!match) return null;
-  const unit = match[2];
-  const variants = [unit, unit.endsWith("s") ? unit.slice(0, -1) : `${unit}s`];
-  const asked = tidySymbols(question);
-  return variants.some((v) => new RegExp(`\\b${v}\\b`).test(asked)) ? match[1].trim() : null;
+  return isRequestedUnit(singular(match[2]), question) ? match[1].trim() : null;
 }
 
 /** Whether a typed answer matches any acceptable one. `question` decides if the way a number is written matters. */
