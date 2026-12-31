@@ -165,3 +165,24 @@ describe("keeping answers back until they are graded", () => {
     expect(JSON.stringify(queue)).not.toMatch(secret);
   });
 });
+
+describe("saved fill-in-the-blank questions", () => {
+  it("does not reuse one that wants two answers in its blank", async () => {
+    const [standard] = await storage.getSolStandards("history", "4");
+    const save = (stem: string, answer: string) =>
+      storage.createAssessmentItem({
+        solId: standard.id, itemType: "FIB", difficulty: "easy", dok: 2, stem,
+        payload: { correct_answers: [answer], explanation: "", userGrade: "4" },
+      });
+    const ask = () => send("/api/sol/generate-item", { standardId: standard.id, itemType: "FIB", difficulty: "easy", userId });
+
+    const bad = await save("Equation and solution: __blank__", "m + 18 = 53; m = 35");
+    const fresh = await ask();
+    expect(fresh.status).toBe(200);
+    expect(fresh.body.id).not.toBe(bad.id);
+    await send("/api/sol/submit-attempt", { itemId: fresh.body.id, userId, response: "1" });
+
+    const good = await save("m is __blank__", "35");
+    expect((await ask()).body.id).toBe(good.id);
+  });
+});

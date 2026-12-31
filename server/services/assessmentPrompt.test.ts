@@ -34,6 +34,7 @@ describe("buildAssessmentSystemPrompt", () => {
     const fib = buildAssessmentSystemPrompt({ ...base, itemType: "FIB" });
     expect(fib).toContain("__blank__");
     expect(fib).toContain("blank line");
+    expect(fib).toContain("one answer only");
 
     const cr = buildAssessmentSystemPrompt({ ...base, itemType: "CR" });
     expect(cr).not.toContain("shuffled");

@@ -20,6 +20,7 @@ import { quizStartSchema } from "@shared/quiz";
 import { listDecksWithStats, getSessionCards, recordReview } from "./services/flashcards";
 import { fibMatches } from "./services/grading";
 import { checkRateLimit } from "./rateLimit";
+import { fibProblem } from "./services/fib";
 import OpenAI from "openai";
 import { insertChatSchema, insertMessageSchema, insertUserSchema, renameChatSchema, updateUserSchema } from "@shared/schema";
 import { z } from "zod";
@@ -765,7 +766,8 @@ Format your response as a complete question that I can ask directly to the stude
             item.difficulty === wantDifficulty &&
             payload?.userGrade === user.grade &&
             // Questions from before the options were shuffled nearly all have A as the answer.
-            (itemType !== 'MCQ' || (payload?.verified === true && payload?.shuffled === true))
+            (itemType !== 'MCQ' || (payload?.verified === true && payload?.shuffled === true)) &&
+            (itemType !== 'FIB' || !fibProblem({ question: item.stem, correct_answers: payload?.correct_answers ?? [payload?.correct_answer] }))
           );
         });
         if (banked.length > 0) {

@@ -41,7 +41,7 @@ export default function Timeline({ spec }: { spec: TimelineSpec }) {
   const years = dodge(
     [
       ...(eventYears.has(spec.min) ? [] : [{ year: spec.min, px: PAD }]),
-      ...events.map((e) => ({ year: e.year, px: x(e.year) })),
+      ...Array.from(eventYears, (year) => ({ year, px: x(year) })),
       ...(eventYears.has(spec.max) ? [] : [{ year: spec.max, px: WIDTH - PAD }]),
     ].map((entry) => ({
       ...entry,
@@ -57,6 +57,26 @@ export default function Timeline({ spec }: { spec: TimelineSpec }) {
   const yearY = (row: number) => lineY + 22 + row * 16;
   const height = lineY + 10 + yearRows * 16 + 6;
 
+  // One line per year, up to its highest label. It stops short of every label
+  // in between, so it never runs through words.
+  const connectors = Array.from(eventYears, (year) => {
+    const px = x(year);
+    const top = Math.max(...names.filter((n) => n.year === year).map((n) => n.row));
+    const inTheWay = names
+      .filter((n) => n.row < top && Math.abs(n.lx - px) < n.half)
+      .sort((a, b) => a.row - b.row);
+    const pieces: { y1: number; y2: number }[] = [];
+    let from = lineY - 6;
+    for (const label of inTheWay) {
+      const under = nameY(label.row) + 4;
+      if (under < from) pieces.push({ y1: from, y2: under });
+      from = Math.min(from, nameY(label.row) - 12);
+    }
+    const end = nameY(top) + 4;
+    if (end < from) pieces.push({ y1: from, y2: end });
+    return { px, pieces };
+  });
+
   return (
     <svg viewBox={`0 0 ${WIDTH} ${height}`} width="100%" style={svgStyle(WIDTH)}>
       <line
@@ -70,10 +90,12 @@ export default function Timeline({ spec }: { spec: TimelineSpec }) {
       {[PAD, WIDTH - PAD].map((tx) => (
         <line key={tx} x1={tx} y1={lineY - 7} x2={tx} y2={lineY + 7} stroke="currentColor" strokeWidth={1.5} />
       ))}
-      {names.map((n, i) => (
-        <g key={i}>
-          <line x1={n.px} y1={lineY - 6} x2={n.px} y2={nameY(n.row) + 4} stroke="currentColor" strokeWidth={1} opacity={0.5} />
-          <circle data-event="true" cx={n.px} cy={lineY} r={6} fill={GREEN} stroke="currentColor" strokeWidth={1} />
+      {connectors.map(({ px, pieces }) => (
+        <g key={px}>
+          {pieces.map((piece) => (
+            <line key={piece.y1} data-connector="true" x1={px} y1={piece.y1} x2={px} y2={piece.y2} stroke="currentColor" strokeWidth={1} opacity={0.5} />
+          ))}
+          <circle data-event="true" cx={px} cy={lineY} r={6} fill={GREEN} stroke="currentColor" strokeWidth={1} />
         </g>
       ))}
       {names.map((n, i) => (

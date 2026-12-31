@@ -1,4 +1,5 @@
 import OpenAI from "openai";
+import { fibProblem } from "./fib";
 import { buildAssessmentSystemPrompt } from "./assessmentPrompt";
 import { buildMcq, type McqDraft, type McqItem } from "./mcq";
 import { voiceGuidance } from "./voice";
@@ -441,6 +442,14 @@ export async function generateAssessmentItem(params: {
         // Not a bad question: the checking model itself could not be used.
         console.error(`MCQ verifier unavailable (model ${UTILITY_MODEL}):`, error);
         lastError = `verifier unavailable (model ${UTILITY_MODEL})`;
+        continue;
+      }
+    }
+
+    if (itemType === "FIB") {
+      const problem = fibProblem(item);
+      if (problem) {
+        lastError = problem;
         continue;
       }
     }
