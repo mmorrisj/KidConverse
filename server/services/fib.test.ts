@@ -18,7 +18,7 @@ describe("fibProblem", () => {
   });
 
   it("keeps ordinary answers", () => {
-    for (const answer of ["35", "2 3/4", "m = 35", "(3, 4)", "1,250", ";", "semicolon", "x >= 5", "photosynthesis"]) {
+    for (const answer of ["35", "2 3/4", "m = 35", "(3, 4)", "1,250", ";", "semicolon", "x >= 5", "0 <= x <= 10", "photosynthesis"]) {
       expect(fibProblem(item("Fill it in: __blank__", answer)), answer).toBeNull();
     }
   });
