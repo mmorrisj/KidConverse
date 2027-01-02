@@ -21,6 +21,10 @@ vi.mock("./services/openai", async (original) => ({
     ai.scored.push(response);
     return { score: 3, feedback: "Nice", isCorrect: true };
   },
+  generateChatResponseStream: async (_history: unknown, _user: unknown, onChunk: (text: string) => void) => {
+    onChunk("Let's look at it together.");
+    return "Let's look at it together.";
+  },
   generateAssessmentItem: async ({ avoid }: { avoid: string[] }) => {
     if (ai.down) throw new Error("no question");
     ai.avoid = avoid;
@@ -152,7 +156,7 @@ describe("keeping answers back until they are graded", () => {
 
     const banked = await storage.createAssessmentItem({
       solId: standard.id, itemType: "MCQ", difficulty: "easy", dok: 2, stem: "Banked",
-      payload: { options: ["a", "b", "c", "d"], correct_answer: "B", explanation: "SECRET", verified: true, shuffled: true, userGrade: "4" },
+      payload: { options: ["a", "b", "c", "d"], correct_answer: "B", explanation: "SECRET", verified: true, shuffled: true, reviewed: true, userGrade: "4" },
     });
     const reused = await send("/api/sol/generate-item", { standardId: standard.id, itemType: "MCQ", difficulty: "easy", userId });
     expect(reused.body).toMatchObject({ id: banked.id, payload: { options: ["a", "b", "c", "d"] } });
@@ -176,7 +180,7 @@ describe("saved fill-in-the-blank questions", () => {
     const save = (stem: string, answer: string) =>
       storage.createAssessmentItem({
         solId: standard.id, itemType: "FIB", difficulty: "easy", dok: 2, stem,
-        payload: { correct_answers: [answer], explanation: "", userGrade: "4" },
+        payload: { correct_answers: [answer], explanation: "", reviewed: true, userGrade: "4" },
       });
     const ask = () => send("/api/sol/generate-item", { standardId: standard.id, itemType: "FIB", difficulty: "easy", userId });
 
@@ -197,7 +201,7 @@ describe("choosing between saved and new questions", () => {
   const save = (solId: string, stem: string, payload: object = {}) =>
     storage.createAssessmentItem({
       solId, itemType: "FIB", difficulty: "hard", dok: 2, stem,
-      payload: { correct_answers: ["1"], explanation: "", userGrade: "4", ...payload },
+      payload: { correct_answers: ["1"], explanation: "", reviewed: true, userGrade: "4", ...payload },
     });
 
   it("does not follow a question with the same one in new numbers", async () => {
@@ -221,12 +225,39 @@ describe("choosing between saved and new questions", () => {
     await save(id, "Failed", { reviewed: false });
     expect((await ask(id)).body.stem).toBe("Q");
 
-    await save("6.PFA.4", "Old two-step one");
+    await save("6.PFA.4", "Old two-step one", { reviewed: undefined });
     expect((await ask("6.PFA.4")).body.stem).toBe("Q");
     // The one just written was reviewed, so it can be shared.
     userId = (await storage.createUser({ name: "Kid 2", grade: "4", email: null, parentEmail: null })).id;
     ai.down = true;
     expect((await ask("6.PFA.4")).body.stem).toBe("Q");
     ai.down = false;
+  });
+
+  it("uses a question from before reviews only when no new one can be written", async () => {
+    const [, , { id }] = await storage.getSolStandards("english", "4");
+    const old = await save(id, "Gives itself away", { reviewed: undefined });
+    ai.down = true;
+    expect((await ask(id)).body.id).toBe(old.id);
+    ai.down = false;
+    expect((await ask(id)).body.stem).toBe("Q");
+  });
+});
+
+describe("naming a chat", () => {
+  const nameAfter = async (extra: object) => {
+    const chat = await storage.createChat({ title: "Quiz help: Weather", userId });
+    const res = await fetch(`${base}/api/chats/${chat.id}/messages`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ content: "Can you give me a quick lesson?", ...extra }),
+    });
+    expect(await res.text()).toContain('"complete"');
+    return (await storage.getChat(chat.id))?.title;
+  };
+
+  it("keeps the topic for quiz help and uses the first message otherwise", async () => {
+    expect(await nameAfter({ context: "Topic: Weather" })).toBe("Quiz help: Weather");
+    expect(await nameAfter({})).toBe("Can you give me a quick lesson?");
   });
 });

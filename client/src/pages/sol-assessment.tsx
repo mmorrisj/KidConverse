@@ -90,11 +90,9 @@ interface HelpTurn {
 function QuestionHelp({
   currentUser,
   item,
-  standardDescription,
 }: {
   currentUser: User;
   item: AssessmentItem;
-  standardDescription?: string;
 }) {
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
@@ -122,7 +120,12 @@ function QuestionHelp({
         chatIdRef.current = (await chatResponse.json()).id;
       }
 
-      const context = `${standardDescription ? `Topic (Virginia SOL standard): ${standardDescription}\n` : ""}Quiz question the student is looking at: ${item.stem}`;
+      // The short title, not the official text, which can state the answer. The
+      // choices let the tutor see what it must not say.
+      const choices = (item.payload as { options?: unknown } | null)?.options;
+      const context = `Topic: ${solTitle(item.solId)}\nQuiz question the student is looking at: ${item.stem}${
+        Array.isArray(choices) ? `\nChoices:\n${choices.join("\n")}` : ""
+      }`;
       const response = await fetch(`/api/chats/${chatIdRef.current}/messages`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -669,7 +672,6 @@ export default function SOLAssessment({ currentUser, onLogout }: SOLAssessmentPr
             key={currentItem.id}
             currentUser={currentUser}
             item={currentItem}
-            standardDescription={standards.find((s) => s.id === currentItem.solId)?.description}
           />
         </CardContent>
       </Card>
