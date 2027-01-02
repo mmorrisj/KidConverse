@@ -61,3 +61,23 @@ test("retrying a missed question does not shrink the next set", async ({ page, r
   await page.getByRole("button", { name: "Try Another Set" }).click();
   await startTopic(page);
 });
+
+test("the helper is told the short topic and the choices, not the official text", async ({ page, request }) => {
+  await fakePractice(page);
+  let context = "";
+  await page.route("**/api/chats/*/messages", (route) => {
+    if (route.request().method() !== "POST") return route.fallback();
+    context = route.request().postDataJSON().context;
+    const aiMessage = { id: "h", role: "assistant", content: "What does each digit stand for?" };
+    return route.fulfill({ contentType: "text/event-stream", body: `data: ${JSON.stringify({ type: "complete", aiMessage })}\n\n` });
+  });
+  await openAs(page, await createStudent(request, "Help"), "/sol-assessment");
+  await startTopic(page);
+
+  await page.getByRole("button", { name: "Need help with this?" }).click();
+  await page.getByRole("button", { name: "Give me a quick lesson" }).click();
+  await expect(page.getByText("What does each digit stand for?")).toBeVisible();
+  expect(context).toContain("Topic: Place value to nine digits");
+  expect(context).toContain("three\nfour");
+  expect(context).not.toContain("The student will");
+});

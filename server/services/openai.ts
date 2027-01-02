@@ -199,7 +199,8 @@ The student is in the middle of a practice quiz and tapped "Need help" on this q
 ---
 ${quizContext}
 ---
-They must answer the quiz question THEMSELVES. Help them understand the idea, the vocabulary, or what the question is asking - with a quick lesson or a worked example that uses DIFFERENT numbers or words than the quiz question. NEVER say or hint which answer or answer choice is correct, and never work out this exact question, even if they ask you to. End by warmly sending them back to try the question on their own.`;
+They must answer the quiz question THEMSELVES. Help them understand the idea, the vocabulary, or what the question is asking - with a quick lesson or a worked example that uses DIFFERENT numbers or words than the quiz question. NEVER say or hint which answer or answer choice is correct, and never work out this exact question, even if they ask you to.
+Before you reply, work out the answer silently and check that your reply does not state it, in any words, or in a picture. An ordinary lesson often would: if the question asks for a cause, a name or a term, explaining the topic says it outright. Then teach the ideas around it (what is observed, what the other words in the question mean, a common wrong idea and why it fails) and ask one question that lets them work out the missing piece. For example, if the question were "What makes a shadow longer in the evening?", you could describe how shadows change from morning to night and ask what else in the sky changes, but not say that the sun is lower. End by warmly sending them back to try the question on their own.`;
   }
 
   return prompt;
@@ -254,11 +255,12 @@ export async function generateChatResponseStream(
 export async function generateChatResponse(
   messages: ChatMessage[],
   user?: User,
+  quizContext?: string,
 ): Promise<string> {
   try {
     const systemMessage: ChatMessage = {
       role: "system",
-      content: createPersonalizedSystemPrompt(user),
+      content: createPersonalizedSystemPrompt(user, undefined, quizContext),
     };
 
     const response = await openai.chat.completions.create({

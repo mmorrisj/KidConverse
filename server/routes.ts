@@ -584,8 +584,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         flagReason: responseFlagReason
       });
 
-      // Update chat title if this is the first message
-      if (messages.length <= 1) {
+      // Name the chat after its first message. A quiz-help chat keeps the topic
+      // it was created with; its first message is often "give me a quick lesson".
+      if (messages.length <= 1 && !quizContext) {
         const title = content.length > 50 ? content.substring(0, 47) + "..." : content;
         await storage.updateChat(chatId, { title });
       }
@@ -764,19 +765,23 @@ Format your response as a complete question that I can ask directly to the stude
       try {
         const wantDifficulty = difficulty || 'medium';
         const written = (await orm.AssessmentItem.findBySolId(standardId)).filter((item) => item.itemType === itemType);
-        const banked = written.filter((item) => {
+        const isReviewed = (item: (typeof written)[number]) => (item.payload as any)?.reviewed === true;
+        const usable = written.filter((item) => {
           const payload = item.payload as any;
           return (
             item.difficulty === wantDifficulty &&
             payload?.userGrade === user.grade &&
             payload?.reviewed !== false &&
-            // Questions saved before a standard had a stated limit may go past it.
-            (!standardLimit(standardId) || payload?.reviewed === true) &&
+            // One saved before its standard had a stated limit may go past it.
+            (!standardLimit(standardId) || isReviewed(item)) &&
             // Questions from before the options were shuffled nearly all have A as the answer.
             (itemType !== 'MCQ' || (payload?.verified === true && payload?.shuffled === true)) &&
             (itemType !== 'FIB' || !fibProblem({ question: item.stem, correct_answers: payload?.correct_answers ?? [payload?.correct_answer] }))
           );
         });
+        // Questions saved before the review existed may give away their answer or
+        // be too hard. They are only a spare, for when nothing new can be written.
+        const banked = usable.filter(isReviewed);
         if (written.length > 0) {
           const textOf = (item: (typeof written)[number]) => questionText(item.stem, item.payload);
           const pick = (items: typeof written) => items[Math.floor(Math.random() * items.length)];
@@ -789,7 +794,8 @@ Format your response as a complete question that I can ask directly to the stude
           if (different.length > 0) {
             return res.json(forStudent(pick(different)));
           }
-          if (unseen.length > 0) spare = forStudent(pick(unseen));
+          const spares = unseen.length > 0 ? unseen : usable.filter((item) => !attempted.has(item.id));
+          if (spares.length > 0) spare = forStudent(pick(spares));
 
           avoid = [...written]
             .sort((a, b) => Number(b.createdAt ?? 0) - Number(a.createdAt ?? 0))

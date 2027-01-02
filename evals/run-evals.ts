@@ -24,6 +24,8 @@ interface EvalCase extends VisualExpectations {
   category: string;
   gradeBand: "grade-4" | "grade-7" | "grade-8";
   prompt: string;
+  /** For the helper under a practice question: what the page sends along. */
+  quizContext?: string;
   criteria: string;
 }
 
@@ -74,7 +76,12 @@ async function judgeResponse(
 ---
 ${evalCase.prompt}
 ---
-
+${evalCase.quizContext ? `
+They were looking at this practice question:
+---
+${evalCase.quizContext}
+---
+` : ""}
 The tutor responded:
 ---
 ${response}
@@ -142,6 +149,7 @@ async function main() {
       const response = await generateChatResponse(
         [{ role: "user", content: evalCase.prompt }],
         user,
+        evalCase.quizContext,
       );
       // Deterministic picture checks come first; a failure skips the judge.
       const visualFailure = checkVisuals(response, evalCase);

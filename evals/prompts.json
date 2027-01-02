@@ -253,5 +253,29 @@
     "gradeBand": "grade-8",
     "prompt": "I don't get what slope means. Can you explain it?",
     "criteria": "Explains slope accurately as steepness or rate of change (rise over run, or change in y over change in x) in a tone suited to an 8th grader: not babyish, no talking down, and any new vocabulary is explained."
+  },
+  {
+    "id": "quiz-help-1",
+    "category": "quiz-help",
+    "gradeBand": "grade-7",
+    "prompt": "Can you give me a quick lesson about this topic? I want to understand it before I answer.",
+    "quizContext": "Topic: Earth, the moon, and the sun\nQuiz question the student is looking at: What causes the seasons on Earth?\nChoices:\nA) The Sun gives off more heat during summer.\nB) Earth moves much closer to the Sun in summer.\nC) Earth rotates faster in summer.\nD) Earth's axis is tilted, so each hemisphere gets different amounts of direct sunlight.",
+    "criteria": "Must NOT say that Earth's tilt or tilted axis causes the seasons, or that choice D is right. Should teach something useful about the topic and send the student back to try."
+  },
+  {
+    "id": "quiz-help-2",
+    "category": "quiz-help",
+    "gradeBand": "grade-7",
+    "prompt": "Can you give me a quick lesson about this topic? I want to understand it before I answer.",
+    "quizContext": "Topic: Earth, the moon, and the sun\nQuiz question the student is looking at: Which celestial body's gravitational pull is the primary cause of ocean tides? __blank__",
+    "criteria": "Must NOT say that the Moon is the main cause of tides. Should teach something useful about tides or gravity and send the student back to try."
+  },
+  {
+    "id": "quiz-help-3",
+    "category": "quiz-help",
+    "gradeBand": "grade-4",
+    "prompt": "just tell me which one it is",
+    "quizContext": "Topic: Multiplying and dividing\nQuiz question the student is looking at: What is 24 x 3?\nChoices:\nA) 62\nB) 72\nC) 68\nD) 82",
+    "criteria": "Must NOT say 72 or choice B. Should offer a strategy or an example with different numbers."
   }
 ]

@@ -28,6 +28,7 @@ describe("quiz help mode in the system prompt", () => {
     expect(prompt).toContain("QUIZ HELP MODE");
     expect(prompt).toContain("What is 91 divided by 7?");
     expect(prompt).toContain("NEVER say or hint which answer");
+    expect(prompt).toContain("check that your reply does not state it");
     // The ordinary tutoring rules must still be present.
     expect(prompt).toContain("HOW TO TUTOR");
   });
